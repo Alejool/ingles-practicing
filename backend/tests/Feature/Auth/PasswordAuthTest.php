@@ -327,4 +327,38 @@ final class PasswordAuthTest extends TestCase
 
         $this->assertStringStartsWith('$argon2id$', $this->userRow('vieja@example.com')->password_hash);
     }
+
+    /**
+     * Otra conexión retiene el candado de la IP: si la entrada lo pide antes de mirar
+     * los límites, espera y aquí agota `lock_timeout`. Sin candado, N peticiones en
+     * paralelo pasarían todas el límite antes de que se registre un solo intento.
+     */
+    private function assertWaitsForLock(string $key, callable $fn): void
+    {
+        config(['database.connections.holder' => config('database.connections.pgsql')]);
+        $holder = DB::connection('holder');
+        $holder->select('select pg_advisory_lock(hashtext(?))', [$key]);
+        DB::statement("set local lock_timeout = '300ms'");
+        try {
+            $fn();
+            $this->fail("debía esperar el candado $key");
+        } catch (\Illuminate\Database\QueryException $e) {
+            $this->assertSame('55P03', $e->getCode());
+        } finally {
+            $holder->select('select pg_advisory_unlock(hashtext(?))', [$key]);
+            DB::purge('holder');
+        }
+    }
+
+    public function test_login_checks_and_records_attempts_under_a_per_ip_lock(): void
+    {
+        $this->register('candado@example.com', ip: 'ip-alta');
+
+        $this->assertWaitsForLock('login:ip-lock', fn () => $this->login('candado@example.com', ip: 'ip-lock'));
+    }
+
+    public function test_register_checks_and_records_attempts_under_a_per_ip_lock(): void
+    {
+        $this->assertWaitsForLock('register:ip-lock', fn () => $this->register('nueva-candado@example.com', ip: 'ip-lock'));
+    }
 }

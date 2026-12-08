@@ -127,6 +127,16 @@ final class AuthRepository
     }
 
     /**
+     * Candado de transacción por (tipo, IP): mirar límites, verificar y registrar el
+     * intento van en fila, así N peticiones en paralelo no pasan todas el límite.
+     * Llamar dentro de `transaction()`; se suelta al terminarla.
+     */
+    public function lockAttempts(string $kind, string $ipHash): void
+    {
+        $this->db->select('select pg_advisory_xact_lock(hashtext(?))', [$kind.':'.$ipHash]);
+    }
+
+    /**
      * El dueño del buzón acaba de entrar por enlace: una contraseña puesta sin probar
      * ese buzón (alta sin verificar) se anula y todas las sesiones de la cuenta
      * caducan. Una contraseña verificada no se toca. Devuelve si había algo que anular.

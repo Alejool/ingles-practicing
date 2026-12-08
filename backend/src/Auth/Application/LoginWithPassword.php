@@ -28,23 +28,30 @@ final class LoginWithPassword
         $email = $cmd->email->value;
         $emailKey = Hashing::hashEmail($email, $this->settings->pepper);
         $window = $this->settings->windowMinutes;
-        // Fallos por (correo, IP): un extraño que falla desde su IP no deja fuera a la dueña
-        // desde la suya. El límite por IP sigue frenando a quien prueba muchos correos.
-        if ($this->repo->failedLoginsFor($emailKey, $cmd->ipHash, $window) >= $this->settings->maxFailsPerEmail
-            || $this->repo->attemptsForIp('login', $cmd->ipHash, $window) >= $this->settings->maxPerIp) {
-            throw TooManyAttempts::error();
-        }
+        // Límites, verificación y registro bajo un candado por IP (plan C-16); el error va
+        // fuera de la transacción para no deshacer el intento registrado.
+        [$user, $hash, $ok] = $this->repo->transaction(function () use ($cmd, $email, $emailKey, $window) {
+            $this->repo->lockAttempts('login', $cmd->ipHash);
+            // Fallos por (correo, IP): un extraño que falla desde su IP no deja fuera a la dueña
+            // desde la suya. El límite por IP sigue frenando a quien prueba muchos correos.
+            if ($this->repo->failedLoginsFor($emailKey, $cmd->ipHash, $window) >= $this->settings->maxFailsPerEmail
+                || $this->repo->attemptsForIp('login', $cmd->ipHash, $window) >= $this->settings->maxPerIp) {
+                throw TooManyAttempts::error();
+            }
 
-        $user = $this->repo->findCredentials($email);
+            $user = $this->repo->findCredentials($email);
+            $hash = $user?->passwordHash;
+            $ok = false;
+            if ($cmd->password->canMatch()) {
+                // Sin hash se verifica contra el de relleno: mismo trabajo, mismo error.
+                $matches = $this->hasher->check($cmd->password->value, $hash ?? $this->hasher->dummyHash());
+                $ok = $matches && $hash !== null;
+            }
+            $this->repo->recordAttempt('login', $emailKey, $cmd->ipHash, $ok);
+
+            return [$user, $hash, $ok];
+        });
         $plain = $cmd->password->value;
-        $hash = $user?->passwordHash;
-        $ok = false;
-        if ($cmd->password->canMatch()) {
-            // Sin hash se verifica contra el de relleno: mismo trabajo, mismo error.
-            $matches = $this->hasher->check($plain, $hash ?? $this->hasher->dummyHash());
-            $ok = $matches && $hash !== null;
-        }
-        $this->repo->recordAttempt('login', $emailKey, $cmd->ipHash, $ok);
 
         if (! $ok || $user === null || $hash === null) {
             throw new DomainError('invalid_credentials',

@@ -77,3 +77,9 @@ Resultados:
 - `npm test` **222/223**, `npm run check`/`build` **rojos**, por un archivo que no es de esta feature: `tests/landing-aislada.test.mts` lo estaba editando a la vez otra tarea (zona-gratuita: también `landing/muestra-datos.ts`, `landing/zona/`, `tests/zona-*.test.mts`) y tenía un literal sin cerrar en la línea 107. No se tocó. `astro check` sin ese archivo: 0 errores.
 - `npm run test:plan` correcto; `npm run test:ui` **280 pasan, 2 saltadas** (incluye `perfil.spec` 14 × 3 y `landing-clave.spec`).
 - Contrato: no se corre (ningún endpoint compartido cambió en esta ronda).
+
+## Gate de seguridad — TOCTOU en los límites (tras 00c22b0)
+- Hallazgo MEDIO: `LoginWithPassword` contaba intentos antes del Argon2 y registraba después; peticiones en paralelo desde una IP pasaban todas el límite.
+- Arreglo (plan C-16): `AuthRepository::lockAttempts(kind, ipHash)` toma `pg_advisory_xact_lock(hashtext('kind:ipHash'))` dentro de `transaction()`; límite → verificación → registro van en fila por IP. Mismo patrón en `RegisterWithPassword` (límite → alta → registro). Los errores se lanzan fuera de la transacción para que el intento quede registrado. Hash de relleno sin cambios.
+- Tests (`PasswordAuthTest`): otra conexión retiene el candado de la IP y, con `set local lock_timeout = '300ms'`, la entrada y el alta fallan con 55P03 (esperan el candado). Rojo (no esperaban) → verde.
+- Resultados: PHPUnit **453/453** (1535 aserciones); `npm test` **273/273**. Sin migraciones; no se tocaron filas existentes.
