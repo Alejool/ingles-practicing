@@ -40,3 +40,15 @@ Estado de las suites al parar (no es el punto de control):
 - `npm run build`: verde; precache igual que la línea base (11 archivos · 286 KB; 10 · 752 KB).
 - `npm run test:ui`: 28 pass / 2 skip (`recorridoTab` en `movil-375` y `movil-320`) / 0 fail.
 - `git diff --stat src/data`: vacío.
+
+## Decisión 2026-12-08 — Dirección v3 y re-plan (tarea 0.6)
+
+- Origen: crítica `docs/diseno/critica-2026-12.md` (26 hallazgos: 9 altos, 12 medios, 5 bajos), dirección `docs/diseno/direccion-v3.md` y variantes A/B/C en `docs/diseno/variantes/`.
+- El dueño eligió (`.agentflow/DECISIONS.md`, "Rediseño v3: variante y ajustes"): **Hoy** = variante B (reloj de 45 minutos y una sola tarjeta "Ahora", con la principal lo más arriba posible en móvil) con el contexto lateral de la variante A en escritorio; **Vocabulario** = variante C (tabla de mazos con cajas 1–5 y filtros por estado; filas en móvil). Aceptó los 7 ajustes: radios 12/8/6 y píldora; cifra de tile 28 px; `--warn` solo para avisos reales; barra de dominio con marca fija al 70 % y estado en texto; sin iniciales en filas; principal visible en el primer pantallazo del móvil; `--d-exit` 140 ms.
+- Specs actualizados (solo documentación, sin código):
+  - `spec.md`: nota de cambio arriba; sección "Dirección v3 (2026-12-08)" con AC-25 a AC-31 (ajustes), AC-32 a AC-38 (Hoy), AC-39 a AC-43 (Vocabulario) y AC-44 a AC-50 (fallos reales de la crítica: "null" en Panel, Vocabulario descuadrado, dos principales en Plan, dos `h1` antes de elegir ruta, dianas < 44 px, leyenda "Amarillo", contenido real); tablas de radios, cifra, movimiento y usos de `--warn`/`--bad` enmendadas (texto anterior conservado); 6 parejas nuevas en la tabla de contraste (41 filas); Open Questions v3-1 a v3-4; dependencia de `cuenta-y-perfil`.
+  - `plan.md`: sección "Dirección v3 (enmienda 2026-12-08)" con hechos del código, valores exactos de fichas, estructura de Hoy y Vocabulario con su capa según ADR 0005 (módulos puros nuevos `src/scripts/reloj.ts` y `src/scripts/mazos.ts`), plan de tests por AC y riesgos.
+  - `tasks.md`: re-plan de las pendientes (las hechas y la 1.6 sin tocar). Nuevo orden: fichas y fuente (2) → componentes base (3, antes 4) → navegación (4, antes 3, mismo sufijo) → Hoy (5) → Vocabulario (6) → resto de vistas una a una (7) → móvil y limpieza (8) → cierre con revisores y responsive 360/390/768/1366/1920 (9). 90 tareas, 12 puntos de control. Nuevas 0.6 (esta decisión, hecha) y 0.7 (dependencia).
+- Hallazgo al preparar el plan: el "null" de Panel no lo produce `el()` (ya filtra nulos, `src/scripts/dom.ts:28-30`) sino el `append()` nativo de `panel.ts:126-133`. Se arregla en la llamada (tarea 5.4).
+- Bloqueos que siguen: 1.6 (fixture real del dueño), 0.4 (SEL sin cerrar), **0.7 (CYP sin confirmar: comparte `global.css`, `index.astro`, `nav.ts`, `main.ts`; ninguna implementación empieza antes)**, 4.0 (maqueta de navegación y D-N1 a D-N5).
+- Sin suites ejecutadas en este paso (solo se editaron specs).

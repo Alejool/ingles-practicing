@@ -159,3 +159,53 @@ Sustituye en lo que choque a la sección anterior (que suponía un backend Node)
 
 - Punto de control 1 del dueño sobre los dos planes y los ADRs (defaults D-1…D-5 y H-1…H-9).
 - Autorizaciones marcadas **[AUT]** en las dos `tasks.md`.
+
+## Añadido 2026-11-11: cuenta con contraseña y perfil
+
+Feature nueva **CYP** = `specs/cuenta-y-perfil/` (spec, plan, tasks). Pedida y aprobada por el dueño el 2026-11-11.
+
+- Va **después de landing-y-acceso fase 3** (usa la landing y su formulario) y **antes de su fase 4**: la entrada con contraseña reutiliza el camino `/#auth=<token>`, así que `arranque.ts`/`alinear` de la fase 4 cubren las dos entradas sin trabajo extra.
+- Enmienda dos puntos de `landing-y-acceso`: su non-goal "Contraseñas" y su AC-8 ("no hay registro aparte ni contraseña"); su AC-2 pasa a "una única acción principal: el botón del formulario de entrada".
+- Solo Laravel: la API Node sigue congelada y no gana contraseña. Los endpoints nuevos no entran en `tests/contract/` (que corre contra las dos pilas); se prueban con Feature tests de Laravel.
+- `db/schema.sql`: CYP añade al final `users.password_hash`, `auth_attempts` y `profiles` (con sus migraciones, paridad y adopción). HAR sigue sin tocarlo.
+- Con **harness-alumno**: el perfil de CYP es el declarado por el estudiante; el de HAR es el derivado de eventos (Mi seguimiento). Mi perfil deja una sección "Lo que la app sabe de ti" que HAR puede ampliar; su `LearnerProfile` puede leer la fecha de examen y el objetivo de `profiles`.
+- Coordinación: otra tarea va a ampliar la zona gratuita de la landing. CYP solo toca el formulario de entrada (`src/scripts/landing/entrada.ts` y su marcado en `bienvenida.astro`).
+
+| Archivo | Orden |
+|---|---|
+| `src/scripts/landing/entrada.ts`, formulario de `bienvenida.astro` | landing-y-acceso fase 3 → CYP fase 4 |
+| resto de `bienvenida.astro` y `src/scripts/landing/*` | ampliación de la zona gratuita (CYP no lo toca) |
+| `src/scripts/main.ts`, `src/scripts/nav.ts`, `src/pages/index.astro` | CYP fase 5 → landing-y-acceso fase 4 |
+| `db/schema.sql`, `backend/database/migrations/` | CYP fase 1 (aditivo) |
+
+Espera decisión: verificación del correo en el alta antes de publicar (CYP plan C-2: hoy el alta revela si un correo tiene cuenta; el pre-secuestro ya lo cierra C-14). CYP fase 6 (restablecer por correo) pendiente y opcional.
+
+## Añadido 2026-11-11 (2): zona gratuita
+
+Feature nueva **ZG** = `specs/zona-gratuita/` (spec, plan, tasks). Pedida por el dueño el 2026-11-11: más actividades gratuitas y más guía en la parte pública, sin IA y sin cuenta. Solo frontend: sin endpoints ni cambios de backend.
+
+- Va **después de landing-y-acceso fase 3** (reutiliza la landing, sus actividades, `diag-muestra.ts`, `relevo-diag.ts`, precache y `sw.js`).
+- Fases 0–4 de ZG **en paralelo con CYP**: no comparten archivos (ZG crea `src/pages/bienvenida/{probar,como-funciona}.astro`, `src/scripts/landing/zona/*`, `src/components/landing/CabeceraPublica.astro` y sus tests).
+- ZG fase 5 (cabecera y enlaces en `bienvenida.astro`, `#entrar` en `landing/main.ts`) va **después de CYP fase 4**. ZG no toca nunca `landing/entrada.ts` ni el marcado del formulario.
+- ZG fases 3 y 4 esperan la aprobación de la maqueta de las páginas nuevas (ZG 0.5).
+- Si `ruta-b2-c1` fase 3 está abierta, va antes que ZG 2.2 (mismos `scripts/precache*.mts`).
+
+| Archivo | Orden |
+|---|---|
+| `src/pages/bienvenida.astro` | landing-y-acceso fase 3 → CYP fase 4 (formulario) → ZG fase 5 (cabecera y dos enlaces) |
+| `src/scripts/landing/main.ts` | ZG fase 5 (una línea; usa `irAlCorreo` de `montarEntrada()`) |
+| `src/scripts/landing/{comun,diagnostico,tarjetas,uoe,muestra-datos}.ts` | ZG fases 1 y 4 (los tests de la landing siguen en verde) |
+| `scripts/precache-lib.mts`, `scripts/precache.mts`, `public/sw.js`, `astro.config.*` | C1 fase 3 (si está abierta) → ZG fase 2 |
+| `src/styles/global.css` (bloque `l-*`) | CYP y ZG solo añaden reglas al final; quien llegue segundo rebasa |
+| `tests/landing-aislada.test.mts`, `tests/precache.test.mts`, `tests/sw.test.mts` | ZG fases 1 y 2 (amplían casos) |
+
+Espera decisión: OQ-1 a OQ-5 de `specs/zona-gratuita/spec.md` (corte gratuito, borrador del writing, guía con sesión, precache del contenido gratuito, maqueta).
+
+### Recursos didácticos (RD, 2026-12-08)
+- RD fases 0–3 (datos `src/data/herramientas.ts`, lógica `src/scripts/{buscar-palabra,destino-recordado}.ts` y sus tests) **en paralelo con todo**: archivos nuevos, no comparten nada.
+- RD fases 4–5 (`src/scripts/views/resources.ts`, `Resources.astro`, estilos) van **después** de los tokens del rediseño (rediseno-limpio 2.2) y de `docs/diseno/direccion-v3.md`.
+
+| Archivo | Orden |
+|---|---|
+| `src/scripts/views/resources.ts`, `src/components/views/Resources.astro` | rediseño (piel de Recursos) → RD fase 4 |
+| `src/styles/global.css` | CYP → ZG → rediseño → RD fase 5 (solo añade reglas) |

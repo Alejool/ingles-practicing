@@ -1,10 +1,14 @@
 # Rediseño limpio
 
+> **Cambio 2026-12-08 — dirección v3 (decisión del dueño, `.agentflow/DECISIONS.md` "Rediseño v3: variante y ajustes"):** tras la crítica `docs/diseno/critica-2026-12.md` (26 hallazgos) y la dirección `docs/diseno/direccion-v3.md`, el dueño elige para **Hoy** la variante B ("Reloj de 45 minutos": una sola tarjeta "Ahora" con la acción principal, que en móvil queda lo más arriba posible) con el **contexto lateral de la variante A** en escritorio, y para **Vocabulario** la variante C (tabla de mazos con las cajas de Leitner 1 a 5 y filtros por estado; filas en móvil). Acepta los 7 ajustes de `direccion-v3.md` §2: radios 12 / 8 / 6 y píldora; cifra de tile a 28 px; `--warn` solo para avisos reales; barra de dominio con marca fija al 70 % y estado en texto; sin iniciales en filas; acción principal visible en el primer pantallazo del móvil; `--d-exit` 140 ms. Los fallos reales de la crítica pasan a criterios explícitos. Referencias visuales: `docs/diseno/variantes/variante-b-reloj.html` (Hoy), `variante-a-sesion.html` (columna lateral de Hoy en escritorio) y `variante-c-cuaderno.html` (Vocabulario). Detalle en la sección **Dirección v3 (2026-12-08)** (AC-25 a AC-50); las tablas de fichas de abajo quedan enmendadas donde lo indican. Los non-goals no cambian.
+>
 > **Cambio 2026-11-05 — `specs/landing-y-acceso/`:** se añade una vista nueva fuera del shell, la **landing pública** (explicación, muestra jugable y entrada por correo), con las mismas reglas de tokens, tipografía y una sola acción principal. La maqueta debe incluirla antes de aplicar el rediseño.
 
 > **Cambio 2026-11-05 — decisiones del dueño ("Hazlo todo eso", `.agentflow/DECISIONS.md`):** el rediseño se aplica a **todas** las vistas; Ajustes y Cuenta van en el pie del lateral; Instrument Sans se aloja en la propia app; no existe la opción de clave propia de DeepSeek en ninguna vista; antes de aplicar el rediseño tiene que existir una suite de tests de interfaz. La maqueta añade además la vista **Mi seguimiento** (`specs/landing-y-acceso/` AC-26) en el grupo "Atajos".
 >
 > **Cambio 2026-11-06 — acento:** el relleno de la acción principal pasa del naranja #FE7F2D a **terracota apagado #C2703F** (hover y pulsado #B3652F), igual en claro y oscuro, siempre con texto negro. Es el único acento cálido; gris #EAECF0 y petróleo #233D4D no cambian.
+>
+> **Cambio 2026-11-18 — nueva arquitectura de navegación (decisión del dueño):** el lateral deja de ser una lista plana de 18 entradas y los grupos "Estudiar"/"Atajos" desaparecen. Pasa a cinco grupos plegables y bien separados (Hoy, Destrezas, Práctica y exámenes, Mi progreso, Recursos); Tutor, tema y avatar van a la barra superior; "Reiniciar" sale de la interfaz; el lateral se contrae a iconos y en móvil hay barra inferior. Sustituye a la decisión del 2026-11-05 "Ajustes y Cuenta en el pie del lateral" (pasan al menú del avatar) y enmienda el non-goal "fusionar vistas" solo para las fusiones de abajo. Detalle en la sección **Navegación (2026-11-18)**; referencia visual `docs/diseno/maqueta-navegacion.html`.
 
 ## Overview
 La app funciona, pero cada vista se ha ido maquetando por su cuenta: dos familias tipográficas (sans y serif) compitiendo, sombras y bordes de pesos distintos, el naranja usado a la vez como color de texto, de borde y de relleno, y varias acciones que parecen igual de importantes en la misma pantalla. El resultado se lee cansado y no deja claro qué hacer a continuación.
@@ -21,8 +25,8 @@ La referencia visual aprobable es `docs/diseno/maqueta-rediseno.html` (Panel, Pl
 - Como estudiante que ya lleva semanas, quiero que tras el rediseño mi progreso, mis tarjetas y mis textos sigan exactamente igual.
 
 ## Alcance
-- **Shell**: lateral (selector de ruta arriba, grupo "Estudiar", grupo "Atajos", pie con Ajustes, Cuenta y tema), barra superior y cajón en móvil, diálogo de cambio de ruta (el comportamiento lo define `specs/selector-de-ruta/`; aquí solo su piel).
-- **Vistas del shell**: Panel, Plan diario, Vocabulario, Mis palabras, Gramática, Use of English, Listening & Reading, Writing, Speaking, Tutor, Prueba rápida, Simulacro (grupo Estudiar); Diagnóstico, Qué examen, Cuaderno de errores, Recursos y Mi seguimiento (grupo Atajos; esta última la construye `specs/landing-y-acceso/` fase 8, aquí solo su piel); Ajustes, Cuenta (pie).
+- **Shell** (enmendado 2026-11-18, ver "Navegación (2026-11-18)"): lateral con selector de ruta arriba y cinco grupos plegables, contraíble a iconos; barra superior con Tutor, tema y avatar; panel lateral del Tutor; menú del avatar; barra inferior en móvil; diálogo de cambio de ruta (el comportamiento lo define `specs/selector-de-ruta/`; aquí solo su piel).
+- **Vistas del shell**: Hoy (Panel + Plan diario), Gramática (unidades + Use of English), Vocabulario (mazos + Mis palabras), Reading & Listening, Writing, Speaking (grupo Destrezas); Diagnóstico, Prueba rápida, Simulacro, Qué examen (grupo Práctica y exámenes); Mi seguimiento, Errores (grupo Mi progreso; Mi seguimiento la construye `specs/landing-y-acceso/` fase 8, aquí solo su piel); Recursos; Mi perfil (la construye `specs/cuenta-y-perfil/`), Cuenta y Ajustes (menú del avatar). Tutor deja de ser vista y pasa a panel.
 - **Fuera del shell**: la landing pública `/bienvenida/` (la construye `specs/landing-y-acceso/` fase 3, con estas reglas).
 - **Componentes**: botón (principal, secundario, discreto, tamaño pequeño), campo de texto, opción de radio en tarjeta, etiqueta de estado (chip), insignia (badge), tile de cifra, barra (medidor y progreso), fila-tarjeta, paso del plan, tarjeta contenedora, aviso de error (banner), estado vacío, esqueleto de carga, diálogo.
 
@@ -60,7 +64,7 @@ La referencia visual aprobable es `docs/diseno/maqueta-rediseno.html` (Panel, Pl
 
 ### Móvil (375 px)
 - [ ] AC-13: A 375 px de ancho ninguna vista (las del shell y la landing), el cajón ni el diálogo producen scroll horizontal (`scrollWidth` igual a `clientWidth`), en claro y oscuro. Además se comprueba a 320 px.
-- [ ] AC-14: Por debajo de 960 px el lateral pasa a cajón: barra superior de una línea con menú, nombre de la vista y ruta activa; no hay franja propia para la ruta.
+- [ ] AC-14 y AC-15 quedan **sustituidos el 2026-11-18** por AC-N13 a AC-N15 (barra inferior en vez de cajón). Texto original, solo como referencia: Por debajo de 960 px el lateral pasa a cajón: barra superior de una línea con menú, nombre de la vista y ruta activa; no hay franja propia para la ruta.
 - [ ] AC-15: Con el cajón abierto, el contenido y la barra superior tienen `inert`; el foco entra en el ítem actual, Escape o tocar el velo lo cierran y el foco vuelve al botón de menú. Si la ventana pasa a escritorio con el cajón abierto, se cierra y se quita `inert`.
 - [ ] AC-16: Todas las dianas táctiles miden al menos 44×44 px; los campos usan 16 px de cuerpo para que iOS no amplíe.
 
@@ -76,10 +80,131 @@ La referencia visual aprobable es `docs/diseno/maqueta-rediseno.html` (Panel, Pl
 - [ ] AC-23: Cero cambios en `src/data/`. Textos de contenido, mazos y planes se muestran tal cual.
 - [ ] AC-24: `npm run build` y `npm run test:plan` siguen pasando.
 
+## Navegación (2026-11-18)
+
+### Decisiones del dueño (2026-11-18)
+1. Nueva arquitectura de información, con los grupos "más separados pero organizados": cada grupo con su etiqueta y espacio propio, sin ruido.
+2. **Lateral** con grupos plegables y submenús; solo el grupo activo está desplegado por defecto:
+   - **Hoy**: Panel y Plan diario fusionados en una vista.
+   - **Destrezas**: Gramática (unidades + Use of English), Vocabulario (tarjetas + Mis palabras), Reading & Listening, Writing, Speaking.
+   - **Práctica y exámenes**: Diagnóstico, Prueba rápida, Simulacro, Qué examen.
+   - **Mi progreso**: Mi seguimiento, Errores.
+   - **Recursos**.
+3. **Barra superior, derecha**: Tutor (abre un panel lateral desde cualquier vista; deja de ser página), tema (un único botón de icono que alterna claro/oscuro; no es un select ni una entrada de Ajustes) y avatar con la inicial del estudiante (menú con Mi perfil, Cuenta, Ajustes y Cerrar sesión).
+4. **"Reiniciar" se quita** de la interfaz por ahora. No se borran datos ni código.
+5. **Más espacio útil**: lateral contraíble a iconos, contenido a todo el ancho, dos columnas en pantallas anchas, menos tarjetas apiladas.
+6. **Móvil (375 px)**: barra inferior con 4 entradas (Hoy, Destrezas, Práctica, Progreso); el resto en el menú del avatar.
+
+### Mapa de rutas (antes → después)
+
+Las rutas son el `#hash` de hoy. Toda ruta vieja sigue funcionando: se resuelve a la nueva y la barra de direcciones se corrige con `history.replaceState` (sin entrada nueva en el historial, así "Atrás" no rebota).
+
+| Ruta vieja | Etiqueta vieja | Ruta nueva | Dónde vive ahora |
+|---|---|---|---|
+| `#panel` | Panel | `#hoy` | Hoy |
+| `#plan` | Plan diario | `#hoy` | Hoy (el día abierto se conserva con `setOpenDay`) |
+| `#examenes` | Qué examen | `#examenes` | Práctica y exámenes |
+| `#diag` | Diagnóstico | `#diag` | Práctica y exámenes |
+| `#gram` | Gramática | `#gram` | Destrezas › Gramática, pestaña "Unidades" |
+| `#uoe` | Use of English | `#gram/uoe` | Destrezas › Gramática, pestaña "Use of English" |
+| `#vocab` | Vocabulario | `#vocab` | Destrezas › Vocabulario, pestaña "Tarjetas" |
+| `#mine` | Mis palabras | `#vocab/mias` | Destrezas › Vocabulario, pestaña "Mis palabras" |
+| `#writing` | Writing | `#writing` | Destrezas |
+| `#input` | Listening & Reading | `#input` | Destrezas, con la etiqueta "Reading & Listening" |
+| `#speak` | Speaking | `#speak` | Destrezas |
+| `#quiz` | Prueba rápida | `#quiz` | Práctica y exámenes |
+| `#mock` | Simulacro | `#mock` | Práctica y exámenes |
+| `#errors` | Errores | `#errors` | Mi progreso |
+| `#tutor` | Tutor | `#hoy` + panel del Tutor abierto | Barra superior › Tutor |
+| `#res` | Recursos | `#res` | Recursos |
+| `#ajustes` | Ajustes | `#ajustes` | Menú del avatar |
+| `#cuenta` | Cuenta | `#cuenta` | Menú del avatar |
+| — (nueva, `landing-y-acceso` fase 8) | — | `#seguimiento` | Mi progreso |
+| — (nueva, `cuenta-y-perfil`) | — | `#perfil` | Menú del avatar |
+| `#auth=…` | (enlace mágico) | sin cambios | lo consume `api.ts` antes del enrutado |
+
+Una ruta desconocida lleva a `#hoy`, como hoy lleva a `#panel`.
+
+### Criterios de aceptación de la navegación
+
+Estructura
+- [ ] AC-N1: El lateral muestra, de arriba abajo: selector de ruta, y los cinco grupos en el orden de la decisión 2. Cada grupo tiene etiqueta visible (texto pequeño en `--ink-3`, en minúscula de frase, sin mayúsculas sostenidas) y al menos 24 px de separación con el grupo anterior. No hay pie con Ajustes, Cuenta, tema, "Reiniciar" ni contador de cuota.
+- [ ] AC-N2: Hoy y Recursos son entradas directas (sin submenú). Destrezas, Práctica y exámenes y Mi progreso son grupos plegables. Al cargar, solo está desplegado el grupo que contiene la vista actual; el estudiante puede desplegar o plegar cualquier otro, y ese estado dura mientras la página siga abierta.
+- [ ] AC-N3: Las fusiones (Hoy, Gramática, Vocabulario) son una sola vista con un solo `h1`. Gramática y Vocabulario separan sus dos partes con pestañas (`role="tablist"`, `tab`, `tabpanel`, flechas izquierda/derecha entre pestañas, `aria-selected`) y la pestaña elegida está en la ruta (`#gram/uoe`, `#vocab/mias`).
+- [ ] AC-N4: Toda ruta vieja del mapa abre la vista nueva correspondiente (y la pestaña o el panel que diga el mapa) tanto al cargar la página como en un `hashchange`, y la dirección queda corregida con `replaceState`. Los `go("plan")`, `go("mine")`, etc. que hay en el código siguen llevando al mismo sitio.
+
+Lateral plegable y contraído
+- [ ] AC-N5: Cada grupo plegable es un `<button>` con `aria-expanded` y `aria-controls` hacia su lista; Enter y Espacio lo despliegan o pliegan y el foco se queda en el botón. El orden de Tab recorre botones de grupo e ítems visibles; los ítems de un grupo plegado no reciben foco (`hidden`). El nombre accesible del botón es la etiqueta del grupo.
+- [ ] AC-N6: Si el grupo plegado contiene la vista actual, su botón lo indica de forma visible (marca petróleo y texto en `--nav-active-ink`), no solo por color, y su nombre accesible añade ", contiene la vista actual".
+- [ ] AC-N7: Un botón "Contraer menú" / "Expandir menú" (`aria-expanded` sobre el lateral, `aria-controls`) reduce el lateral a 72 px de ancho con solo iconos. Contraído: se ven todos los ítems como iconos (los grupos se separan con un filete y espacio, no hay submenús plegables), cada icono tiene nombre accesible igual a su etiqueta y muestra un rótulo con ese nombre al recibir foco o hover (`role="tooltip"`, `aria-describedby` no hace falta porque el nombre ya lo lleva); el ítem actual lleva `aria-current="page"` y fondo `--bg-active`. La preferencia se recuerda en este navegador (decisión pendiente D-N3).
+- [ ] AC-N8: El contenido ocupa todo el ancho que deja el lateral (sin el tope de 1040 px; tope de lectura de 72ch solo en párrafos). Cuando el área de contenido mide al menos 1000 px (1440 px de ventana con el lateral expandido y el Tutor cerrado), Hoy, Vocabulario y Mi seguimiento usan dos columnas; por debajo, una. Se mide con una consulta de contenedor sobre `<main>`, no con el ancho de la ventana, para que abrir el Tutor o contraer el lateral lo recalculen. Hoy muestra como máximo dos contenedores con borde por columna.
+
+Barra superior
+- [ ] AC-N9: La barra superior lleva a la izquierda la miga ("Destrezas / Vocabulario") y a la derecha, en este orden, Tutor, tema y avatar. Todo control mide al menos 44×44 px en táctil y 40×40 en puntero fino.
+- [ ] AC-N10: **Tema.** Un único `<button>` con icono (luna en claro, sol en oscuro), `aria-label="Tema oscuro"` fijo y `aria-pressed` = `true` en oscuro y `false` en claro; un rótulo visible al foco/hover dice "Tema oscuro: activado" o "desactivado". Pulsarlo guarda `S.theme` en `"dark"` o `"light"` con `setTheme()` y `save()` (misma clave y formato que hoy), cambia el tema sin recargar y anuncia el cambio con `anunciar()`. Si `S.theme` es `null` (sigue al sistema), el estado inicial refleja `temaEfectivo()` y el primer toque fija el contrario. Ajustes deja de tener el selector de tema.
+- [ ] AC-N11: **Tutor.** Botón con icono y texto "Tutor", `aria-expanded` y `aria-controls` hacia el panel. Abre un panel a la derecha (360–400 px) en cualquier vista sin salir de ella. En escritorio el panel es no modal (`role="complementary"`, `aria-labelledby` a su título), empuja el contenido si caben dos columnas y lo cubre si no; el foco entra en el campo de la pregunta. Escape o "Cerrar tutor" lo cierran y el foco vuelve al botón Tutor. Por debajo de 960 px es un diálogo modal a pantalla completa (`dialog` con `showModal`, foco atrapado, Escape cierra). El panel muestra el contador de créditos de IA (sale del pie del lateral) y los modos del tutor de hoy.
+- [ ] AC-N12: **Avatar.** Botón con la inicial del estudiante (del nombre de Mi perfil; si no hay, la primera letra del correo; sin sesión, icono de persona), `aria-haspopup="menu"`, `aria-expanded`, `aria-controls` y nombre accesible "Menú de la cuenta, <correo>". Abre un `role="menu"` con, en este orden: Mi perfil, Cuenta, Ajustes, separador, Cerrar sesión (`menuitem`). Al abrir, el foco va al primer elemento; flechas arriba/abajo recorren (con vuelta), Inicio/Fin van al primero/último, Enter/Espacio activan, Escape cierra y devuelve el foco al avatar, Tab cierra y sigue el orden normal; un clic fuera cierra. La cabecera del menú (no enfocable) muestra nombre y correo.
+
+Móvil
+- [ ] AC-N13: Por debajo de 960 px no hay lateral ni cajón: barra superior de una línea (nombre de la vista, Tutor como icono con nombre accesible "Tutor", tema, avatar) y barra inferior fija con 4 entradas con icono y texto: Hoy, Destrezas, Práctica, Progreso, como `<nav aria-label="Secciones">`. La entrada que contiene la vista actual lleva `aria-current="page"` y una marca de forma (barra superior de 2 px en `--accent` más texto en peso 600).
+- [ ] AC-N14: Hoy navega directo. Destrezas, Práctica y Progreso abren una hoja inferior (`dialog` modal) con los ítems de su grupo, el actual marcado con `aria-current="page"`; el foco entra en el ítem actual o el primero; Escape, el velo o elegir un ítem la cierran y el foco vuelve a la entrada de la barra (o al `h1` de la vista nueva si se navegó, AC-17). Recursos, el selector de ruta, Mi perfil, Cuenta, Ajustes y Cerrar sesión están en el menú del avatar.
+- [ ] AC-N15: A 375 y 320 px, en claro y oscuro, con el menú del avatar, la hoja de grupo o el Tutor abiertos: sin scroll horizontal (`scrollWidth === clientWidth`), dianas ≥ 44×44, el último contenido no queda tapado por la barra inferior (relleno inferior = alto de la barra + `env(safe-area-inset-bottom)`). A 320 px los cuatro textos de la barra inferior caben en una línea sin cortarse.
+
+"Reiniciar"
+- [ ] AC-N16: No existe ningún control visible ni accesible con el texto "Reiniciar" o equivalente que borre el progreso (ni en el lateral, ni en Ajustes, ni en el menú del avatar). `resetState()` sigue existiendo y el progreso guardado no se toca. Los botones "Reiniciar" de Reading & Listening que vuelven a hacer las preguntas de un texto no se ven afectados.
+
+Accesibilidad (WCAG 2.1 AA) y lector de pantalla
+- [ ] AC-N17: Hitos: `<nav aria-label="Menú principal">` (lateral), `<header>` (barra superior), `<main>`, panel del Tutor como `complementary` con nombre, `<nav aria-label="Secciones">` (barra inferior). Un único `h1` por vista.
+- [ ] AC-N18: Cada control de la navegación anuncia nombre, rol y estado (4.1.2): grupo "Destrezas, botón, contraído/expandido"; ítem "Vocabulario, enlace, página actual"; tema "Tema oscuro, botón de alternancia, pulsado/no pulsado"; avatar "Menú de la cuenta, botón, menú emergente, contraído". Los cambios que no mueven el foco (tema, créditos) se anuncian por la región viva de `anunciar()`.
+- [ ] AC-N19: Foco visible en todos los controles nuevos (anillo de 2 px `--focus`, ≥ 3:1 contra `--bg-muted`, `--bg` y `--bg-active`, AC-8); nada abierto (menú, panel, hoja) tapa el elemento con foco (2.4.11 no es AA en 2.1, pero se cumple igual).
+- [ ] AC-N20: Contraste medido de las parejas nuevas o con papel nuevo (etiqueta de grupo `--ink-3` sobre `--bg-muted`, ítem de barra inferior `--ink-2`/`--nav-active-ink` sobre `--bg`, marca `--accent` sobre `--bg`, menú del avatar `--ink` sobre `--bg` y su hover `--bg-muted`) ≥ 4,5:1 en texto y ≥ 3:1 en marcas y bordes, ambos temas; se añaden a la tabla de contraste antes de usarse.
+- [ ] AC-N21: Con `prefers-reduced-motion: reduce`, desplegar grupos, contraer el lateral, abrir el panel, el menú y la hoja no animan movimiento (duración 0). Sin reducción, ninguna transición supera 200 ms.
+- [ ] AC-N22: Reflow (1.4.10): a 320 px de ancho CSS (equivale a 1280 px al 400 %) toda la navegación es usable sin scroll en dos direcciones.
+
+## Dirección v3 (2026-12-08)
+
+Fuente: `docs/diseno/direccion-v3.md` (fichas, estados, movimiento, tono) y `docs/diseno/critica-2026-12.md` (hallazgos con su id entre paréntesis). Donde `direccion-v3.md` y las tablas de fichas de este spec choquen, manda lo enmendado aquí. Ningún criterio de esta sección cambia la lógica de estudio, los datos guardados ni `src/data/` (AC-21 a AC-23 siguen mandando).
+
+### Los 7 ajustes aceptados
+- [ ] AC-25: **Radios.** Solo existen `--r-lg` 12 px (contenedor: tarjeta, cola, diálogo, hoja), `--r-md` 8 px (control y fila: botón, campo, fila-tarjeta, paso, ítem de menú, filtro), `--r-sm` 6 px (chip, segmento de barra, anillo de foco, insignia) y `--r-pill` 999px (solo barras de progreso y avatar). Ningún `border-radius` de `global.css` usa otro valor que estas fichas (o `0`). Anidado: radio interior = exterior menos el relleno. (K4)
+- [ ] AC-26: **Cifra de tile.** `--t-stat` = `600 28px/32px`, ancho 87,5 %, `tabular-nums`, en todos los anchos (sustituye a 32/36 y 28/32 en ≤ 420 px). (J1)
+- [ ] AC-27: **`--warn` solo para avisos reales** (retraso acumulado, sin conexión, sincronización pendiente, cupo casi agotado). Lo pendiente de hoy ("12 para hoy", "24 para hoy") y las etiquetas de tipo de día ("Consolidar") usan `chip.ac` (`--accent-ink` sobre `--accent-soft`) o chip neutro. Ningún nodo pinta `--warn`/`--warn-soft` sin el atributo `data-aviso`. (K3)
+- [ ] AC-28: **Barra de dominio.** Cada barra de dominio por destreza lleva una marca vertical fija al 70 % (`--ink-3` sobre `--bg-muted`, ≥ 3:1) y el estado en texto junto al porcentaje ("58 %, floja"); el relleno es `--accent`, y `--bad` solo si está por debajo del umbral, siempre acompañado de ese texto. Una frase visible explica la marca ("La marca vertical es el 70 %…"). El estado nunca se comunica solo por color (1.4.1). (A3)
+- [ ] AC-29: **Sin iniciales en filas.** Ninguna fila, tarjeta ni lista (app y landing) lleva iniciales de dos letras como avatar ("UE", "VO", "PV"…). Donde hace falta un apoyo visual va un icono de línea del sprite con `aria-hidden="true"`. El único avatar con inicial es el del menú de la cuenta (AC-N12). (A4, S4)
+- [ ] AC-30: **Acción principal en el primer pantallazo del móvil.** A 390×844 y a 360×800, en cada vista del shell que tenga acción principal y en la landing, con progreso vacío y con el progreso real, el borde inferior del botón principal queda por encima del borde superior de la barra inferior (`innerHeight − alto de nav[aria-label="Secciones"]`, 784 px a 844) sin desplazar la página. (M2)
+- [ ] AC-31: **`--d-exit` 140 ms.** La salida de diálogo, hoja inferior, panel del Tutor y menú del avatar usa `--d-exit` (140 ms, `ease`), siempre más corta que su entrada (`--d-slow` 200 ms). Con `prefers-reduced-motion: reduce`, 0. Nada se anima con `transition: all`, ancho ni alto; las barras cambian de ancho sin animación.
+
+### Hoy (variante B, con el contexto lateral de la variante A en escritorio)
+- [ ] AC-32: **Encabezado.** Miga "Hoy"; línea pequeña "Semana S de 24, día D" (comas o "de", sin punto medio); `h1` = título del día abierto (`Day.t`); entradilla = objetivo del día. Los botones "Día D−1, anterior" y "Día D+1, siguiente" son secundarios, van en el encabezado y su nombre accesible contiene su texto visible (AC-19).
+- [ ] AC-33: **Reloj de 45 minutos.** Una `ol` con nombre "Los 45 minutos de hoy" y un segmento por bloque del día abierto, con ancho proporcional a sus minutos (`DayBlock.min`) y texto "0–8, hecho" / "20–34, ahora" / "34–45". Estado por forma y texto, no solo por color: hecho = ✓ de línea sobre `--ok-soft`; actual = número sobre petróleo relleno y `aria-current="step"`; pendiente = número con borde `--border-control`. Los minutos y nombres salen del plan del día, nunca escritos a mano.
+- [ ] AC-34: **Tarjeta "Ahora".** Es el único protagonista de la vista: "Paso N de M, X minutos", nombre del paso, qué hacer y la **única** acción principal de Hoy, con un verbo concreto ("Hacer los seis ítems", "Repasar las 12 de hoy") que lleva exactamente al mismo sitio que el botón del paso actual hoy (`goto` o paso en línea). El control para marcar el paso como hecho (el de hoy, `setStep`) es una casilla dentro de una etiqueta que ocupa toda la fila (≥ 44 px de alto). Al marcar el último paso del día, su círculo se llena en 200 ms (único momento animado; nada con reducción de movimiento).
+- [ ] AC-35: **Después y Hecho hoy.** Debajo de "Ahora", dos listas sin borde: "Después" (pasos pendientes con número, nombre y qué hacer) y "Hecho hoy" (✓, nombre, resumen y un botón discreto "Repetir" con nombre accesible "Repetir <paso>"). Al pie, "Dar el día por terminado" como **secundario**, nunca antes de los pasos. Día terminado: la tarjeta "Ahora" dice "Día D hecho" y no lleva acción principal (ver Open Questions v3-2).
+- [ ] AC-36: **Contexto lateral (escritorio, variante A).** Con el área de contenido ≥ 1000 px (consulta de contenedor, AC-N8), dos columnas (≈ 1,7 : 1). La lateral lleva, en este orden: "Qué toca después" (la lógica de "Qué toca ahora" de hoy, lo más flojo primero), "Dominio por destreza" (AC-28) con un enlace discreto "Ver Mi seguimiento" solo si esa vista existe, y "Fuera de la app" (hueco de 2–3 enlaces de la feature de recursos; si aún no hay enlaces, el bloque no se pinta). Como mucho dos contenedores con borde por columna: "Fuera de la app" va sin borde, como lista con filetes. Por debajo de 1000 px la lateral baja, en el mismo orden, después de "Hecho hoy".
+- [ ] AC-37: **Móvil.** Orden: encabezado, reloj, "Ahora", "Después", "Hecho hoy", contexto. La acción principal cumple AC-30 con el progreso vacío y con el real. Sin scroll horizontal a 320, 360, 375 y 390 px.
+- [ ] AC-38: **Lo que sale de Hoy.** Insignias, los 120 días (calendario de las 24 semanas), "Lo que llevas hecho", el radar completo, el reto, la línea diaria y la franja de tiles no compiten con "Ahora": se mueven a Mi seguimiento cuando esa vista exista; mientras no exista, quedan al final de Hoy en una única región "Tu progreso completo" (`h2`), después de todo lo anterior (Open Questions v3-1). Ninguno se borra ni cambia su cálculo. (J1, J6, S2)
+
+### Vocabulario (variante C)
+- [ ] AC-39: **Encabezado y acción.** Línea pequeña "N mazos, M palabras" (contadas de los mazos de la ruta), `h1` "Vocabulario", entradilla sobre las cinco cajas. La única acción principal es "Repasar las N de hoy", con N = tarjetas pendientes de hoy de todos los mazos; con N = 0 no hay acción principal y el encabezado dice "Al día". Pestañas "Tarjetas" (chip "N para hoy") y "Mis palabras" (chip con su número), según AC-N3.
+- [ ] AC-40: **Filtros por estado.** Un `role="group"` con nombre "Mostrar" y tres botones con `aria-pressed`: "Todos", "Con tarjetas hoy", "Sin empezar", cada uno con su número real. Pulsar uno conserva el foco (AC-18); un filtro sin resultados muestra un estado vacío con acción. Sustituyen a los once filtros por familia. (J5)
+- [ ] AC-41: **Tabla de mazos.** `table` con columnas Mazo, Palabras, Para hoy, Cajas 1 a 5 (cinco columnas) y Acción (cabecera solo para lector). Filas agrupadas bajo `th scope="colgroup"`: "Base", "Para sonar natural", "Por tipo de palabra" (agrupación por la familia del mazo, decidida en la interfaz, no en `src/data`). El mazo de la semana lleva `aria-current="true"`, borde 2 px `--accent`, fondo `--accent-soft` y el texto "mazo de la semana". Los ceros van en `--ink-3`. Acción por fila: "Repasar" (secundario) si tiene tarjetas hoy, "Estudiar" (discreto) si no, "Empezar" (discreto) si está sin empezar; nombre accesible "<Acción> <mazo>". El estado se dice en texto, nunca solo con color.
+- [ ] AC-42: **Móvil.** Con el contenedor < 700 px cada mazo es una fila: nombre, "64 palabras, 12 para hoy", las cajas como una línea de texto ("Cajas: 20, 18, 14, 8, 4") y la acción a la derecha; sin scroll horizontal a 320 px; dianas ≥ 44 px (Open Questions v3-3).
+- [ ] AC-43: **Mis palabras.** Tabla Palabra (`lang="en"`), Significado y Estado (chip: "Fallada 3 veces" en `--bad`, "Caja N" neutro). Sin cambios en `mine.ts` salvo el marcado.
+
+### Fallos reales de la crítica (cada uno con un test que falla antes del arreglo)
+- [ ] AC-44: **"null" literal (A5).** Ninguna vista pinta los textos "null", "undefined" ni "NaN" como contenido, con progreso vacío ni con el real. Causa conocida: `src/scripts/views/panel.ts:126-133` pasa `null` al `append()` nativo (no a `el()`, que ya filtra nulos), que lo convierte en texto.
+- [ ] AC-45: **Vocabulario descuadrado (J2).** Toda clase que pinta `src/scripts/views/vocab.ts` tiene regla en `global.css`; ningún chip se estira a todo el ancho de su fila; el nombre del mazo va a la izquierda y su acción a la derecha; si "Cómo lo estudias" sigue en la vista, su icono va antes del título.
+- [ ] AC-46: **Dos acciones principales en Plan diario (J3).** En Hoy hay exactamente un nodo visible con fondo `--fill` en cualquier estado del día; "Dar el día por terminado" y "Mostrar / ocultar significados" no usan `--fill`.
+- [ ] AC-47: **Dos `h1` antes de elegir ruta (A2).** Sin ruta elegida, hay un único `h1` visible y accesible ("¿Por dónde empiezas?"): la vista de debajo no se monta o queda `inert` y oculta al lector hasta elegir.
+- [ ] AC-48: **Dianas de menos de 44 px (A1).** En móvil ningún control de Hoy (casillas de "hecho" y de tarjeta, botones "Ir", chip de IA) mide menos de 44×44 px; las casillas van dentro de una etiqueta de toda la fila.
+- [ ] AC-49: **Leyenda que no coincide (J7).** La leyenda del calendario de semanas (`src/scripts/views/plan.ts:388`, "Verde: hecho. Amarillo: donde estás") describe lo que se pinta: el día actual se marca por forma (borde 2 px `--accent` y `aria-current`) y la leyenda lo dice con esas palabras, sin nombres de color.
+- [ ] AC-50: **Contenido real (K2).** Lo que se muestra en Hoy y Vocabulario (títulos, bloques, minutos, mazos, número de palabras, cajas) sale de `src/data/` y del progreso guardado; con el fixture real, los números coinciden con los calculados de los datos (por ejemplo, en B1 → B2, 11 mazos y la suma de sus tarjetas). Toda maqueta o captura nueva de `docs/diseno/` usa el mismo contenido real; nada inventado.
+
 ## Non-Goals
 - Cambiar la paleta v2 o añadir colores nuevos de marca.
 - Cambiar el comportamiento del selector de ruta (va en `specs/selector-de-ruta/`).
-- Reordenar, fusionar, añadir o quitar vistas o módulos. Excepciones decididas fuera de esta feature: la landing pública y Mi seguimiento las añade `specs/landing-y-acceso/`; aquí solo se maquetan.
+- Reordenar, fusionar, añadir o quitar vistas o módulos. Excepciones decididas fuera de esta feature: la landing pública y Mi seguimiento las añade `specs/landing-y-acceso/`; aquí solo se maquetan. Excepciones decididas por el dueño el 2026-11-18 (solo estas): Panel + Plan diario → Hoy; Gramática + Use of English → Gramática; Vocabulario + Mis palabras → Vocabulario; Tutor pasa de vista a panel. Cada fusión junta lo que ya existe; no cambia su lógica ni su contenido.
+- Borrar el progreso o la función que lo reinicia. "Reiniciar" sale de la interfaz (AC-N16), pero `resetState()` y los datos guardados no se tocan.
+- Cambios en los archivos de `specs/cuenta-y-perfil/` o en su vista Mi perfil: aquí solo se decide dónde aparece su entrada (menú del avatar).
 - Reescribir textos de contenido o de `src/data/`; solo se ajustan microtextos de la interfaz (etiquetas de botones, estados vacíos) donde hoy son genéricos.
 - Animaciones decorativas, ilustraciones o mascotas.
 - Cambios de backend, de sincronización o de almacenamiento.
@@ -111,8 +236,8 @@ Los valores exactos viven en la maqueta y pasarán a `src/styles/global.css`. Lo
 | Relleno principal hover | `--fill-hover` | #B3652F | #B3652F | Hover y pulsado de la acción principal |
 | Sobre relleno | `--on-fill` | #000000 | #000000 | Texto de la acción principal |
 | Correcto | `--ok` / `--ok-soft` | #1F6B45 / #DCEBE2 | #7FCFA0 / #1D4A3F | Chip "al día", paso hecho |
-| Aviso | `--warn` / `--warn-soft` | #6F5800 / #F2ECCB | #E2C766 / #46412B | Chip de pendientes |
-| Error | `--bad` / `--bad-soft` | #A3352E / #F5E0DD | #F2A59A / #55303A | Errores, dominio < 70% |
+| Aviso | `--warn` / `--warn-soft` | #6F5800 / #F2ECCB | #E2C766 / #46412B | Solo avisos reales (enmendado 2026-12-08, AC-27; antes "chip de pendientes") |
+| Error | `--bad` / `--bad-soft` | #A3352E / #F5E0DD | #F2A59A / #55303A | Errores, dominio < 70 % siempre con texto de estado (AC-28) |
 | Foco | `--focus` | #233D4D | #A9CDE2 | Anillo de 2 px, separación 2 px |
 | Velo | `--scrim` | rgba(11,19,24,.40) | rgba(0,0,0,.60) | Detrás de cajón y diálogo |
 
@@ -122,7 +247,7 @@ Familia única: `"Instrument Sans", "Helvetica Neue", Arial, sans-serif` (pesos 
 | Paso | Token | Tamaño / interlínea | Peso | Uso |
 |---|---|---|---|---|
 | Display | `--t-display` | 32/38 (26/32 en < 960 px) | 600, ancho 87,5 % | `h1` de vista |
-| Cifra | `--t-stat` | 32/36 (28/32 en ≤ 420 px) | 600, ancho 87,5 % | Valor de tile |
+| Cifra | `--t-stat` | 28/32 en todos los anchos (enmendado 2026-12-08, AC-26; antes 32/36 y 28/32 en ≤ 420 px) | 600, ancho 87,5 % | Valor de tile |
 | H2 | `--t-h2` | 20/28 | 600 | Título de tarjeta principal, diálogo |
 | H3 | `--t-h3` | 17/24 | 600 | Título de sección |
 | Cuerpo | `--t-body` | 15/24 | 400 | Texto general (16 en campos) |
@@ -133,14 +258,16 @@ Familia única: `"Instrument Sans", "Helvetica Neue", Arial, sans-serif` (pesos 
 Escala de 4 px: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 16, `--s5` 20, `--s6` 24, `--s8` 32, `--s10` 40, `--s12` 48. Contenido con ancho máximo de 1040 px; márgenes de vista 40/48 px en escritorio y 16 px en móvil.
 
 ### Radios
-`--r-lg` 14 px (tarjetas, tiles, diálogo), `--r-md` 12 px (filas, pasos, opciones, selector), `--r-sm` 8 px (botones, campos), `--r-xs` 6 px (chips). Ítems de menú e insignias, 10 px.
+**Enmendado 2026-12-08 (AC-25):** `--r-lg` 12 px (contenedor: tarjeta, tile, cola, diálogo, hoja), `--r-md` 8 px (control y fila: botón, campo, fila, paso, opción, selector, ítem de menú, filtro), `--r-sm` 6 px (chip, segmento de barra, foco, insignia) y `--r-pill` 999px (solo barras de progreso y avatar). Desaparece `--r-xs`.
+
+Texto anterior, solo como referencia: `--r-lg` 14 px (tarjetas, tiles, diálogo), `--r-md` 12 px (filas, pasos, opciones, selector), `--r-sm` 8 px (botones, campos), `--r-xs` 6 px (chips). Ítems de menú e insignias, 10 px.
 
 ### Movimiento
-`--d-fast` 120 ms (color, borde, opacidad en hover), `--d-base` 160 ms (pulsado), `--d-slow` 200 ms (cajón, diálogo). Curvas: `--ease-out` cubic-bezier(.23,1,.32,1) para entradas y pulsado; `--ease-drawer` cubic-bezier(.32,.72,0,1) para el cajón. El diálogo entra desde escala 0,97 con opacidad, centrado. Nada supera 200 ms; con movimiento reducido, duración 0.
+`--d-fast` 120 ms (color, borde, opacidad en hover), `--d-base` 160 ms (pulsado), `--d-slow` 200 ms (cajón, diálogo). Curvas: `--ease-out` cubic-bezier(.23,1,.32,1) para entradas y pulsado; `--ease-drawer` cubic-bezier(.32,.72,0,1) para el cajón. El diálogo entra desde escala 0,97 con opacidad, centrado. Nada supera 200 ms; con movimiento reducido, duración 0. **Añadido 2026-12-08 (AC-31):** `--d-exit` 140 ms (`ease`) para toda salida (diálogo, hoja, panel del Tutor, menú del avatar); la salida siempre es más corta que la entrada.
 
 ## Tabla de contraste (medida)
 
-Calculada con la fórmula de luminancia relativa de WCAG 2.x sobre los valores hexadecimales de los tokens leídos de `docs/diseno/maqueta-rediseno.html` (script de un solo uso, fuera del repo). Mínimo 4,5:1 para texto y 3:1 para bordes de control, foco y elementos gráficos. 35 parejas, 0 fallos.
+Calculada con la fórmula de luminancia relativa de WCAG 2.x sobre los valores hexadecimales de los tokens leídos de `docs/diseno/maqueta-rediseno.html` (script de un solo uso, fuera del repo). Mínimo 4,5:1 para texto y 3:1 para bordes de control, foco y elementos gráficos. 35 parejas, 0 fallos. El 2026-12-08 se añaden las 6 de `docs/diseno/direccion-v3.md` §2 (medidas allí con la misma fórmula; dos repiten pareja con un uso nuevo): 41 filas.
 
 | Texto/trazo | Fondo | Uso | Mín. | Claro | Oscuro | Pasa |
 |---|---|---|---|---|---|---|
@@ -179,6 +306,12 @@ Calculada con la fórmula de luminancia relativa de WCAG 2.x sobre los valores h
 | `--accent` | `--bg` | Borde de paso actual y fila elegida | 3:1 | 11.38 | 11.17 | sí |
 | `--bad` | `--bg` | Borde de campo inválido | 3:1 | 6.76 | 9.48 | sí |
 | `--ok` | `--bg` | Borde del punto de paso hecho | 3:1 | 6.47 | 10.12 | sí |
+| `--ink-3` | `--accent-soft` | Metadatos en fila o paso actual (v3, 2026-12-08) | 4.5:1 | 4.79 | 4.62 | sí |
+| `--ink-2` | `--accent-soft` | Descripción en fila actual (v3) | 4.5:1 | 6.77 | 5.59 | sí |
+| `--accent` | `--accent-soft` | Borde de la fila actual (v3) | 3:1 | 9.02 | 5.11 | sí |
+| `--nav-active-ink` | `--accent-soft` | Texto del mazo o día actual en tabla (v3) | 4.5:1 | 9.02 | 7.63 | sí |
+| `--border-control` | `--bg-muted` | Segmento o caja pendiente (v3; misma pareja que "borde de control sobre gris") | 3:1 | 3.42 | 5.25 | sí |
+| `--ink-3` | `--bg-muted` | Marca del 70 % en la barra de dominio (v3, AC-28) | 3:1 | 5.11 | 8.38 | sí |
 
 Notas:
 - La pareja más justa es `--ink-3` sobre `--bg-hover` en claro (4,57:1). Si `--bg-hover` se oscurece, hay que volver a medir.
@@ -192,9 +325,23 @@ Notas:
 - Resuelta el 2026-11-06: el acento pasa a terracota #C2703F.
 - Resuelta el 2026-11-06 (maqueta aprobada, `.agentflow/DECISIONS.md`): "Mi seguimiento" va como vista propia en "Atajos".
 - Resuelta el 2026-11-06: el terracota queda solo en el botón principal; día actual y barras siguen en petróleo. AC-3 no cambia.
+- Resuelta el 2026-11-18: nueva arquitectura de navegación (sección "Navegación (2026-11-18)"). Sustituye "Ajustes y Cuenta en el pie del lateral" y "Mi seguimiento en Atajos" (pasa a Mi progreso).
+- Pendientes de confirmar por el dueño (2026-11-18), con la opción recomendada que aplica la maqueta:
+  - D-N1: "Automático" (seguir al sistema) desaparece como opción elegible: el icono solo alterna claro/oscuro. Quien no ha tocado nunca el tema sigue viendo el del sistema (`S.theme = null`). Recomendado: sí.
+  - D-N2: El listener de `#resetBtn` en `main.ts` queda muerto al quitar el botón. Recomendado: quitar esas 8 líneas junto con el botón (no borra datos; `resetState()` se queda). Alternativa: dejarlo hasta que el dueño decida el destino de "Reiniciar".
+  - D-N3: La preferencia "lateral contraído" se guarda en una clave aparte de este navegador (`ruta-ui-lateral`), fuera del progreso y sin sincronizar, para no tocar el formato guardado (AC-22). Recomendado: sí.
+  - D-N4: En móvil, el selector de ruta vive en el menú del avatar (primera fila). Alternativa: chip de ruta en la barra superior, que a 320 px no cabe junto a Tutor, tema y avatar.
+  - D-N5: En móvil, Destrezas/Práctica/Progreso abren una hoja con su lista (no saltan a la última vista usada). Recomendado: hoja.
+- Resuelta el 2026-12-08: Hoy = variante B con el contexto lateral de A; Vocabulario = variante C; los 7 ajustes de `direccion-v3.md` (sección "Dirección v3 (2026-12-08)").
+- Pendientes de confirmar por el dueño (2026-12-08), con la opción recomendada que aplican las tareas si no hay respuesta antes de llegar a ellas:
+  - v3-1: Mientras Mi seguimiento no exista (la construye `landing-y-acceso` fase 8), lo que sale de Hoy (AC-38) queda al final de Hoy en una sola región "Tu progreso completo". Alternativa: quitarlo ya de la interfaz (se perdería de vista hasta entonces). Recomendado: dejarlo al final.
+  - v3-2: Con el día terminado, Hoy no tiene acción principal; "Día D+1, siguiente" sigue en el encabezado. Alternativa: principal "Empezar el día D+1" (no cambia la lógica, solo abre el día). Recomendado: sin principal, para no empujar a hacer dos días seguidos.
+  - v3-3: En móvil las cinco cajas de cada mazo se dicen como una línea de texto ("Cajas: 20, 18, 14, 8, 4"). Alternativa: ocultarlas, como la variante C. Recomendado: línea de texto (no se pierde información).
+  - v3-4: Mazos sin familia (`Deck.cat` vacío) van al grupo "Base". Recomendado: sí.
 
 ## Dependencies
 - Paleta v2 ya presente en `src/styles/global.css` (rama `redesign/ui`).
 - `specs/selector-de-ruta/`: define el comportamiento del diálogo de ruta; este rediseño solo le da piel.
 - Aprobación de la maqueta `docs/diseno/maqueta-rediseno.html` antes de tocar `src/`.
+- `specs/cuenta-y-perfil/` confirmado en git antes de implementar nada de la dirección v3 (comparte `src/styles/global.css`, `src/pages/index.astro`, `src/scripts/nav.ts` y `src/scripts/main.ts`, hoy modificados sin confirmar en el árbol de trabajo).
 - Suite de tests de interfaz (no existe): para medir AC-13, AC-15, AC-17 y AC-18 de forma repetible hace falta montarla como primera tarea del plan. Es la misma suite (`npm run test:ui`) de la que depende `specs/landing-y-acceso/` desde su fase 3; la monta esta feature.
