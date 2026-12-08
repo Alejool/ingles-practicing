@@ -5,6 +5,7 @@ import * as api from "../api";
 import { pullAndMerge, flush, onSyncStatus, syncStatus, resetSyncVersion } from "../sync";
 import { usesOwnKey } from "../ai";
 import { go } from "../nav";
+import { olvidarPerfil } from "./perfil";
 
 
 function quotaCard(q: api.Quota | null): HTMLElement {
@@ -114,6 +115,7 @@ function accountCard(email: string): HTMLElement {
         class: "btn ghost", type: "button", onclick: async () => {
           await flush();
           await api.logout();
+          olvidarPerfil();
           resetSyncVersion();
           renderAccount();
           toast("Sesión cerrada");

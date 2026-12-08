@@ -108,7 +108,7 @@ final class AdminEndpointTest extends TestCase
     {
         $r = $this->admin('POST', '&op=schema');
         $r->assertOk();
-        $this->assertSame('{"ok":true,"message":"Esquema aplicado (21 sentencias)."}', $r->getContent());
+        $this->assertSame('{"ok":true,"message":"Esquema aplicado (27 sentencias)."}', $r->getContent());
     }
 
     public function test_schema_path_is_configurable_and_a_missing_file_is_schema_missing(): void

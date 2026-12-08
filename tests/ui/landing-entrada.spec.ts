@@ -26,9 +26,15 @@ function vigilarDispositivo(page: Page): string[] {
   return con;
 }
 
+/** El enlace mágico es el modo «Enlace por correo» desde cuenta-y-perfil (antes era el único). */
+async function modoEnlace(page: Page): Promise<void> {
+  await page.getByRole("radio", { name: "Enlace por correo" }).check();
+}
+
 async function enviar(page: Page, correo = CORREO): Promise<void> {
+  await modoEnlace(page);
   await page.getByLabel("Tu correo").fill(correo);
-  await page.getByRole("button", { name: "Entrar con tu correo" }).click();
+  await page.getByRole("button", { name: "Enviarme el enlace" }).click();
 }
 
 async function errorEnCampo(page: Page, texto: RegExp | string): Promise<void> {
@@ -60,7 +66,8 @@ test.describe("con cuentas", () => {
 
   test("vacío: pide el correo", async ({ page }) => {
     await page.goto("/bienvenida/");
-    await page.getByRole("button", { name: "Entrar con tu correo" }).click();
+    await modoEnlace(page);
+    await page.getByRole("button", { name: "Enviarme el enlace" }).click();
     await errorEnCampo(page, "Escribe tu correo");
   });
 
@@ -140,7 +147,7 @@ test.describe("cuentas apagadas al cargar", () => {
     await page.goto("/bienvenida/");
     await expect(page.getByText("La entrada no está disponible ahora.")).toBeVisible();
     await expect(page.getByLabel("Tu correo")).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Entrar con tu correo" })).toBeDisabled();
+    await expect(page.locator("#lgo")).toBeDisabled();
   });
 });
 

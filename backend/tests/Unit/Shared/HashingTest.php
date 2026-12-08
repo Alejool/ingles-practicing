@@ -41,6 +41,14 @@ final class HashingTest extends TestCase
         }
     }
 
+    /** Correo de `auth_attempts` (cuenta-y-perfil): con pimienta, como la IP, y con su propia etiqueta. */
+    public function test_hash_email_is_peppered_and_labelled(): void
+    {
+        $this->assertSame(hash('sha256', 'ana@example.com|email|p'), Hashing::hashEmail('ana@example.com', 'p'));
+        $this->assertSame(hash('sha256', 'ana@example.com|email|ruta-b1b2'), Hashing::hashEmail('ana@example.com', ''));
+        $this->assertNotSame(Hashing::hashIp('ana@example.com', 'p'), Hashing::hashEmail('ana@example.com', 'p'));
+    }
+
     public function test_anon_pulse_matches_node(): void
     {
         $this->assertNotEmpty(self::$fixture['anonPulse']);

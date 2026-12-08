@@ -45,6 +45,13 @@ return [
     'login_max_per_email_hour' => $num('LOGIN_MAX_PER_EMAIL_HOUR', 4),
     'login_max_per_ip_hour' => $num('LOGIN_MAX_PER_IP_HOUR', 12),
     'session_days' => $num('SESSION_DAYS', 60),
+    // Entrada y alta con contraseña (cuenta-y-perfil): límites contados en `auth_attempts`.
+    'password' => [
+        'max_fails_per_email' => $num('LOGIN_MAX_FAILS_PER_EMAIL', 5),
+        'max_per_ip' => $num('LOGIN_MAX_PER_IP', 30),
+        'window_minutes' => $num('LOGIN_WINDOW_MINUTES', 15),
+        'max_register_per_ip_hour' => $num('REGISTER_MAX_PER_IP_HOUR', 10),
+    ],
 
     // Correo (no las MAIL_* de Laravel), en texto como process.env: MailSettings::fromEnv.
     'mail' => array_combine($mailKeys, array_map($raw, $mailKeys)),

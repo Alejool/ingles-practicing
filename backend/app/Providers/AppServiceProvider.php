@@ -15,6 +15,7 @@ use Ruta\Ai\Domain\Pricing;
 use Ruta\Ai\Domain\QuotaLimits;
 use Ruta\Ai\Domain\QuotaPolicy;
 use Ruta\Auth\Application\AuthSettings;
+use Ruta\Auth\Application\PasswordSettings;
 use Ruta\Auth\Domain\LoginLinkSender;
 use Ruta\Auth\Domain\ReturnTo;
 use Ruta\Auth\Infrastructure\MailLoginLinkSender;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Clock::class, SystemClock::class);
 
         $this->app->bind(AuthSettings::class, fn () => AuthSettings::fromConfig(config('ruta')));
+        $this->app->bind(PasswordSettings::class, fn () => PasswordSettings::fromConfig(config('ruta')));
         $this->app->bind(ReturnTo::class, fn () => new ReturnTo(
             (string) config('ruta.app_url'), (string) config('ruta.return_to_origins')));
         $this->app->bind(MailSettings::class, fn () => MailSettings::fromEnv(config('ruta.mail')));

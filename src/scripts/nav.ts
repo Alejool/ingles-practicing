@@ -12,7 +12,7 @@ export const MODULES: Array<[string, string, string]> = [
   ["mine", "06", "Mis palabras"], ["uoe", "07", "Use of English"], ["writing", "08", "Writing"],
   ["input", "09", "Listening & Reading"], ["speak", "10", "Speaking"], ["quiz", "11", "Prueba rápida"],
   ["mock", "12", "Simulacro"], ["errors", "13", "Errores"], ["tutor", "14", "Tutor"],
-  ["res", "15", "Recursos"], ["ajustes", "16", "Ajustes"], ["cuenta", "17", "Cuenta"]
+  ["res", "15", "Recursos"], ["ajustes", "16", "Ajustes"], ["cuenta", "17", "Cuenta"], ["perfil", "18", "Mi perfil"]
 ];
 
 /** Cada módulo se vuelve a pintar al entrar en él: así ve lo que hiciste en otro. */

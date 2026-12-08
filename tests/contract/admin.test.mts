@@ -12,7 +12,7 @@ import {
 } from "./_lib.mts";
 
 /** Sentencias de db/schema.sql según `migrate()`: se quitan los comentarios `--` y se parte por `;`. */
-const SENTENCIAS_ESQUEMA = 21;
+const SENTENCIAS_ESQUEMA = 27;
 
 const admin = (query = "", o: Parameters<typeof pedir>[1] = {}) =>
   pedir(`/api/admin?token=${encodeURIComponent(ADMIN_TOKEN)}${query}`, o);

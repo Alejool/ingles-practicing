@@ -55,13 +55,31 @@ const rutas = TRACK_META.map(t => t.name).join(" y ");
           </div>
 
           <form class="l-entry" id="entrada" novalidate>
+            <!-- Tres formas de entrar (cuenta-y-perfil AC-10). Los textos de cada modo los pone entrada.ts. -->
+            <fieldset class="l-rutas l-modo" id="modoEntrada">
+              <legend>Cómo quieres entrar</legend>
+              <label><input type="radio" name="modoEntrada" value="entrar" checked />Entrar</label>
+              <label><input type="radio" name="modoEntrada" value="crear" />Crear cuenta</label>
+              <label><input type="radio" name="modoEntrada" value="enlace" />Enlace por correo</label>
+            </fieldset>
+            <p class="l-hint l-modo-tx" id="modoTx">Entra con el correo y la contraseña de tu cuenta.</p>
+
             <label for="lmail">Tu correo</label>
-            <div class="l-line">
-              <input class="l-input" id="lmail" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="nombre@correo.com" aria-describedby="lmailHint" />
-              <button class="l-btn l-btn-primary" type="submit" id="lgo">Entrar con tu correo</button>
-            </div>
-            <span class="l-hint" id="lmailHint">Te mandamos un enlace para entrar. Sin contraseña; vale igual si es tu primera vez.</span>
+            <input class="l-input" id="lmail" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="nombre@correo.com" aria-describedby="lmailHint" />
+            <span class="l-hint" id="lmailHint">El correo con el que creaste tu cuenta.</span>
             <span class="l-err" id="lmailErr" role="alert" hidden><svg class="l-icon" aria-hidden="true"><use href="#i-alert"></use></svg><span id="lmailErrTx"></span></span>
+
+            <div class="l-clave" id="bloqueClave">
+              <label for="lclave">Contraseña</label>
+              <div class="l-line">
+                <input class="l-input" id="lclave" name="password" type="password" autocomplete="current-password" spellcheck="false" aria-describedby="lclaveHint" />
+                <button class="l-btn l-btn-secondary" type="button" id="verClave" aria-controls="lclave" aria-pressed="false">Mostrar</button>
+              </div>
+              <span class="l-hint" id="lclaveHint">La que elegiste al crear la cuenta.</span>
+              <span class="l-err" id="lclaveErr" role="alert" hidden><svg class="l-icon" aria-hidden="true"><use href="#i-alert"></use></svg><span id="lclaveErrTx"></span></span>
+            </div>
+
+            <button class="l-btn l-btn-primary l-go" type="submit" id="lgo">Entrar</button>
           </form>
 
           <div class="l-sent" id="enviado" role="status" tabindex="-1" hidden>

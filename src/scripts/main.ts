@@ -34,6 +34,7 @@ import { renderTutorModes } from "./views/tutor";
 import { renderRes } from "./views/resources";
 import { renderAjustes, setAfterImport, setSwReg, APP_VERSION } from "./views/settings";
 import { renderAccount } from "./views/account";
+import { renderPerfil, comprobarPerfil, abrirInvitacion, olvidarPerfil } from "./views/perfil";
 import { haceFalta, montarOnboarding } from "./views/onboarding";
 import { montarIndicador } from "./views/selector";
 
@@ -43,6 +44,7 @@ const PINTA: Record<string, () => void> = {
   vocab: renderVocab, mine: renderMine, uoe: renderUoe, writing: renderWriting,
   input: renderInput, speak: renderSpeak, quiz: renderQuiz, mock: renderMockBlank,
   errors: renderErrors, res: renderRes, ajustes: renderAjustes, cuenta: renderAccount,
+  perfil: renderPerfil,
 };
 
 export function renderAll(): void {
@@ -115,6 +117,8 @@ applyTheme();
 
 /* Enlace mágico: el token llega en el fragmento y no debe quedarse en la barra. */
 const authResult = api.consumeAuthHash();
+// Sesión nueva: nada del perfil de otra sesión sirve (cuenta-y-perfil, revisión 2026-11-19).
+if (authResult === "ok") olvidarPerfil();
 
 /**
  * El contenido de la ruta llega en su propio bundle, así que el arranque espera
@@ -136,7 +140,8 @@ async function arrancar(): Promise<void> {
 
   /* Primera visita: elegir ruta, diez preguntas y a estudiar. */
   if (haceFalta()) {
-    montarOnboarding(() => { montarIndicador(); renderAll(); go("plan"); });
+    // Sin perfil, al terminar se invita a completarlo (cuenta-y-perfil AC-18).
+    montarOnboarding(() => { montarIndicador(); renderAll(); if (!abrirInvitacion()) go("plan"); });
   }
 
   renderTutorModes();
@@ -170,6 +175,7 @@ async function arrancar(): Promise<void> {
       await pullAndMerge();
       repintarTodo();
       if (authResult === "ok") { go("cuenta"); toast("Sesión iniciada como " + s.user.email); }
+      await comprobarPerfil();
     }
   });
 }

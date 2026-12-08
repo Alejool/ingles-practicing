@@ -22,6 +22,15 @@ final class Hashing
         return self::sha256Hex($ip.'|'.($pepper !== '' ? $pepper : self::DEFAULT_IP_PEPPER));
     }
 
+    /**
+     * Correo de `auth_attempts` sin guardarlo en claro (cuenta-y-perfil): misma pimienta
+     * y mismo defecto que `hashIp`, con su propia etiqueta para no coincidir con él.
+     */
+    public static function hashEmail(string $email, string $pepper): string
+    {
+        return self::sha256Hex($email.'|email|'.($pepper !== '' ? $pepper : self::DEFAULT_IP_PEPPER));
+    }
+
     /** Identificador anónimo del pulso: aquí la pimienta vacía se queda vacía, como en pulse.mts. */
     public static function anonPulse(string $deviceId, string $pepper): string
     {

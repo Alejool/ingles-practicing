@@ -15,8 +15,8 @@ use PHPUnit\Framework\Assert;
  */
 final class SchemaSandbox
 {
-    /** Las siete tablas de `schema.sql`; la tabla `migrations` de Laravel no cuenta. */
-    public const TABLES = ['users', 'login_tokens', 'sessions', 'ai_usage', 'progress', 'shared_readings', 'pulse'];
+    /** Las tablas de `schema.sql`; la tabla `migrations` de Laravel no cuenta. */
+    public const TABLES = ['users', 'login_tokens', 'sessions', 'ai_usage', 'progress', 'shared_readings', 'pulse', 'auth_attempts', 'profiles'];
 
     public function __construct(private readonly ConnectionInterface $db) {}
 
@@ -49,7 +49,8 @@ final class SchemaSandbox
     }
 
     /**
-     * Una base anterior a `return_to`, `cost_micros` y el índice `ai_usage_ip_idx`:
+     * Una base anterior a `return_to`, `cost_micros`, el índice `ai_usage_ip_idx` y
+     * `users.password_hash` (cuenta-y-perfil):
      * `schema.sql` sin esas líneas. Cada línea quitada tiene que existir, así que si
      * `schema.sql` cambia, el test lo dice en vez de construir otra cosa.
      */
@@ -61,6 +62,8 @@ final class SchemaSandbox
             '/^alter table ai_usage add column if not exists cost_micros integer not null default 0;\r?\n/m',
             '/^  cost_micros       integer     not null default 0,\r?\n/m',
             '/^create index if not exists ai_usage_ip_idx .*\n/m',
+            '/^alter table users add column if not exists password_hash text;\r?\n/m',
+            '/^alter table users add column if not exists password_verified_at timestamptz;\r?\n/m',
         ];
         foreach ($lines as $pattern) {
             $sql = preg_replace($pattern, '', $sql, -1, $count);

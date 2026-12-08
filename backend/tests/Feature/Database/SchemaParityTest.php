@@ -33,7 +33,7 @@ final class SchemaParityTest extends TestCase
             $db->rollBack();
         }
 
-        $this->assertCount(count(SchemaSandbox::TABLES), $fromSql['tables'], 'schema.sql debería crear siete tablas');
+        $this->assertCount(count(SchemaSandbox::TABLES), $fromSql['tables'], 'schema.sql debería crear todas las tablas de SchemaSandbox::TABLES');
         foreach (array_keys($fromSql) as $part) {
             $this->assertSame($fromSql[$part], $fromMigrations[$part], "Difiere: $part");
         }

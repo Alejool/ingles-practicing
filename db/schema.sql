@@ -124,3 +124,37 @@ create table if not exists pulse (
   primary key (anon, day)
 );
 create index if not exists pulse_day_idx on pulse (day);
+
+-- Contraseña opcional (cuenta-y-perfil). Solo el hash Argon2id: las cuentas que
+-- entran por enlace mágico la tienen a null.
+alter table users add column if not exists password_hash text;
+-- Cuándo se probó el buzón al poner la contraseña (enlace por correo). Null = puesta
+-- en el alta sin verificar: si el dueño del correo entra por enlace mágico, esa
+-- contraseña se anula y sus sesiones caducan (pre-secuestro, plan C-14).
+alter table users add column if not exists password_verified_at timestamptz;
+
+-- Intentos de entrar y de crear cuenta con contraseña: base de los límites por
+-- correo y por IP. Ni contraseñas ni IP en claro.
+create table if not exists auth_attempts (
+  id         bigserial   primary key,
+  kind       text        not null,
+  email      text        not null,
+  ip_hash    text        not null,
+  ok         boolean     not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists auth_attempts_email_idx on auth_attempts (email, created_at desc);
+create index if not exists auth_attempts_ip_idx    on auth_attempts (ip_hash, created_at desc);
+
+-- Perfil que declara el estudiante (1:1 con users): objetivo, examen y ritmo.
+create table if not exists profiles (
+  user_id         uuid        primary key references users(id) on delete cascade,
+  display_name    text        not null,
+  goal            text        not null,
+  exam_date       date,
+  target_level    text        not null,
+  minutes_per_day integer     not null,
+  days_per_week   integer     not null,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
+);

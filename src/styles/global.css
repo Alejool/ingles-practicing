@@ -725,3 +725,55 @@ body:has(.landing){background:var(--l-bg)}
   .l-rowcard{flex-wrap:wrap}
   .l-rowcard .l-btn{margin-left:52px}
 }
+
+/* ── Entrada con contraseña (cuenta-y-perfil): solo el formulario de la landing ── */
+.l-modo{flex-wrap:wrap;align-self:flex-start;margin-bottom:4px}
+.l-modo-tx{margin:0 0 4px}
+.l-entry > .l-input{flex:none;width:100%}
+.l-clave{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.l-clave[hidden]{display:none}
+.l-clave .l-line{flex-wrap:nowrap}
+.l-go{align-self:flex-start;margin-top:8px}
+@media (max-width:420px){
+  .l-go{align-self:stretch}
+}
+
+/* ── Mi perfil (cuenta-y-perfil) ── */
+.pf-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start;margin-top:20px}
+.pf-form{display:flex;flex-direction:column;gap:18px}
+.pf-form[hidden]{display:none}
+.pf-campo{display:flex;flex-direction:column;gap:4px;min-width:0;margin:0;padding:0;border:0}
+.pf-campo label,.pf-campo legend{font-weight:600;font-size:14px;padding:0}
+.pf-ayuda{font-size:13px;line-height:1.5;color:var(--ink-2)}
+.pf-campo input[type=text],.pf-campo input[type=date],.pf-campo input[type=number],.pf-campo select{font:inherit;font-size:16px;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--line-2);border-radius:var(--rs);padding:8px 10px;width:100%;box-sizing:border-box}
+.pf-campo [aria-invalid="true"]{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.pf-niveles[aria-invalid="true"] .pf-opciones{box-shadow:0 0 0 2px var(--bad);border-radius:var(--rs)}
+.pf-err{font-size:13px;font-weight:500;color:var(--bad)}
+.pf-err[hidden]{display:none}
+.pf-opciones{display:flex;gap:8px;flex-wrap:wrap}
+.pf-opciones label{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:64px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--rs);font-weight:600;cursor:pointer}
+.pf-opciones label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pf-opciones label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.pf-dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pf-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.pf-acciones .btn{min-height:44px}
+.pf-vacio,.pf-estado{margin:0;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;background:var(--surface);font-size:14px}
+.pf-estado{margin-top:20px}
+.pf-estado[hidden],.pf-vacio[hidden],.pf-aviso[hidden]{display:none}
+.pf-error{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-left-color:var(--bad)}
+.pf-aviso{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:20px;padding:14px 16px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface-2)}
+.pf-aviso p{margin:4px 0 0}
+.pf-aviso .btn{min-height:44px}
+.pf-resumen h2{font-size:18px;margin:0 0 4px}
+.pf-datos{display:grid;gap:10px;margin:14px 0}
+.pf-datos div{display:flex;flex-direction:column;gap:2px}
+.pf-datos dt{font-size:13px;color:var(--ink-2)}
+.pf-datos dd{margin:0;font-size:16px}
+.pf-h3{font-size:14px;margin:6px 0}
+.pf-debiles{margin:0;padding-left:20px;display:grid;gap:4px}
+@media (max-width:900px){
+  .pf-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:420px){
+  .pf-dos{grid-template-columns:minmax(0,1fr)}
+}

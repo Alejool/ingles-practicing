@@ -11,6 +11,9 @@ las siete en `migrations`; en una base anterior a `return_to` o `cost_micros`, o
 le falte un índice, añade solo eso; en una base vacía crea el esquema entero. Nunca
 borra ni cambia columnas ni filas.
 
+Las migraciones `2026_11_11_00000{1..3}` (cuenta-y-perfil) siguen la misma regla con lo
+que `db/schema.sql` añade al final: `users.password_hash`, `auth_attempts` y `profiles`.
+
 ## Reglas
 
 - **Solo se añaden migraciones.** Las siete base no se editan: un cambio de esquema es

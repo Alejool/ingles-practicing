@@ -9,12 +9,15 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Ai\ChatController;
 use App\Http\Controllers\Ai\QuotaController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\RequestLinkController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Auth\VerifyLinkController;
 use App\Http\Controllers\GoneController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\NotFoundController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\PulseController;
 use App\Http\Controllers\ReadingsController;
@@ -30,6 +33,10 @@ Route::any('/api/auth/request', RequestLinkController::class)->middleware(Cors::
 // Sin preflight: un OPTIONS también verifica (y redirige), como en Node.
 Route::any('/api/auth/verify', VerifyLinkController::class);
 Route::any('/api/auth/session', SessionController::class)->middleware(Cors::class);
+// Solo Laravel (cuenta-y-perfil): la API Node no tiene contraseñas ni perfil.
+Route::any('/api/auth/register', RegisterController::class)->middleware(Cors::class);
+Route::any('/api/auth/login', LoginController::class)->middleware(Cors::class);
+Route::any('/api/profile', ProfileController::class)->middleware(Cors::class);
 Route::any('/api/quota', QuotaController::class)->middleware(Cors::class);
 Route::any('/api/ai/chat', ChatController::class)->middleware(Cors::class);
 Route::any('/api/progress', ProgressController::class)->middleware(Cors::class);

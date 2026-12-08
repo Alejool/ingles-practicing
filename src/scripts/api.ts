@@ -211,6 +211,43 @@ export async function requestLoginLink(email: string, opciones: Opciones = {}): 
   return await send("/api/auth/request", "POST", { email }, opciones);
 }
 
+/** Sesión abierta con contraseña (cuenta-y-perfil): el token y el correo de la cuenta. */
+export interface SesionNueva { token: string; user: { email: string } }
+
+/** Entrar con correo y contraseña. Sin identificador de dispositivo: lo usa la landing. */
+export async function entrarConClave(email: string, password: string): Promise<SesionNueva> {
+  return await send("/api/auth/login", "POST", { email, password }, { dispositivo: false });
+}
+
+/** Crear cuenta con correo y contraseña; abre sesión en el acto. */
+export async function crearCuenta(email: string, password: string): Promise<SesionNueva> {
+  return await send("/api/auth/register", "POST", { email, password }, { dispositivo: false });
+}
+
+export type Objetivo = "b1_preliminary" | "b2_first" | "ielts" | "work" | "travel" | "studies" | "other";
+export type NivelMeta = "B1" | "B2" | "C1";
+
+/** Perfil que declara el estudiante, tal como lo guarda el servidor. */
+export interface Perfil {
+  displayName: string;
+  goal: Objetivo;
+  examDate: string | null;
+  targetLevel: NivelMeta;
+  minutesPerDay: number;
+  daysPerWeek: number;
+}
+
+export interface PerfilGuardado extends Perfil { updatedAt: string }
+
+/** null = la cuenta aún no tiene perfil. */
+export async function leerPerfil(): Promise<PerfilGuardado | null> {
+  return (await get("/api/profile"))?.profile ?? null;
+}
+
+export async function guardarPerfil(perfil: Perfil): Promise<PerfilGuardado> {
+  return (await send("/api/profile", "PUT", perfil)).profile;
+}
+
 export async function logout(): Promise<void> {
   try { await send("/api/auth/session", "POST", {}); } catch { /* da igual: el token local se borra igual */ }
   setSessionToken(null);

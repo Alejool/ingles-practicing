@@ -1,0 +1,100 @@
+<section class="view" id="v-perfil">
+  <span class="eyebrow">Módulo 18 · Mi perfil</span>
+  <h1 class="h-page" id="perfilT" tabindex="-1">Mi perfil</h1>
+  <p class="lede">Lo que nos cuentas de ti sirve para ordenar tu plan: tu objetivo y tu fecha de examen dicen qué priorizar, y tus minutos y días, cuánto cabe en cada semana. Solo lo ves tú y puedes cambiarlo cuando quieras.</p>
+
+  <div class="pf-aviso" id="perfilAviso" tabindex="-1" role="region" aria-labelledby="perfilAvisoT" hidden>
+    <div>
+      <b id="perfilAvisoT">Completa tu perfil</b>
+      <p class="small">Es un minuto: seis datos para que el plan sepa para qué estudias y cuánto tiempo tienes. Puedes dejarlo para otro momento; te lo volveremos a proponer al entrar.</p>
+    </div>
+    <button class="btn ghost" type="button" id="perfilLuego">Más tarde</button>
+  </div>
+
+  <p class="pf-estado" id="perfilCargando" role="status" hidden>Cargando tu perfil…</p>
+  <div class="pf-estado pf-error" id="perfilError" role="alert" hidden>
+    <span id="perfilErrorTx">No se pudo cargar tu perfil.</span>
+    <button class="btn ghost" type="button" id="perfilReintentar">Reintentar</button>
+  </div>
+  <p class="pf-estado" id="perfilSinSesion" hidden>Entra con tu cuenta para ver y guardar tu perfil. Tu progreso de estudio sigue en este dispositivo.</p>
+
+  <div class="pf-grid">
+    <form class="card pf-form" id="perfilForm" novalidate hidden>
+      <p class="pf-vacio" id="perfilVacio" hidden>Aún no has completado tu perfil. Rellena los campos y pulsa «Guardar mi perfil»: los valores que ya ves son los del plan de serie.</p>
+
+      <div class="pf-campo">
+        <label for="pfNombre">Cómo quieres que te llamemos</label>
+        <span class="pf-ayuda" id="pfNombreAyuda">Tu nombre o un apodo, para dirigirnos a ti en la app. Hasta 60 caracteres.</span>
+        <input type="text" id="pfNombre" name="displayName" maxlength="60" autocomplete="nickname" aria-describedby="pfNombreAyuda" />
+        <span class="pf-err" id="pfNombreErr" hidden></span>
+      </div>
+
+      <div class="pf-campo">
+        <label for="pfObjetivo">Tu objetivo</label>
+        <span class="pf-ayuda" id="pfObjetivoAyuda">Tu objetivo ordena tu plan: con un examen se prioriza su formato; con trabajo, viaje o estudios, el inglés que vas a usar.</span>
+        <select id="pfObjetivo" name="goal" aria-describedby="pfObjetivoAyuda">
+          <option value="">Elige uno</option>
+          <option value="b1_preliminary">Cambridge B1 Preliminary</option>
+          <option value="b2_first">Cambridge B2 First</option>
+          <option value="ielts">IELTS</option>
+          <option value="work">Trabajo</option>
+          <option value="travel">Viaje</option>
+          <option value="studies">Estudios</option>
+          <option value="other">Otro</option>
+        </select>
+        <span class="pf-err" id="pfObjetivoErr" hidden></span>
+      </div>
+
+      <div class="pf-campo">
+        <label for="pfFecha">Fecha de examen (opcional)</label>
+        <span class="pf-ayuda" id="pfFechaAyuda">Con fecha sabemos cuánto margen tienes y qué conviene repasar antes. Déjala vacía si no tienes examen.</span>
+        <input type="date" id="pfFecha" name="examDate" min="2000-01-01" max="2100-12-31" aria-describedby="pfFechaAyuda" />
+        <span class="pf-err" id="pfFechaErr" hidden></span>
+      </div>
+
+      <fieldset class="pf-campo pf-niveles" id="pfNivel" aria-describedby="pfNivelAyuda">
+        <legend>Nivel al que quieres llegar</legend>
+        <span class="pf-ayuda" id="pfNivelAyuda">Marca hasta dónde quieres llegar: decide qué ruta te conviene cuando acabes la actual.</span>
+        <div class="pf-opciones">
+          <label><input type="radio" name="targetLevel" value="B1" />B1</label>
+          <label><input type="radio" name="targetLevel" value="B2" />B2</label>
+          <label><input type="radio" name="targetLevel" value="C1" />C1</label>
+        </div>
+        <span class="pf-err" id="pfNivelErr" hidden></span>
+      </fieldset>
+
+      <div class="pf-dos">
+        <div class="pf-campo">
+          <label for="pfMinutos">Minutos al día</label>
+          <span class="pf-ayuda" id="pfMinutosAyuda">El tiempo real que tienes cada día, de 10 a 180. Cada sesión del plan está pensada para 45.</span>
+          <input type="number" id="pfMinutos" name="minutesPerDay" min="10" max="180" step="5" inputmode="numeric" aria-describedby="pfMinutosAyuda" />
+          <span class="pf-err" id="pfMinutosErr" hidden></span>
+        </div>
+        <div class="pf-campo">
+          <label for="pfDias">Días por semana</label>
+          <span class="pf-ayuda" id="pfDiasAyuda">Los días que vas a estudiar, de 1 a 7. Con ellos se calcula si llegas a tu fecha.</span>
+          <input type="number" id="pfDias" name="daysPerWeek" min="1" max="7" step="1" inputmode="numeric" aria-describedby="pfDiasAyuda" />
+          <span class="pf-err" id="pfDiasErr" hidden></span>
+        </div>
+      </div>
+
+      <div class="pf-acciones">
+        <button class="btn" type="submit" id="perfilGuardar">Guardar mi perfil</button>
+        <span class="small" id="perfilGuardado" role="status"></span>
+      </div>
+    </form>
+
+    <section class="card pf-resumen" id="perfilResumen" aria-labelledby="perfilResumenT">
+      <h2 id="perfilResumenT">Lo que la app sabe de ti</h2>
+      <p class="small">Calculado en este dispositivo con lo que has hecho aquí; no hace falta conexión. Más adelante, Mi seguimiento lo ampliará con lo que sabe el servidor.</p>
+      <dl class="pf-datos">
+        <div><dt>Nivel estimado</dt><dd><b id="perfilNivel">—</b> <span class="small" id="perfilNivelDetalle"></span></dd></div>
+        <div><dt>Días del plan hechos</dt><dd id="perfilDias">—</dd></div>
+        <div><dt>Racha</dt><dd id="perfilRacha">—</dd></div>
+      </dl>
+      <h3 class="pf-h3">Áreas más débiles</h3>
+      <ol class="pf-debiles" id="perfilDebiles"></ol>
+      <p class="small" id="perfilDebilesVacio" hidden>Aún no hay respuestas suficientes. Cuando practiques gramática, vocabulario o Use of English, aquí verás dónde fallas más.</p>
+    </section>
+  </div>
+</section>

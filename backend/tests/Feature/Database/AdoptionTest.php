@@ -83,6 +83,10 @@ final class AdoptionTest extends TestCase
 
         $this->assertNotContains('return_to', $originalColumns['login_tokens']);
         $this->assertNotContains('cost_micros', $originalColumns['ai_usage']);
+        $this->assertNotContains('password_hash', $originalColumns['users']);
+        $this->assertContains('password_hash', $healedColumns['users']);
+        $this->assertNotContains('password_verified_at', $originalColumns['users']);
+        $this->assertContains('password_verified_at', $healedColumns['users']);
         $this->assertContains('return_to', $healedColumns['login_tokens']);
         $this->assertContains('cost_micros', $healedColumns['ai_usage']);
         $this->assertContains('ai_usage_ip_idx', array_column($actual['indexes'], 'indexname'));
@@ -136,7 +140,11 @@ final class AdoptionTest extends TestCase
 
     private function seedEveryTable(bool $legacy): void
     {
-        DB::insert("insert into users (id, email, daily_bonus) values (?, 'adopt@example.test', 3)", [self::USER]);
+        if ($legacy) {
+            DB::insert("insert into users (id, email, daily_bonus) values (?, 'adopt@example.test', 3)", [self::USER]);
+        } else {
+            DB::insert("insert into users (id, email, daily_bonus, password_hash) values (?, 'adopt@example.test', 3, '\$argon2id\$v=19\$prueba')", [self::USER]);
+        }
 
         if ($legacy) {
             DB::insert("insert into login_tokens (email, token_hash, expires_at)
@@ -157,5 +165,8 @@ final class AdoptionTest extends TestCase
                     values ('r-adopt', 'b2', 'B2', 'Travel', 'Adopted', 120, '{\"title\":\"Adopted\",\"body\":\"x\",\"qs\":[]}'::jsonb, ?)", [self::USER]);
         DB::insert("insert into pulse (anon, track, plan_day, done_days, streak, seen)
                     values ('anon-1', 'b2', 12, 10, 3, 'cards,reading')");
+        DB::insert("insert into auth_attempts (kind, email, ip_hash, ok) values ('login', 'adopt@example.test', 'ip-hash', false)");
+        DB::insert("insert into profiles (user_id, display_name, goal, exam_date, target_level, minutes_per_day, days_per_week)
+                    values (?, 'Ana', 'b2_first', '2027-06-12', 'B2', 45, 5)", [self::USER]);
     }
 }

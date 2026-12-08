@@ -42,10 +42,11 @@ for (const tema of TEMAS) {
       }
     });
 
-    test("exactamente un control con el relleno terracota: «Entrar con tu correo», que lleva al campo", async ({ page }) => {
+    // cuenta-y-perfil: el botón principal es el del formulario («Entrar» por defecto).
+    test("exactamente un control con el relleno terracota: «Entrar», que lleva al campo", async ({ page }) => {
       await abrir(page);
-      expect(await conRelleno(page)).toEqual(["Entrar con tu correo"]);
-      await page.getByRole("button", { name: "Entrar con tu correo" }).click();
+      expect(await conRelleno(page)).toEqual(["Entrar"]);
+      await page.getByRole("button", { name: "Entrar", exact: true }).click();
       await expect(page.getByLabel("Tu correo")).toBeFocused();
     });
 
@@ -64,7 +65,9 @@ for (const tema of TEMAS) {
         page.locator(".l-hero .l-lede"),
         page.getByText("Tu correo", { exact: true }),
         page.locator("#lmailHint"),
-        page.getByRole("button", { name: "Entrar con tu correo" }),
+        page.locator("#lclaveHint"),
+        page.locator("#modoTx"),
+        page.getByRole("button", { name: "Entrar", exact: true }),
         page.locator(".l-sec-head .l-lede").first(),
         page.locator(".l-gains dd").first(),
         page.locator(".l-foot .l-small").first(),
@@ -78,11 +81,12 @@ for (const tema of TEMAS) {
     test("foco visible al tabular sobre el botón principal y el campo", async ({ page }) => {
       await abrir(page);
       const campo = page.getByLabel("Tu correo");
-      await campo.focus();
+      // Tras el campo de contraseña y su «Mostrar», el botón principal.
+      await page.getByRole("button", { name: "Mostrar" }).focus();
       await page.keyboard.press("Tab");
-      const boton = page.getByRole("button", { name: "Entrar con tu correo" });
+      const boton = page.getByRole("button", { name: "Entrar", exact: true });
       await expect(boton).toBeFocused();
-      for (const n of [boton, campo]) {
+      for (const n of [boton, campo, page.getByLabel("Contraseña", { exact: true })]) {
         await n.focus();
         const estilo = await n.evaluate((e) => {
           const s = getComputedStyle(e);
@@ -100,7 +104,8 @@ test("recorrido con teclado: el campo, el botón principal y cada actividad de l
   const paradas = await recorridoTab(page, 80);
   const todo = paradas.join("\n");
   expect(todo).toContain('input#lmail');
-  expect(todo).toContain('"Entrar con tu correo"');
+  expect(todo).toContain('input#lclave');
+  expect(todo).toContain('"Entrar"');
   for (const a of ["diagnóstico", "tarjetas", "escucha", "Use of English"]) {
     expect(todo.toLowerCase(), `parada de ${a}`).toContain(a.toLowerCase());
   }

@@ -34,11 +34,15 @@ final class VerifyLoginLink
                 return $this->back('auth=expired');
             }
 
-            $userId = $this->repo->upsertUser($link['email']);
-
             $session = Hashing::randomToken();
-            $this->repo->insertSession($userId, Hashing::sha256Hex($session), $this->settings->sessionDays,
-                mb_substr($userAgent ?? '', 0, self::USER_AGENT_MAX));
+            $this->repo->transaction(function () use ($link, $session, $userAgent): void {
+                $userId = $this->repo->upsertUser($link['email']);
+                // El enlace prueba el buzón: una contraseña puesta sin esa prueba (alta sin
+                // verificar) se anula antes de abrir la sesión (cuenta-y-perfil, plan C-14).
+                $this->repo->revokeUnverifiedPassword($userId);
+                $this->repo->insertSession($userId, Hashing::sha256Hex($session), $this->settings->sessionDays,
+                    mb_substr($userAgent ?? '', 0, self::USER_AGENT_MAX));
+            });
 
             return $this->back('auth='.rawurlencode($session), $link['returnTo']);
         } catch (Throwable $e) {

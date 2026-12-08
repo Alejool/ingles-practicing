@@ -3,6 +3,7 @@
 namespace Ruta\Auth\Infrastructure;
 
 use Illuminate\Database\ConnectionInterface;
+use Ruta\Auth\Domain\Credentials;
 use Ruta\Auth\Domain\SessionUser;
 
 /** SQL de _auth.mts, auth-request.mts y auth-verify.mts, tal cual. */
@@ -97,5 +98,78 @@ final class AuthRepository
     public function deleteSession(string $tokenHash): void
     {
         $this->db->delete('delete from sessions where token_hash = ?', [$tokenHash]);
+    }
+
+    /* ───────── Contraseña (cuenta-y-perfil) ───────── */
+
+    public function findCredentials(string $email): ?Credentials
+    {
+        $row = $this->db->selectOne('select id, password_hash, blocked from users where email = ?', [$email]);
+
+        return $row === null ? null : new Credentials((string) $row->id, $row->password_hash, (bool) $row->blocked);
+    }
+
+    /** Alta: null si el correo ya tenía cuenta (esa fila no se toca). */
+    public function insertUserWithPassword(string $email, string $passwordHash): ?string
+    {
+        $row = $this->db->selectOne(
+            'insert into users (email, password_hash) values (?, ?)
+             on conflict (email) do nothing
+             returning id', [$email, $passwordHash]);
+
+        return $row === null ? null : (string) $row->id;
+    }
+
+    /** Ejecuta varias escrituras como una sola: o todas o ninguna. */
+    public function transaction(callable $fn): mixed
+    {
+        return $this->db->transaction($fn);
+    }
+
+    /**
+     * El dueño del buzón acaba de entrar por enlace: una contraseña puesta sin probar
+     * ese buzón (alta sin verificar) se anula y todas las sesiones de la cuenta
+     * caducan. Una contraseña verificada no se toca. Devuelve si había algo que anular.
+     * Sesiones caducadas, no borradas: `findSessionUser` ya no las acepta.
+     */
+    public function revokeUnverifiedPassword(string $userId): bool
+    {
+        $cleared = $this->db->update(
+            'update users set password_hash = null
+              where id = ? and password_hash is not null and password_verified_at is null', [$userId]);
+        if ($cleared > 0) {
+            $this->db->update('update sessions set expires_at = now() where user_id = ? and expires_at > now()', [$userId]);
+        }
+
+        return $cleared > 0;
+    }
+
+    public function updatePasswordHash(string $userId, string $passwordHash): void
+    {
+        $this->db->update('update users set password_hash = ? where id = ?', [$passwordHash, $userId]);
+    }
+
+    /** `$emailKey` es `Hashing::hashEmail`: el correo no queda en claro en la tabla. */
+    public function recordAttempt(string $kind, string $emailKey, string $ipHash, bool $ok): void
+    {
+        $this->db->insert('insert into auth_attempts (kind, email, ip_hash, ok) values (?, ?, ?, ?)',
+            [$kind, $emailKey, $ipHash, $ok]);
+    }
+
+    /** Fallos de entrada de un correo (su hash) desde una IP (su hash) en la ventana. */
+    public function failedLoginsFor(string $emailKey, string $ipHash, int $minutes): int
+    {
+        return (int) $this->db->scalar(
+            "select count(*)::int from auth_attempts
+              where kind = 'login' and not ok and email = ? and ip_hash = ? and created_at > now() - (? || ' minutes')::interval",
+            [$emailKey, $ipHash, (string) $minutes]);
+    }
+
+    public function attemptsForIp(string $kind, string $ipHash, int $minutes): int
+    {
+        return (int) $this->db->scalar(
+            "select count(*)::int from auth_attempts
+              where kind = ? and ip_hash = ? and created_at > now() - (? || ' minutes')::interval",
+            [$kind, $ipHash, (string) $minutes]);
     }
 }
