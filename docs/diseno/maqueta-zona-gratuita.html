@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maqueta zona gratuita</title>
+<style>
+/* Fuente: el mismo archivo que la app servirá desde su propio origen
+   (public/fonts/, decisión 2026-11-05): @fontsource-variable/instrument-sans
+   5.3.0, subconjunto latin, ejes wght 400–700 y wdth 75–100, OFL 1.1.
+   Aquí se pide a jsDelivr con versión fijada; sin red cae a Helvetica/Arial. */
+@font-face{
+  font-family:"Instrument Sans";font-style:normal;font-display:swap;
+  font-weight:400 700;font-stretch:75% 100%;
+  src:url("https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans@5.3.0/files/instrument-sans-latin-wdth-normal.woff2") format("woff2-variations");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* Maqueta de specs/zona-gratuita (2026-11-11). Fichas y bloque de la landing copiados tal cual de
+   src/styles/global.css (fichas: líneas 1–60; landing: 570–727). Debajo, solo lo nuevo. */
+:root{
+  /* ── Paleta ──────────────────────────────────────────────────────────
+     Gris, negro y un azul petróleo (#233D4D) hacen la estructura: fondo
+     #EAECF0, texto negro, y el petróleo para enlaces, foco y lo que está
+     elegido. El naranja #FE7F2D es el único color que salta y solo se usa
+     como relleno (--fill) con texto negro encima (--on-fill): como color
+     de texto sobre claro se queda en 2.5:1, así que nunca pinta letras.
+     Es el mismo en claro y en oscuro, por eso sus tres fichas no se
+     repiten abajo. Los pares de texto pasan 4.5:1 y los bordes de
+     controles y el foco 3:1: medido, no a ojo. Cambiar un color aquí lo
+     cambia en toda la app; no hay ni un hex suelto en los módulos. */
+  --paper:#EAECF0; --surface:#FFFFFF; --surface-2:#F1F3F5; --surface-3:#DDE0E6;
+  --ink:#000000; --ink-2:#3B4F5C; --ink-3:#55656F;
+  --line:#D3D7DD; --line-2:#74808A;
+  --accent:#233D4D; --accent-soft:#DFE6EA; --accent-ink:#16303F;
+  --fill:#FE7F2D; --fill-2:#E96C17; --on-fill:#000000;
+  /* Landing pública (landing-y-acceso, maqueta aprobada 2026-11-06). Terracota solo en su botón
+     principal. Se funden con las fichas del rediseño cuando rediseno-limpio 2.2 las cambie. */
+  --l-bg:#FFFFFF; --l-muted:#EAECF0; --l-border:#D3D7DD; --l-control:#74808A; --l-focus:#233D4D;
+  --l-fill:#C2703F; --l-fill-hover:#B3652F; --l-ease:cubic-bezier(.23,1,.32,1);
+  --ok:#1F6B45; --ok-soft:#DCEBE2; --bad:#A3352E; --bad-soft:#F5E0DD;
+  --warn:#6F5800; --warn-soft:#F2ECCB;
+  --shadow: 0 1px 2px rgba(35,61,77,.06), 0 8px 24px -14px rgba(35,61,77,.30);
+  --r:10px; --rs:6px;
+  --f-display:"Newsreader",Georgia,"Times New Roman",serif;
+  --f-body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Azeret Mono","SFMono-Regular",Consolas,monospace;
+}
+/* El tema sigue al sistema salvo que lo elijas a mano en Ajustes. Los tres
+   estados —sistema, claro, oscuro— tienen que funcionar, así que los colores
+   se redefinen dos veces: por preferencia del navegador y por elección
+   explícita. Ningún componente pinta un color que no salga de estas fichas. */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0B1318; --surface:#233D4D; --surface-2:#2B4758; --surface-3:#142630;
+    --ink:#F3F5F6; --ink-2:#C9D2D8; --ink-3:#B4C0C7;
+    --line:#35505F; --line-2:#8499A5;
+    --accent:#A9CDE2; --accent-soft:#2F5063; --accent-ink:#EAF3F8;
+    --ok:#7FCFA0; --ok-soft:#1D4A3F; --bad:#F2A59A; --bad-soft:#55303A;
+    --warn:#E2C766; --warn-soft:#46412B;
+    --l-bg:#0B1318; --l-muted:#142630; --l-border:#2A4352; --l-control:#8499A5; --l-focus:#A9CDE2;
+    --shadow: 0 1px 2px rgba(0,0,0,.5), 0 10px 28px -16px rgba(0,0,0,.85);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0B1318; --surface:#233D4D; --surface-2:#2B4758; --surface-3:#142630;
+  --ink:#F3F5F6; --ink-2:#C9D2D8; --ink-3:#B4C0C7;
+  --line:#35505F; --line-2:#8499A5;
+  --accent:#A9CDE2; --accent-soft:#2F5063; --accent-ink:#EAF3F8;
+  --ok:#7FCFA0; --ok-soft:#1D4A3F; --bad:#F2A59A; --bad-soft:#55303A;
+  --warn:#E2C766; --warn-soft:#46412B;
+  --l-bg:#0B1318; --l-muted:#142630; --l-border:#2A4352; --l-control:#8499A5; --l-focus:#A9CDE2;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 10px 28px -16px rgba(0,0,0,.85);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0;line-height:1.18}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:3px}
+button{font:inherit;color:inherit}
+body:has(.landing){background:var(--l-bg)}
+.landing{background:var(--l-bg);color:var(--ink);min-height:100vh;min-height:100dvh;font-family:var(--f-body);font-size:15px;line-height:24px}
+.landing :focus-visible{outline:2px solid var(--l-focus);outline-offset:2px;border-radius:4px}
+.landing h1,.landing h2,.landing h3{font-family:var(--f-body);color:var(--ink)}
+.landing [hidden]{display:none!important}
+.landing .l-icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.l-in{max-width:1120px;margin:0 auto;padding-inline:48px}
+.l-top{display:flex;align-items:center;gap:16px;padding-block:20px}
+.l-marca{display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;line-height:20px}
+.l-marca .l-r{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--l-bg);font-size:14px;font-weight:600}
+.l-crumb{font-size:13px;line-height:20px;color:var(--ink-2);font-weight:500}
+.l-lede{color:var(--ink-2);max-width:62ch}
+.l-small{font-size:13px;line-height:20px;color:var(--ink-2)}
+.l-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:48px;align-items:start;padding-block:40px 48px}
+.l-hero .l-t{display:flex;flex-direction:column;gap:16px}
+.l-hero-t{font-size:44px;line-height:48px;font-weight:600;font-stretch:87.5%;letter-spacing:-.015em;text-wrap:balance}
+.l-hero-t:focus{outline:none}
+.l-hero .l-lede{font-size:17px;line-height:26px}
+.l-tuyo{font-size:14px;line-height:20px;color:var(--ink);border-left:3px solid var(--accent);padding-left:12px}
+
+/* botones */
+.l-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:15px;line-height:20px;font-weight:600;cursor:pointer;text-decoration:none;transition:background-color 120ms ease,border-color 120ms ease,transform 160ms var(--l-ease)}
+.l-btn:active:not(:disabled){transform:scale(.97)}
+.l-btn:disabled{cursor:not-allowed;opacity:.55}
+.l-btn[aria-busy="true"]{cursor:progress}
+.l-btn-primary{background:var(--l-fill);color:var(--on-fill)}
+.l-btn-secondary{background:var(--l-bg);color:var(--ink);border-color:var(--l-control)}
+.l-btn-quiet{background:transparent;color:var(--ink);padding-inline:10px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--l-control)}
+.l-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* entrada por correo */
+.l-entry{display:flex;flex-direction:column;gap:8px;margin-top:8px;max-width:480px}
+.l-entry label{font-size:13px;line-height:20px;font-weight:600}
+.l-entry .l-line{display:flex;gap:8px;flex-wrap:wrap}
+.l-input{flex:1 1 220px;min-width:0;min-height:44px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--l-bg);border:1px solid var(--l-control);border-radius:8px}
+.l-input[aria-invalid="true"]{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.l-input:disabled{background:var(--l-muted);color:var(--ink-2);cursor:not-allowed}
+.l-hint{font-size:13px;line-height:20px;color:var(--ink-2);text-wrap:pretty}
+.l-err{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:20px;color:var(--bad);font-weight:500}
+.l-err .l-icon{width:16px;height:16px;margin-top:2px}
+.l-sent{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-top:8px;max-width:480px;padding:20px;border:1px solid var(--ok);border-radius:12px;background:var(--ok-soft)}
+.l-sent:focus{outline:none}
+.l-sent h2{display:flex;gap:8px;align-items:center;font-size:17px;line-height:24px;font-weight:600}
+.l-sent h2 .l-icon{color:var(--ok)}
+.l-sent p{color:var(--ink)}
+.l-sent b{overflow-wrap:anywhere}
+.l-banner{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border:1px solid var(--bad);border-radius:12px;background:var(--bad-soft);max-width:480px}
+.l-banner:focus{outline:none}
+.l-banner .l-icon{color:var(--bad);margin-top:2px}
+.l-banner.l-warn{border-color:var(--warn);background:var(--warn-soft)}
+.l-banner.l-warn .l-icon{color:var(--warn)}
+.l-banner .l-tx{display:flex;flex-direction:column}
+.l-banner .l-tx span{font-size:13px;line-height:20px;color:var(--ink)}
+
+/* tarjeta de prueba */
+.l-try{display:flex;flex-direction:column;gap:16px;padding:24px;border:1px solid var(--l-border);border-radius:14px;background:var(--l-bg);min-width:0}
+.l-try:focus{outline:none}
+.l-try-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.l-try-t{font-size:13px;line-height:20px;font-weight:600;color:var(--ink-2)}
+.l-chip{display:inline-flex;align-items:center;min-height:24px;padding:2px 10px;border-radius:999px;background:var(--l-muted);color:var(--ink);font-size:12px;line-height:16px;font-weight:600}
+.l-rutas{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--l-muted);border:0;margin:0;min-width:0}
+.l-rutas legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.l-rutas label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.l-rutas input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.l-rutas label:has(input:checked){background:var(--l-bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--l-control)}
+.l-rutas label:has(input:focus-visible){outline:2px solid var(--l-focus);outline-offset:2px}
+.l-try-body{display:flex;flex-direction:column;gap:16px;min-width:0}
+.l-q{font-size:20px;line-height:28px;font-weight:500;text-wrap:pretty}
+.l-q:focus,.l-score:focus,.l-en:focus,.l-src:focus,.l-ctx:focus{outline:none}
+.l-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.l-ans{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:8px 16px;border:1px solid var(--l-control);border-radius:8px;background:var(--l-bg);color:var(--ink);text-align:left;cursor:pointer;font:inherit;font-size:15px;line-height:22px;font-weight:500;transition:background-color 120ms ease,border-color 120ms ease,transform 160ms var(--l-ease)}
+.l-ans:active:not(:disabled){transform:scale(.97)}
+.l-ans:disabled{cursor:default}
+.l-ans .l-tag{font-size:12px;line-height:16px;font-weight:600;display:inline-flex;gap:4px;align-items:center;flex:none}
+.l-ans .l-tag .l-icon{width:14px;height:14px}
+.l-ans[data-mark="ok"]{border-color:var(--ok);background:var(--ok-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ok)}
+.l-ans[data-mark="ok"] .l-tag{color:var(--ink)}
+.l-ans[data-mark="bad"]{border-color:var(--bad);background:var(--bad-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--bad)}
+.l-ans[data-mark="bad"] .l-tag{color:var(--ink)}
+.l-fb{display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid var(--l-border)}
+.l-fb p{color:var(--ink-2)}
+.l-fb p b,.l-try-body p b{color:var(--ink)}
+.l-gain{font-size:14px;line-height:20px;color:var(--ink);background:var(--l-muted);border-radius:8px;padding:12px}
+.l-score{font-size:32px;line-height:38px;font-weight:600;font-stretch:87.5%;font-variant-numeric:tabular-nums}
+.l-res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.l-res li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--l-border);font-size:14px;line-height:20px}
+.l-res .l-chip[data-banda="debajo"]{background:var(--bad-soft)}
+.l-res .l-chip[data-banda="nivel"]{background:var(--warn-soft)}
+.l-res .l-chip[data-banda="encima"]{background:var(--ok-soft)}
+.l-en{font-size:32px;line-height:38px;font-weight:600;font-stretch:87.5%;overflow-wrap:anywhere}
+.l-src{font-size:17px;line-height:26px;font-weight:500}
+.l-key{display:inline-block;padding:0 6px;border:1px solid var(--l-control);border-radius:4px;font-weight:600;letter-spacing:.04em}
+.l-field{display:flex;flex-direction:column;gap:8px}
+.l-field label{font-size:14px;line-height:20px;font-weight:600}
+.l-passes{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.l-passes li{flex:1;height:6px;border-radius:3px;background:var(--l-muted)}
+.l-passes li[data-done]{background:var(--accent)}
+.l-script{list-style:none;margin:0;padding:12px 16px;border-radius:8px;background:var(--l-muted);display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:21px}
+.l-qs{display:flex;flex-direction:column;gap:20px;margin:0;padding:0;list-style:none}
+.l-qs li{display:flex;flex-direction:column;gap:8px}
+.l-qs .l-qt{font-size:15px;line-height:22px;font-weight:600}
+
+/* secciones */
+.l-band{background:var(--l-muted);padding-block:48px}
+.l-sec{padding-block:48px}
+.l-sec-head{display:flex;flex-direction:column;gap:8px;margin-bottom:24px;max-width:62ch}
+.l-sec-head h2{font-size:24px;line-height:30px;font-weight:600;font-stretch:87.5%}
+.l-weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.l-blk{display:flex;flex-direction:column;gap:8px;min-width:0}
+.l-ticks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.l-ticks i{height:28px;border-radius:4px;background:var(--l-bg);border:1px solid var(--l-border)}
+.l-blk:first-child .l-ticks i:first-child{background:var(--accent);border-color:var(--accent)}
+.l-blk .l-wk{font-size:12px;line-height:16px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.l-blk b{font-weight:600;font-size:15px;line-height:22px}
+.l-blk p{font-size:13px;line-height:20px;color:var(--ink-2)}
+.l-day{margin-top:32px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px;align-items:start}
+.l-day h3{font-size:17px;line-height:24px;font-weight:600}
+.l-blocks{list-style:none;margin:0;padding:0;border-top:1px solid var(--l-control)}
+.l-blocks li{display:grid;grid-template-columns:72px 128px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--l-control);font-size:14px;line-height:20px}
+.l-blocks .l-min{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.l-blocks .l-nm{font-weight:600}
+.l-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.l-rowcard{display:flex;align-items:center;gap:16px;padding:12px 16px;border:1px solid var(--l-border);border-radius:12px;background:var(--l-bg)}
+.l-rowcard .l-badge{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink);font-size:12px;font-weight:600}
+.l-rowcard .l-tx{display:flex;flex-direction:column;flex:1;min-width:0}
+.l-rowcard .l-tx span{font-size:13px;line-height:20px;color:var(--ink-2)}
+.l-gains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:0}
+.l-gains div{padding:16px 0;border-top:1px solid var(--l-border)}
+.l-gains dt{font-weight:600}
+.l-gains dd{margin:4px 0 0;color:var(--ink-2)}
+.l-foot{position:relative;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-block:24px 40px}
+.l-foot::before{content:"";position:absolute;top:0;left:48px;right:48px;border-top:1px solid var(--l-border)}
+@media (hover:hover) and (pointer:fine){
+  .l-ans:hover:not(:disabled),.l-btn-secondary:hover:not(:disabled),.l-btn-quiet:hover:not(:disabled){background:var(--l-muted)}
+  .l-btn-primary:hover:not(:disabled){background:var(--l-fill-hover)}
+  .l-rutas label:hover{color:var(--ink)}
+}
+@media (max-width:959px){
+  .l-in{padding-inline:16px}
+  .l-foot::before{left:16px;right:16px}
+  .l-top{padding-block:12px}
+  .l-hero{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:16px 40px}
+  .l-hero-t{font-size:32px;line-height:38px}
+  .l-hero .l-lede{font-size:15px;line-height:24px}
+  .l-band,.l-sec{padding-block:40px}
+  .l-weeks{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+  .l-day{grid-template-columns:minmax(0,1fr);gap:16px}
+  .l-blocks li{grid-template-columns:72px minmax(0,1fr)}
+  .l-blocks .l-wh{grid-column:2}
+  .l-gains{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:420px){
+  .l-answers{grid-template-columns:minmax(0,1fr)}
+  .l-try{padding:16px}
+  .l-rutas label{padding:0 10px}
+  .l-rowcard{flex-wrap:wrap}
+  .l-rowcard .l-btn{margin-left:52px}
+}
+
+/* ══════════════ Zona gratuita (maqueta 2026-11-11) ══════════════
+   Todo lo de abajo es nuevo y solo usa las fichas de arriba.
+   Terracota: solo .l-btn-primary. Petróleo (--accent): estructura y lo elegido. */
+
+/* ── controles de la maqueta (no son diseño) ── */
+.mk-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;background:var(--surface-3);border-bottom:1px solid var(--line-2);font-size:13px;line-height:18px}
+.mk-bar .mk-t{font-weight:600;color:var(--ink)}
+.mk-g{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.mk-g>span{color:var(--ink-2);margin-right:4px}
+.mk-g button{min-height:32px;padding:4px 10px;border-radius:6px;border:1px solid var(--line-2);background:var(--l-bg);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.mk-g button[aria-pressed="true"]{background:var(--accent);color:var(--l-bg);border-color:var(--accent)}
+.mk-g button:focus-visible{outline:2px solid var(--l-focus);outline-offset:2px}
+.mk-g[data-solo]:not(.on){display:none}
+.mk-stage{background:var(--paper);min-height:100vh}
+.mk-frame{background:var(--l-bg)}
+.mk-frame.mob{max-width:375px;margin:0 auto;border-inline:1px solid var(--line-2)}
+.mk-nuevo .zn{outline:2px dashed var(--accent);outline-offset:4px;border-radius:6px}
+
+/* ── cabecera pública con navegación (AC-1) ── */
+.l-top{flex-wrap:wrap}
+.l-nav{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin-left:auto}
+.l-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink-2);font-weight:500;text-decoration:none;border-radius:8px}
+.l-nav a[aria-current="page"]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+.l-top .l-entrar{margin-left:8px}
+.l-a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--l-control)}
+
+/* ── inicio: enlaces nuevos ── */
+.l-mas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:16px;padding:16px;border-radius:12px;background:var(--l-muted)}
+.l-mas p{font-size:14px;line-height:20px}
+
+/* ── páginas interiores ── */
+.z-head{display:flex;flex-direction:column;gap:12px;padding-block:32px 24px}
+.z-h1{font-size:40px;line-height:44px;font-weight:600;font-stretch:87.5%;letter-spacing:-.015em;text-wrap:balance}
+.z-h2{font-size:24px;line-height:30px;font-weight:600;font-stretch:87.5%;letter-spacing:-.01em}
+.z-h3{font-size:16px;line-height:22px;font-weight:600}
+
+/* ruta + ayudante */
+.z-ruta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 32px;align-items:start;padding:20px;border:1px solid var(--l-border);border-radius:12px;margin-bottom:32px}
+.z-ruta .l-rutas{align-self:start}
+.z-ayuda{display:flex;flex-direction:column;gap:8px}
+.z-ayuda dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px;line-height:20px}
+.z-ayuda dt{font-weight:600}
+.z-ayuda dd{margin:0;color:var(--ink-2)}
+.z-reco{border-left:3px solid var(--accent);padding-left:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+
+/* catálogo + lector */
+.z-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:40px;align-items:start;padding-bottom:48px}
+.z-grupo{margin:0 0 24px}
+.z-grupo>h2{font-size:13px;line-height:20px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
+.z-grupo .l-rowcard{cursor:default}
+.z-grupo .l-rowcard[aria-current="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.z-grupo .l-rowcard .l-tx b{font-weight:600}
+.z-grupo .l-rowcard .l-tx span{font-size:13px;line-height:20px;color:var(--ink-2)}
+.z-panel{position:sticky;top:64px}
+.z-panel h2.z-act{font-size:22px;line-height:28px;font-weight:600;font-stretch:87.5%}
+.z-panel h2.z-act:focus{outline:none}
+
+.z-caja{display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-radius:8px;background:var(--l-muted);font-size:14px;line-height:21px}
+.z-caja h3{font-size:13px;line-height:20px;font-weight:600;color:var(--ink-2)}
+.z-trampa{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--accent);padding:2px 0 2px 12px;font-size:14px;line-height:21px}
+.z-trampa h3{font-size:13px;line-height:20px;font-weight:600;color:var(--ink-2)}
+.z-meta{display:flex;flex-wrap:wrap;gap:6px}
+
+/* estados del lector */
+.z-vacio{display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding:8px 0}
+.z-vacio p{color:var(--ink-2);max-width:46ch}
+.z-carga{display:flex;gap:12px;align-items:center;padding:16px 0;color:var(--ink-2);font-size:14px}
+.z-spin{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid var(--l-border);border-top-color:var(--accent);animation:z-gira 800ms linear infinite}
+@keyframes z-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.z-spin{animation:none;border-top-color:var(--l-border);border-right-color:var(--accent)}}
+.z-panel .l-banner{max-width:none}
+
+/* tarjetas */
+.z-carta{display:flex;flex-direction:column;gap:8px;padding:24px;border:1px solid var(--l-control);border-radius:12px}
+.z-carta .l-src{color:var(--ink-2)}
+.z-ej{font-size:15px;line-height:22px}
+
+/* cloze */
+.z-cloze{font-size:16px;line-height:34px}
+.z-hueco{display:inline-flex;align-items:baseline;gap:4px}
+.z-hueco b{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.z-hueco input{width:7.5em;min-height:32px;padding:2px 8px;font:inherit;font-size:16px;color:var(--ink);background:var(--l-bg);border:1px solid var(--l-control);border-radius:6px}
+.z-hueco input[aria-invalid="false"]{border-color:var(--ok);box-shadow:inset 0 -2px 0 var(--ok)}
+.z-ok{display:inline-flex;gap:4px;align-items:center;font-size:12px;font-weight:600;color:var(--ok)}
+.z-ok .l-icon{width:14px;height:14px}
+
+/* writing */
+.z-tarea{white-space:pre-wrap;font-size:14px;line-height:21px;padding:12px 16px;border-radius:8px;background:var(--l-muted)}
+.z-plan{margin:0;padding-left:20px;font-size:14px;line-height:21px}
+.z-frases{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.z-frases li{padding:2px 10px;border:1px solid var(--l-border);border-radius:6px;font-size:13px;line-height:22px}
+.z-texto{width:100%;min-height:200px;padding:12px;font:inherit;font-size:16px;line-height:24px;color:var(--ink);background:var(--l-bg);border:1px solid var(--l-control);border-radius:8px;resize:vertical}
+.z-cuenta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13px;line-height:20px;color:var(--ink-2)}
+.z-cuenta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.z-barra{height:6px;border-radius:3px;background:var(--l-muted);position:relative;overflow:hidden}
+.z-barra i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px}
+.z-barra s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-2)}
+.z-chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.z-chk label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 0;border-bottom:1px solid var(--l-border);font-size:14px;line-height:21px;cursor:pointer}
+.z-chk input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
+.z-rubrica{margin:0;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:21px}
+.z-rubrica dt{font-weight:600}
+.z-rubrica dd{margin:0;color:var(--ink-2)}
+.z-modelo{white-space:pre-wrap;font-size:14px;line-height:22px;padding:16px;border:1px solid var(--l-border);border-radius:8px}
+details.z-det>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details.z-det>summary{justify-content:space-between;gap:12px;list-style:none}
+details.z-det>summary::-webkit-details-marker{display:none}
+details.z-det>summary::after{content:"";width:10px;height:10px;flex:none;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(45deg) translateY(-3px);transition:transform 200ms var(--l-ease)}
+details.z-det[open]>summary::after{transform:rotate(-135deg) translateY(-3px)}
+
+/* speaking */
+.z-reloj{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:16px;border:1px solid var(--l-control);border-radius:12px}
+.z-reloj output{font-size:40px;line-height:44px;font-weight:600;font-stretch:87.5%;font-variant-numeric:tabular-nums;min-width:4ch}
+.z-preg{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:21px}
+
+/* resultado por área */
+.z-areas{list-style:none;margin:0;padding:0}
+.z-areas li{display:grid;grid-template-columns:minmax(0,1fr) 72px 48px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--l-border);font-size:14px}
+.z-areas .z-barra{height:8px}
+.z-areas b{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ── guía ── */
+.g-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px;align-items:start;padding-bottom:48px}
+.g-indice{position:sticky;top:64px;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:20px}
+.g-indice b{font-size:13px;color:var(--ink-2);margin-bottom:4px}
+.g-indice a{display:flex;align-items:center;min-height:36px;padding:0 10px;border-left:2px solid var(--l-border);color:var(--ink-2);text-decoration:none}
+.g-indice a[aria-current="true"]{border-left-color:var(--accent);color:var(--ink);font-weight:600}
+.g-sec{display:flex;flex-direction:column;gap:16px;padding-bottom:48px;margin-bottom:48px;border-bottom:1px solid var(--l-border);max-width:760px}
+.g-sec:last-child{border-bottom:0;margin-bottom:0}
+.g-sec>p{max-width:62ch}
+
+.g-pasos{list-style:none;margin:0;padding:0;counter-reset:paso;display:flex;flex-direction:column}
+.g-pasos li{counter-increment:paso;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 16px;padding:16px 0;border-top:1px solid var(--l-border)}
+.g-pasos li::before{content:counter(paso);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--l-control);font-weight:600;font-variant-numeric:tabular-nums;grid-row:span 2}
+.g-pasos b{font-size:16px;line-height:22px}
+.g-pasos p{grid-column:2;font-size:14px;line-height:21px;color:var(--ink-2);max-width:60ch}
+.g-pasos .l-chip{grid-column:3;grid-row:1;align-self:start}
+.g-pasos .g-cuenta{background:var(--accent-soft);color:var(--accent-ink)}
+
+/* Leitner: la pieza que se recuerda */
+.g-leitner{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;list-style:none;margin:8px 0 0;padding:0}
+.g-leitner li{display:flex;flex-direction:column;gap:10px;min-width:0}
+.g-caja{position:relative;display:flex;align-items:flex-end;justify-content:center;border:1px solid var(--l-control);border-top:0;border-radius:0 0 8px 8px;padding-bottom:8px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.g-caja::before{content:"";position:absolute;inset:0;background:var(--accent);opacity:.12;border-radius:0 0 7px 7px}
+.g-leitner li:nth-child(1) .g-caja{height:28px}
+.g-leitner li:nth-child(2) .g-caja{height:44px}
+.g-leitner li:nth-child(3) .g-caja{height:64px}
+.g-leitner li:nth-child(4) .g-caja{height:88px}
+.g-leitner li:nth-child(5) .g-caja{height:120px}
+.g-leitner li{justify-content:flex-end}
+.g-dias{font-size:22px;line-height:26px;font-weight:600;font-stretch:87.5%;font-variant-numeric:tabular-nums}
+.g-dias small{display:block;font-size:13px;line-height:18px;font-weight:500;font-stretch:100%;color:var(--ink-2)}
+.g-regla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.g-regla p{font-size:14px;line-height:21px;padding:12px;border-radius:8px;background:var(--l-muted)}
+
+.g-rutas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g-ruta{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:20px;border:1px solid var(--l-border);border-radius:12px}
+.g-ruta .z-h2{font-variant-numeric:tabular-nums}
+.g-ruta p{font-size:14px;line-height:21px;color:var(--ink-2)}
+
+.g-tabla-wrap{overflow-x:auto;border:1px solid var(--l-border);border-radius:12px}
+.g-tabla{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.g-tabla caption{text-align:left;padding:12px 16px;font-size:13px;color:var(--ink-2);caption-side:bottom;border-top:1px solid var(--l-border)}
+.g-tabla th,.g-tabla td{text-align:left;vertical-align:top;padding:10px 16px;border-bottom:1px solid var(--l-border)}
+.g-tabla thead th{font-size:13px;color:var(--ink-2);font-weight:600;background:var(--l-muted)}
+.g-tabla tbody th{font-weight:600}
+.g-tabla tr:last-child>*{border-bottom:0}
+.g-tabla .g-no{color:var(--ink-2)}
+.g-tabla small{display:block;color:var(--ink-2)}
+
+.g-faq{display:flex;flex-direction:column;border-top:1px solid var(--l-border)}
+.g-faq details{border-bottom:1px solid var(--l-border)}
+.g-faq summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:8px 0;font-weight:600;cursor:pointer;list-style:none}
+.g-faq summary::-webkit-details-marker{display:none}
+.g-faq summary::after{content:"";width:10px;height:10px;flex:none;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(45deg) translateY(-3px);transition:transform 200ms var(--l-ease)}
+.g-faq details[open] summary::after{transform:rotate(-135deg) translateY(-3px)}
+.g-faq details p{padding:0 0 16px;font-size:14px;line-height:22px;color:var(--ink-2);max-width:62ch}
+.g-fin{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:24px;border-radius:12px;background:var(--l-muted)}
+
+@media (hover:hover) and (pointer:fine){
+  .l-nav a:not([aria-current]):hover{background:var(--l-muted);color:var(--ink)}
+  .g-indice a:hover{color:var(--ink)}
+}
+
+/* ── estrecho: reglas del sitio (≤ 959 px) y su copia para la vista "Móvil 375" de la maqueta ── */
+@media (max-width:959px){
+  .l-nav{order:3;width:100%;margin-left:-12px}
+  .l-top .l-entrar{margin-left:auto}
+  .z-h1{font-size:30px;line-height:36px}
+  .z-ruta{grid-template-columns:minmax(0,1fr)}
+  .z-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+  .z-panel{position:static}
+  .g-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+  .g-indice{position:static;flex-direction:row;flex-wrap:wrap;gap:4px}
+  .g-indice b{width:100%}
+  .g-indice a{border-left:0;border:1px solid var(--l-border);border-radius:8px;min-height:44px}
+  .g-rutas,.g-regla{grid-template-columns:minmax(0,1fr)}
+  .g-pasos li{grid-template-columns:40px minmax(0,1fr)}
+  .g-pasos .l-chip{grid-column:2;grid-row:auto;justify-self:start}
+  .g-leitner{gap:4px}
+  .g-dias{font-size:18px;line-height:22px}
+}
+.mob .l-in{padding-inline:16px}
+.mob .l-foot::before{left:16px;right:16px}
+.mob .l-top{padding-block:12px}
+.mob .l-hero{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:16px 40px}
+.mob .l-hero-t{font-size:32px;line-height:38px}
+.mob .l-hero .l-lede{font-size:15px;line-height:24px}
+.mob .l-band,.mob .l-sec{padding-block:40px}
+.mob .l-weeks{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+.mob .l-day{grid-template-columns:minmax(0,1fr);gap:16px}
+.mob .l-blocks li{grid-template-columns:72px minmax(0,1fr)}
+.mob .l-blocks .l-wh{grid-column:2}
+.mob .l-gains{grid-template-columns:minmax(0,1fr)}
+.mob .l-answers{grid-template-columns:minmax(0,1fr)}
+.mob .l-try{padding:16px}
+.mob .l-rutas label{padding:0 10px}
+.mob .l-rowcard{flex-wrap:wrap}
+.mob .l-rowcard .l-btn{margin-left:52px}
+.mob .l-nav{order:3;width:100%;margin-left:-12px}
+.mob .l-top .l-entrar{margin-left:auto}
+.mob .z-h1{font-size:30px;line-height:36px}
+.mob .z-ruta{grid-template-columns:minmax(0,1fr)}
+.mob .z-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+.mob .z-panel{position:static}
+.mob .g-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+.mob .g-indice{position:static;flex-direction:row;flex-wrap:wrap;gap:4px}
+.mob .g-indice b{width:100%}
+.mob .g-indice a{border-left:0;border:1px solid var(--l-border);border-radius:8px;min-height:44px}
+.mob .g-rutas,.mob .g-regla{grid-template-columns:minmax(0,1fr)}
+.mob .g-pasos li{grid-template-columns:40px minmax(0,1fr)}
+.mob .g-pasos .l-chip{grid-column:2;grid-row:auto;justify-self:start}
+.mob .g-leitner{gap:4px}
+.mob .g-dias{font-size:18px;line-height:22px}
+@media (max-width:420px){ .l-nav a{padding:0 10px} .z-areas li{grid-template-columns:minmax(0,1fr) 48px 40px} }
+.mob .l-nav a{padding:0 10px}
+.mob .z-areas li{grid-template-columns:minmax(0,1fr) 48px 40px}
+/* en la vista de móvil, la página no puede ser "lector a la derecha": el catálogo se oculta mientras hay actividad abierta */
+.mob .z-grid[data-abierta] .z-cat{display:none}
+@media (max-width:959px){ .z-grid[data-abierta] .z-cat{display:none} }
+.z-volver{display:none}
+.mob .z-grid[data-abierta] .z-volver{display:inline-flex}
+@media (max-width:959px){ .z-grid[data-abierta] .z-volver{display:inline-flex} }
+.mob .z-grid:not([data-abierta]) .z-panel{display:none}
+@media (max-width:959px){ .z-grid:not([data-abierta]) .z-panel{display:none} }
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"></path></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></symbol>
+</svg>
+
+<div class="mk-bar" role="region" aria-label="Controles de la maqueta">
+  <span class="mk-t">Solo maqueta · zona gratuita</span>
+  <div class="mk-g" role="group" aria-label="Página"><span>Página</span>
+    <button type="button" data-pagina="inicio" aria-pressed="false">Inicio</button>
+    <button type="button" data-pagina="probar" aria-pressed="true">Probar gratis</button>
+    <button type="button" data-pagina="guia" aria-pressed="false">Cómo funciona</button>
+  </div>
+  <div class="mk-g" role="group" aria-label="Estado del lector" data-solo="probar"><span>Lector</span>
+    <button type="button" data-estado="vacio" aria-pressed="false">Vacío</button>
+    <button type="button" data-estado="carga" aria-pressed="false">Cargando</button>
+    <button type="button" data-estado="error" aria-pressed="false">Error</button>
+    <button type="button" data-estado="sinred" aria-pressed="false">Sin conexión</button>
+    <button type="button" data-estado="curso" aria-pressed="true">En curso</button>
+    <button type="button" data-estado="fin" aria-pressed="false">Terminada</button>
+  </div>
+  <div class="mk-g" role="group" aria-label="Ayudante de ruta" data-solo="probar"><span>Ayudante</span>
+    <button type="button" data-diag="no" aria-pressed="true">Sin diagnóstico</button>
+    <button type="button" data-diag="si" aria-pressed="false">Con diagnóstico</button>
+  </div>
+  <div class="mk-g" role="group" aria-label="Sesión" data-solo="guia"><span>Sesión</span>
+    <button type="button" data-sesion="no" aria-pressed="true">Sin sesión</button>
+    <button type="button" data-sesion="si" aria-pressed="false">Con sesión</button>
+  </div>
+  <div class="mk-g" role="group" aria-label="Vista"><span>Vista</span>
+    <button type="button" data-vista="desk" aria-pressed="true">Escritorio</button>
+    <button type="button" data-vista="mob" aria-pressed="false">Móvil 375</button>
+  </div>
+  <div class="mk-g" role="group" aria-label="Tema"><span>Tema</span>
+    <button type="button" data-tema="light" aria-pressed="true">Claro</button>
+    <button type="button" data-tema="dark" aria-pressed="false">Oscuro</button>
+  </div>
+  <div class="mk-g"><button type="button" id="mkNuevo" aria-pressed="false">Marcar lo nuevo</button></div>
+</div>
+
+<div class="mk-stage"><div class="mk-frame" id="frame">
+
+<!-- ═════════════════════════ INICIO ═════════════════════════ -->
+<div class="landing" data-pagina="inicio" hidden>
+  <header class="l-in l-top">
+    <span class="l-marca"><span class="l-r" aria-hidden="true">R</span>Ruta de inglés</span>
+    <nav class="l-nav zn" aria-label="Parte pública">
+      <a href="#" aria-current="page" data-ir="inicio">Inicio</a>
+      <a href="#" data-ir="probar">Probar gratis</a>
+      <a href="#" data-ir="guia">Cómo funciona</a>
+    </nav>
+  </header>
+  <main>
+    <section class="l-in l-hero" aria-labelledby="t-land">
+      <div class="l-t">
+        <span class="l-crumb">Rutas A2 → B1 y B1 → B2, para hispanohablantes</span>
+        <h1 class="l-hero-t" id="t-land">Llega al B1 o al B2 en 24 semanas, con 45 minutos al día</h1>
+        <p class="l-lede">Un plan diario de vocabulario, gramática, Use of English, escucha y lectura, más writing y speaking con corrección, pensado para los errores que comete quien piensa en español. Prepara Cambridge B1 Preliminary, B2 First o IELTS.</p>
+        <p class="l-small zn">¿Primera vez? <a class="l-a" href="#" data-ir="guia">Mira cómo funciona la ruta</a> o <a class="l-a" href="#" data-ir="probar">prueba la semana 1 gratis</a>.</p>
+        <form class="l-entry" onsubmit="return false" novalidate>
+          <label for="lmail">Tu correo</label>
+          <div class="l-line">
+            <input class="l-input" id="lmail" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.com" aria-describedby="lmailHint">
+            <button class="l-btn l-btn-primary" type="submit">Entrar con tu correo</button>
+          </div>
+          <span class="l-hint" id="lmailHint">Formulario de cuenta-y-perfil: esta maqueta no lo cambia.</span>
+        </form>
+      </div>
+      <section class="l-try" aria-labelledby="tryT">
+        <div class="l-try-head">
+          <fieldset class="l-rutas"><legend class="sr">Ruta de la muestra</legend>
+            <label><input type="radio" name="rm0" value="a2b1">A2 → B1</label>
+            <label><input type="radio" name="rm0" value="b1b2" checked>B1 → B2</label>
+          </fieldset>
+          <span class="l-chip">Tiempos verbales</span>
+        </div>
+        <span class="l-try-t" id="tryT">Pruébalo ahora: diagnóstico, pregunta 1 de 10</span>
+        <p class="l-q" lang="en">I ___ in this city for six years and I still love it.</p>
+        <div class="l-answers" role="group" aria-labelledby="tryT">
+          <button class="l-ans" type="button"><span lang="en">live</span><span class="l-tag"></span></button>
+          <button class="l-ans" type="button"><span lang="en">am living</span><span class="l-tag"></span></button>
+          <button class="l-ans" type="button"><span lang="en">have lived</span><span class="l-tag"></span></button>
+          <button class="l-ans" type="button"><span lang="en">lived</span><span class="l-tag"></span></button>
+        </div>
+      </section>
+    </section>
+
+    <section class="l-sec l-in" aria-labelledby="t-muestra">
+      <div class="l-sec-head">
+        <h2 id="t-muestra">Prueba sin cuenta</h2>
+        <p class="l-lede">Actividades reales del curso, corregidas al momento. No se guarda nada: al recargar la página empiezan de cero.</p>
+      </div>
+      <ul class="l-rows">
+        <li class="l-rowcard"><span class="l-badge" aria-hidden="true">DG</span><span class="l-tx"><b>Diagnóstico completo</b><span>Diez preguntas de tu ruta y tu nivel por destreza. Es lo único que pasa a tu cuenta si entras en esta pestaña.</span></span><button class="l-btn l-btn-quiet" type="button">Empezar</button></li>
+        <li class="l-rowcard"><span class="l-badge" aria-hidden="true">VO</span><span class="l-tx"><b>Tarjetas de vocabulario</b><span>Ocho palabras del primer mazo: dices si la sabes y ves si acertaste.</span></span><button class="l-btn l-btn-quiet" type="button">Empezar</button></li>
+        <li class="l-rowcard"><span class="l-badge" aria-hidden="true">LI</span><span class="l-tx"><b>Escucha en tres pases</b><span>Idea general, detalle y transcripción, con la voz de tu navegador.</span></span><button class="l-btn l-btn-quiet" type="button">Empezar</button></li>
+        <li class="l-rowcard"><span class="l-badge" aria-hidden="true">UE</span><span class="l-tx"><b>Use of English</b><span>Una transformación como las del examen, con la explicación de la respuesta.</span></span><button class="l-btn l-btn-quiet" type="button">Empezar</button></li>
+      </ul>
+      <div class="l-mas zn">
+        <p><b>Hay más gratis:</b> la semana 1 entera de tu ruta, con gramática, tres mazos, lectura, writing y speaking.</p>
+        <a class="l-btn l-btn-secondary" href="#" data-ir="probar">Ver todo lo gratuito</a>
+      </div>
+    </section>
+
+    <section class="l-band" aria-labelledby="t-plan24">
+      <div class="l-in">
+        <div class="l-sec-head">
+          <span class="l-crumb">Ruta B1 → B2</span>
+          <h2 id="t-plan24">Cuatro bloques de seis semanas</h2>
+          <p class="l-lede">Cinco sesiones por semana, 120 en total. Cada día sabes qué hacer y en qué orden. Sin cambios en esta feature.</p>
+        </div>
+        <ol class="l-weeks">
+          <li class="l-blk"><span class="l-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="l-wk">Semanas 1–6</span><b>Reconstruir la base</b><p>Tiempos verbales, duración, futuro y orden de la frase. Cierra con el primer simulacro.</p></li>
+          <li class="l-blk"><span class="l-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="l-wk">Semanas 7–12</span><b>Del B1 sólido al B2 inicial</b><p>Obligación, artículos e incontables, preposiciones, gerundio o infinitivo y condicionales.</p></li>
+          <li class="l-blk"><span class="l-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="l-wk">Semanas 13–18</span><b>Precisión y rango B2</b><p>Grados de certeza, relativas, pasiva, estilo indirecto, causativo y conectores.</p></li>
+          <li class="l-blk"><span class="l-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="l-wk">Semanas 19–24</span><b>Formato, velocidad y nervios</b><p>Cohesión, writing y speaking por formato, ensayo general y semana del examen.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="l-sec l-in" aria-labelledby="t-gana">
+      <div class="l-sec-head">
+        <h2 id="t-gana">Con cuenta tienes todo</h2>
+        <p class="l-lede">No hay planes de pago. Sin cuenta pruebas; con cuenta estudias. <a class="l-a zn" href="#" data-ir="guia" data-ancla="g-gratis">Compara qué tienes en cada caso</a>.</p>
+      </div>
+      <dl class="l-gains">
+        <div><dt>Tu progreso, guardado</dt><dd>En el móvil y en el ordenador. Si estudias sin conexión, se sube solo al volver la red.</dd></div>
+        <div><dt>El plan entero</dt><dd>Las 120 sesiones de tu ruta, con el día de hoy siempre a mano.</dd></div>
+        <div><dt>Mi seguimiento</dt><dd>Tu nivel por destreza semana a semana, y de qué ejercicios sale cada dato.</dd></div>
+        <div><dt>Un agente que mira tus errores</dt><dd>Propone repasos y ajustes del plan; tú decides si los aceptas.</dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer class="l-in l-foot">
+    <span class="l-small">Ruta de inglés. Funciona sin conexión una vez cargada.</span>
+    <span class="l-small">Si ya estudiabas aquí sin cuenta, tu progreso pasa a tu cuenta al entrar.</span>
+  </footer>
+</div>
+
+<!-- ═════════════════════════ PROBAR ═════════════════════════ -->
+<div class="landing" data-pagina="probar">
+  <header class="l-in l-top">
+    <span class="l-marca"><span class="l-r" aria-hidden="true">R</span>Ruta de inglés</span>
+    <nav class="l-nav" aria-label="Parte pública">
+      <a href="#" data-ir="inicio">Inicio</a>
+      <a href="#" aria-current="page" data-ir="probar">Probar gratis</a>
+      <a href="#" data-ir="guia">Cómo funciona</a>
+    </nav>
+    <a class="l-btn l-btn-secondary l-entrar" href="#" data-ir="inicio">Entrar</a>
+  </header>
+  <main class="l-in">
+    <div class="z-head">
+      <span class="l-crumb">Sin cuenta y sin guardar nada</span>
+      <h1 class="z-h1">Prueba la semana 1 de tu ruta</h1>
+      <p class="l-lede">Nueve actividades reales del curso, corregidas al momento: la gramática, el vocabulario y los textos con los que empieza la ruta. Lo que hagas aquí no se guarda; al recargar la página empieza de cero.</p>
+    </div>
+
+    <section class="z-ruta" aria-labelledby="t-ruta">
+      <fieldset class="l-rutas" id="rutaZona"><legend class="sr" id="t-ruta">Tu ruta</legend>
+        <label><input type="radio" name="rz" value="a2b1">A2 → B1</label>
+        <label><input type="radio" name="rz" value="b1b2" checked>B1 → B2</label>
+      </fieldset>
+      <div class="z-ayuda" id="ayudaNo">
+        <h2 class="z-h3">¿Qué ruta es para mí?</h2>
+        <dl>
+          <dt>A2 → B1</dt><dd>Te defiendes con frases sueltas pero se te caen los tiempos verbales y las preguntas.</dd>
+          <dt>B1 → B2</dt><dd>Te comunicas sin problema pero te falta precisión, léxico y estructuras complejas.</dd>
+        </dl>
+        <div class="l-row"><button class="l-btn l-btn-secondary" type="button" data-act="diag">Hacer el diagnóstico (10 preguntas)</button></div>
+      </div>
+      <div class="z-ayuda" id="ayudaSi" hidden>
+        <h2 class="z-h3">¿Qué ruta es para mí?</h2>
+        <div class="z-reco" role="status">
+          <p><b>Te recomendamos A2 → B1.</b> En el diagnóstico de B1 → B2 acertaste 4 de 10 (40 %), por debajo de la mitad, y Tiempos verbales quedó por debajo de su nivel. Empezar un tramo antes te deja asentar la base.</p>
+          <div class="l-row"><button class="l-btn l-btn-secondary" type="button">Cambiar a A2 → B1</button><button class="l-btn l-btn-quiet" type="button">Seguir en B1 → B2</button></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="z-grid" id="zgrid">
+      <div class="z-cat">
+        <section class="z-grupo" aria-labelledby="g1"><h2 id="g1">Empieza aquí</h2>
+          <ul class="l-rows">
+            <li class="l-rowcard" data-fila="diag"><span class="l-badge" aria-hidden="true">DG</span><span class="l-tx"><b>Diagnóstico</b><span>Diez preguntas y tu nivel por destreza.</span></span><button class="l-btn l-btn-quiet" type="button" data-act="diag" aria-label="Abrir el diagnóstico">Abrir</button></li>
+            <li class="l-rowcard" data-fila="quiz"><span class="l-badge" aria-hidden="true">PR</span><span class="l-tx"><b>Prueba rápida</b><span>Diez preguntas mezcladas, unos cinco minutos.</span></span><button class="l-btn l-btn-quiet" type="button" data-act="quiz" aria-label="Abrir la prueba rápida">Abrir</button></li>
+          </ul>
+        </section>
+        <section class="z-grupo" aria-labelledby="g2"><h2 id="g2">Gramática</h2>
+          <ul class="l-rows">
+            <li class="l-rowcard" data-fila="gram"><span class="l-badge" aria-hidden="true">GR</span><span class="l-tx"><b>Unidad 1: Present simple vs continuous</b><span>La regla, la trampa del hispanohablante y 4 ejercicios.</span></span><button class="l-btn l-btn-quiet" type="button" data-act="gram" aria-label="Abrir la unidad 1 de gramática">Abrir</button></li>
+          </ul>
+        </section>
+        <section class="z-grupo" aria-labelledby="g3"><h2 id="g3">Vocabulario</h2>
+          <ul class="l-rows">
+            <li class="l-rowcard" data-fila="vocab"><span class="l-badge" aria-hidden="true">VO</span><span class="l-tx"><b>Tres mazos de tarjetas</b><span>Núcleo B1 (24), Falsos amigos (20) y Preposiciones (20).</span></span><button class="l-btn l-btn-quiet" type="button" data-act="vocab" aria-label="Abrir las tarjetas de vocabulario">Abrir</button></li>
+          </ul>
+        </section>
+        <section class="z-grupo" aria-labelledby="g4"><h2 id="g4">Use of English</h2>
+          <ul class="l-rows">
+            <li class="l-rowcard" data-fila="uoe"><span class="l-badge" aria-hidden="true">UE</span><span class="l-tx"><b>Bloque 1 completo</b><span>14 transformaciones, un cloze de 12 huecos y 14 de formación de palabras.</span></span><button class="l-btn l-btn-quiet" type="button" data-act="uoe" aria-label="Abrir el bloque 1 de Use of English">Abrir</button></li>
+          </ul>
+        </section>
+        <section class="z-grupo" aria-labelledby="g5"><h2 id="g5">Comprensión</h2>
+          <ul class="l-rows">
+            <li class="l-rowcard" data-fila="read"><span class="l-badge" aria-hidden="true">RE</span><span class="l-tx"><b>Lectura: The myth of the language gene</b><span>Cuatro párrafos y 6 preguntas de opción múltiple.</span></span><button class="l-btn l-btn-quiet" type="button" data-act="read" aria-label="Abrir la lectura">Abrir</button></li>
+            <li class="l-rowcard" data-fila="listen"><span class="l-badge" aria-hidden="true">LI</span><span class="l-tx"><b>Escucha: Changing careers at forty</b><span>Entrevista en tres pases, con la voz de tu navegador.</span></span><button class="l-btn l-btn-quiet" type="button" data-act="listen" aria-label="Abrir la escucha">Abrir</button></li>
+          </ul>
+        </section>
+        <section class="z-grupo" aria-labelledby="g6"><h2 id="g6">Producción</h2>
+          <ul class="l-rows">
+            <li class="l-rowcard" data-fila="write"><span class="l-badge" aria-hidden="true">WR</span><span class="l-tx"><b>Writing: email informal</b><span>100 palabras en 20 minutos. Te corriges tú con una lista y un modelo.</span></span><button class="l-btn l-btn-quiet" type="button" data-act="write" aria-label="Abrir el writing">Abrir</button></li>
+            <li class="l-rowcard" data-fila="speak"><span class="l-badge" aria-hidden="true">SP</span><span class="l-tx"><b>Speaking: parte 1, entrevista</b><span>Seis preguntas, consejos y un cronómetro de 2 minutos.</span></span><button class="l-btn l-btn-quiet" type="button" data-act="speak" aria-label="Abrir el speaking">Abrir</button></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="l-try z-panel" id="lector" aria-labelledby="actT">
+        <button class="l-btn l-btn-quiet z-volver" type="button" id="volver"><svg class="l-icon" aria-hidden="true"><use href="#i-back"></use></svg>Volver a las actividades</button>
+        <div class="l-try-head">
+          <span class="l-try-t" id="actRuta">B1 → B2, semana 1</span>
+          <span class="l-chip" id="actChip"></span>
+        </div>
+        <h2 class="z-act" id="actT" tabindex="-1"></h2>
+        <div class="l-try-body" id="actCuerpo"></div>
+      </section>
+    </div>
+  </main>
+
+  <section class="l-band" aria-labelledby="t-cuenta-z">
+    <div class="l-in">
+      <div class="l-sec-head">
+        <h2 id="t-cuenta-z">Esto es la semana 1. Las otras 23, con cuenta.</h2>
+        <p class="l-lede">Con cuenta tienes las 120 sesiones de tu ruta, tu progreso guardado, tu perfil, el tutor con IA y un agente que adapta el estudio a tus errores. No hay planes de pago.</p>
+      </div>
+      <div class="l-row"><a class="l-btn l-btn-secondary" href="#" data-ir="inicio">Entrar</a><a class="l-btn l-btn-quiet" href="#" data-ir="guia" data-ancla="g-gratis">Qué tienes gratis y qué con cuenta</a></div>
+    </div>
+  </section>
+  <footer class="l-in l-foot">
+    <span class="l-small">Ruta de inglés. Las actividades que abras siguen funcionando sin conexión.</span>
+  </footer>
+</div>
+
+<!-- ═════════════════════════ CÓMO FUNCIONA ═════════════════════════ -->
+<div class="landing" data-pagina="guia" hidden>
+  <header class="l-in l-top">
+    <span class="l-marca"><span class="l-r" aria-hidden="true">R</span>Ruta de inglés</span>
+    <nav class="l-nav" aria-label="Parte pública">
+      <a href="#" data-ir="inicio">Inicio</a>
+      <a href="#" data-ir="probar">Probar gratis</a>
+      <a href="#" aria-current="page" data-ir="guia">Cómo funciona</a>
+    </nav>
+    <a class="l-btn l-btn-secondary l-entrar sin-sesion" href="#" data-ir="inicio">Entrar</a>
+    <a class="l-btn l-btn-secondary l-entrar con-sesion" href="#" hidden>Volver a la app</a>
+  </header>
+  <main class="l-in">
+    <div class="z-head">
+      <span class="l-crumb">Guía</span>
+      <h1 class="z-h1">Cómo funciona la ruta</h1>
+      <p class="l-lede">Qué haces cada día, por qué está ordenado así, qué examen prepara cada ruta y qué tienes gratis y qué con cuenta.</p>
+    </div>
+    <div class="g-grid">
+      <nav class="g-indice" aria-label="En esta página">
+        <b>En esta página</b>
+        <a href="#g-pasos" aria-current="true">Del primer día al examen</a>
+        <a href="#g-metodo">El método</a>
+        <a href="#g-ruta">¿Qué ruta es para mí?</a>
+        <a href="#g-examenes">Exámenes</a>
+        <a href="#g-gratis">Gratis o con cuenta</a>
+        <a href="#g-faq">Preguntas frecuentes</a>
+      </nav>
+      <div>
+        <section class="g-sec" id="g-pasos" aria-labelledby="t-pasos">
+          <h2 class="z-h2" id="t-pasos">Del primer día al examen</h2>
+          <ol class="g-pasos">
+            <li><b>Haces el diagnóstico</b><span class="l-chip">Gratis</span><p>Diez preguntas de tu ruta. Sale tu nivel en cada destreza y por dónde empezar.</p></li>
+            <li><b>Sigues el plan del día</b><span class="l-chip g-cuenta">Con cuenta</span><p>45 minutos, cinco días por semana, 24 semanas: 120 sesiones. Cada día dice qué hacer y en qué orden.</p></li>
+            <li><b>Repasas tarjetas cuando tocan</b><span class="l-chip g-cuenta">Con cuenta</span><p>La repetición espaciada decide qué palabras vuelven hoy. Sin cuenta puedes repasar tres mazos, pero no se acuerda de ti mañana.</p></li>
+            <li><b>Apuntas tus errores</b><span class="l-chip g-cuenta">Con cuenta</span><p>El cuaderno de errores guarda las frases que fallas y te las devuelve hasta que dejas de fallarlas.</p></li>
+            <li><b>Te mides con simulacros</b><span class="l-chip g-cuenta">Con cuenta</span><p>Cuatro simulacros de Use of English con el formato del examen. El primero cierra la semana 6.</p></li>
+            <li><b>Te sigue un tutor y un agente</b><span class="l-chip g-cuenta">Con cuenta</span><p>Mi seguimiento enseña tu nivel semana a semana. El tutor con IA te explica tus fallos y el agente propone repasos; tú decides si los aceptas.</p></li>
+          </ol>
+        </section>
+
+        <section class="g-sec" id="g-metodo" aria-labelledby="t-metodo">
+          <h2 class="z-h2" id="t-metodo">El método</h2>
+          <h3 class="z-h3">Un día de lección: el día 1 de B1 → B2</h3>
+          <ol class="l-blocks">
+            <li><span class="l-min">0–8 min</span><span class="l-nm">Vocabulario</span><span class="l-wh">12 tarjetas nuevas del mazo Núcleo B1, en voz alta.</span></li>
+            <li><span class="l-min">8–25 min</span><span class="l-nm">Gramática</span><span class="l-wh">Unidad 1: lee la regla y la trampa, y haz los cuatro drills de hoy hasta acertarlos todos.</span></li>
+            <li><span class="l-min">25–36 min</span><span class="l-nm">Use of English</span><span class="l-wh">Cuatro ítems del bloque de hoy. Si fallas dos seguidos, vuelve a la regla.</span></li>
+            <li><span class="l-min">36–45 min</span><span class="l-nm">Producción</span><span class="l-wh">Escribe 8 frases sobre tu trabajo: 4 en simple y 4 en continuo. Subraya por qué cada una lleva su forma.</span></li>
+          </ol>
+
+          <h3 class="z-h3" style="margin-top:16px">Repetición espaciada: cinco cajas</h3>
+          <p>Cada tarjeta vive en una caja. La caja dice cuándo vuelve a salir.</p>
+          <ol class="g-leitner" aria-label="Cuándo vuelve una tarjeta según su caja">
+            <li><span class="g-dias">Hoy<small>caja 1</small></span><span class="g-caja" aria-hidden="true"></span></li>
+            <li><span class="g-dias">1 día<small>caja 2</small></span><span class="g-caja" aria-hidden="true"></span></li>
+            <li><span class="g-dias">3 días<small>caja 3</small></span><span class="g-caja" aria-hidden="true"></span></li>
+            <li><span class="g-dias">7 días<small>caja 4</small></span><span class="g-caja" aria-hidden="true"></span></li>
+            <li><span class="g-dias">21 días<small>caja 5</small></span><span class="g-caja" aria-hidden="true"></span></li>
+          </ol>
+          <div class="g-regla">
+            <p><b>Si la sabes</b>, sube una caja y tarda más en volver.</p>
+            <p><b>Si la fallas</b>, vuelve a la caja 1 y sale otra vez hoy.</p>
+          </div>
+
+          <h3 class="z-h3" style="margin-top:16px">El cuaderno de errores</h3>
+          <p>Escribes la frase que fallaste y su tipo. Se queda ahí hasta que marcas "Ya no lo fallo". Con el tutor, cada error trae su explicación.</p>
+        </section>
+
+        <section class="g-sec" id="g-ruta" aria-labelledby="t-gruta">
+          <h2 class="z-h2" id="t-gruta">¿Qué ruta es para mí?</h2>
+          <div class="g-rutas">
+            <div class="g-ruta"><span class="z-h2">A2 → B1</span><p>Te defiendes con frases sueltas pero se te caen los tiempos verbales y las preguntas.</p><p><b>Prepara:</b> Cambridge A2 Key y B1 Preliminary.</p><a class="l-btn l-btn-secondary" href="#" data-ir="probar">Diagnóstico de A2 → B1</a></div>
+            <div class="g-ruta"><span class="z-h2">B1 → B2</span><p>Te comunicas sin problema pero te falta precisión, léxico y estructuras complejas.</p><p><b>Prepara:</b> Cambridge B2 First, IELTS 5.5–6.5, TOEFL 72–94.</p><a class="l-btn l-btn-secondary" href="#" data-ir="probar">Diagnóstico de B1 → B2</a></div>
+          </div>
+          <p class="l-small">Si en el diagnóstico aciertas menos de la mitad, te recomendamos la ruta anterior; si pasas del 75 % sin ninguna destreza por debajo, la siguiente.</p>
+        </section>
+
+        <section class="g-sec" id="g-examenes" aria-labelledby="t-exam">
+          <h2 class="z-h2" id="t-exam">Exámenes que prepara</h2>
+          <div class="g-tabla-wrap" tabindex="0" role="region" aria-labelledby="t-exam">
+            <table class="g-tabla">
+              <thead><tr><th scope="col">Examen</th><th scope="col">Nivel</th><th scope="col">Validez</th><th scope="col">Para qué</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">B1 Preliminary<small>Cambridge PET</small></th><td>B1<small>140–159</small></td><td>No caduca</td><td>Prueba de nivel intermedio. Buen ensayo antes del B2.</td></tr>
+                <tr><th scope="row">B2 First<small>Cambridge FCE</small></th><td>B2<small>160–179</small></td><td>No caduca</td><td>El estándar en Europa y LatAm para trabajo y universidad.</td></tr>
+                <tr><th scope="row">IELTS Academic / General</th><td>B1 ≈ 4.0–5.0<small>B2 ≈ 5.5–6.5</small></td><td>2 años</td><td>Migración y universidades. Banda, no aprobado/reprobado.</td></tr>
+                <tr><th scope="row">TOEFL iBT</th><td>B1 ≈ 42–71<small>B2 ≈ 72–94</small></td><td>2 años</td><td>Universidades de EE. UU. Inglés académico y tareas integradas.</td></tr>
+                <tr><th scope="row">Linguaskill<small>Cambridge</small></th><td>A1–C1+</td><td>Recomendado 2 años</td><td>Rápido y barato para acreditar nivel en empresa.</td></tr>
+              </tbody>
+              <caption>Datos de la tabla de exámenes de la app. La página completa lista también Aptis y TOEIC.</caption>
+            </table>
+          </div>
+        </section>
+
+        <section class="g-sec" id="g-gratis" aria-labelledby="t-gratis">
+          <h2 class="z-h2" id="t-gratis">Gratis o con cuenta</h2>
+          <p>No hay planes de pago. Sin cuenta pruebas la semana 1; con cuenta estudias la ruta entera.</p>
+          <div class="g-tabla-wrap" tabindex="0" role="region" aria-labelledby="t-gratis">
+            <table class="g-tabla">
+              <thead><tr><th scope="col">Qué</th><th scope="col">Sin cuenta</th><th scope="col">Con cuenta</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Diagnóstico</th><td>Las diez preguntas y tu nivel</td><td>Además, es tu punto de partida</td></tr>
+                <tr><th scope="row">Gramática</th><td>La unidad 1</td><td>Todas las unidades, con más ejercicios</td></tr>
+                <tr><th scope="row">Vocabulario</th><td>Tres mazos</td><td>Todos, con repetición espaciada y tus palabras</td></tr>
+                <tr><th scope="row">Lectura y escucha</th><td>Un texto y un audio</td><td>20 lecturas y 8 audios</td></tr>
+                <tr><th scope="row">Use of English</th><td>El bloque 1</td><td>Los tres bloques y 4 simulacros</td></tr>
+                <tr><th scope="row">Writing</th><td>Una tarea, te corriges tú</td><td>Todas, guardadas y corregidas con IA</td></tr>
+                <tr><th scope="row">Speaking</th><td>La parte 1</td><td>Todas las partes y práctica con el tutor</td></tr>
+                <tr><th scope="row">Progreso y plan</th><td class="g-no">No se guarda nada</td><td>Guardado en todos tus dispositivos</td></tr>
+                <tr><th scope="row">Perfil</th><td class="g-no">No</td><td>Tu objetivo, tu examen y su fecha</td></tr>
+                <tr><th scope="row">Tutor con IA y agente</th><td class="g-no">No</td><td>Sí</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="g-sec" id="g-faq" aria-labelledby="t-faq">
+          <h2 class="z-h2" id="t-faq">Preguntas frecuentes</h2>
+          <div class="g-faq">
+            <details open><summary>¿Es gratis?</summary><p>Sí. No hay planes de pago. Sin cuenta pruebas la semana 1 de cada ruta; con cuenta tienes todo, también sin pagar.</p></details>
+            <details><summary>¿Qué se guarda si no tengo cuenta?</summary><p>Nada. Lo que haces en la prueba vive en la página y se borra al recargarla. La única excepción es el resultado del diagnóstico: se queda en esta pestaña y pasa a tu cuenta si entras sin cerrarla.</p></details>
+            <details><summary>¿Cómo entro?</summary><p>Con tu correo, desde el formulario del inicio. <i>(Respuesta final cuando cierre cuenta-y-perfil: enlace por correo o contraseña.)</i></p></details>
+            <details><summary>¿Funciona sin conexión?</summary><p>Sí, una vez cargada. En la prueba gratuita, cada actividad funciona sin red a partir de la primera vez que la abres. Con cuenta, toda la ruta.</p></details>
+            <details><summary>¿Qué ruta elijo?</summary><p>Haz el diagnóstico de la ruta que creas tuya: el resultado te dice si quedarte, bajar o subir.</p></details>
+            <details><summary>¿Qué hace la IA?</summary><p>Con cuenta, corrige tus writings, te explica errores y un agente propone repasos según lo que fallas. Sin cuenta no hay IA.</p></details>
+            <details><summary>¿Necesito la IA para estudiar?</summary><p>No. El plan, las tarjetas, la gramática, Use of English, lectura, escucha y simulacros funcionan sin ella, también sin conexión.</p></details>
+          </div>
+        </section>
+
+        <div class="g-fin">
+          <p><b>¿Seguimos con la semana 2?</b> Entra: si hiciste el diagnóstico en esta pestaña, pasa a tu cuenta.</p>
+          <a class="l-btn l-btn-primary sin-sesion" href="#" data-ir="inicio">Entrar</a>
+          <a class="l-btn l-btn-primary con-sesion" href="#" hidden>Volver a la app</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="l-in l-foot">
+    <span class="l-small">Ruta de inglés. Esta guía se puede leer con la sesión abierta.</span>
+  </footer>
+</div>
+
+</div></div>
+
+<script>
+const R = "B1 → B2, semana 1";
+const GANAS = '<p class="l-gain">Con cuenta guardas el progreso, tienes el plan de 24 semanas, tu seguimiento personal y un agente que adapta el estudio a tus errores.</p>';
+const FIN = n => `<div class="l-row"><button class="l-btn l-btn-secondary" type="button"><svg class="l-icon" aria-hidden="true"><use href="#i-mail"></use></svg>Entrar</button><button class="l-btn l-btn-quiet" type="button">Repetir</button><button class="l-btn l-btn-quiet" type="button" data-volver>Volver a las actividades</button></div>`;
+const ok = '<span class="l-tag"><svg class="l-icon" aria-hidden="true"><use href="#i-check"></use></svg>Correcta</span>';
+const mal = '<span class="l-tag"><svg class="l-icon" aria-hidden="true"><use href="#i-x"></use></svg>Tu respuesta</span>';
+const ans = (o, m) => `<button class="l-ans" type="button" disabled ${m ? `data-mark="${m}"` : ""}><span lang="en">${o}</span>${m === "ok" ? ok : m === "bad" ? mal : '<span class="l-tag"></span>'}</button>`;
+const areas = filas => `<ul class="z-areas">${filas.map(([a, n, t]) => `<li><span>${a}</span><span class="z-barra" aria-hidden="true"><i style="width:${n / t * 100}%"></i></span><b>${n} de ${t}</b></li>`).join("")}</ul>`;
+
+const ACT = {
+  diag: { t: "Diagnóstico", kb: "", chip: "Pregunta 1 de 10",
+    curso: `<span class="l-chip" style="align-self:flex-start">Tiempos verbales</span><p class="l-q" lang="en">I ___ in this city for six years and I still love it.</p><div class="l-answers">${ans("live")}${ans("am living")}${ans("have lived")}${ans("lived")}</div>`,
+    fin: `<p class="l-score">4 de 10</p><p class="l-small">Se queda en esta pestaña: si entras ahora, pasa a tu cuenta.</p>${areas([["Tiempos verbales",0,1],["Preposiciones",1,2],["Relativas",0,2],["Condicionales",1,1],["Gerundio e infinitivo",0,1],["Causativo",1,1],["Colocaciones",1,1],["Futuros",0,1]])}<div class="z-reco"><p><b>Te recomendamos A2 → B1.</b> Acertaste menos de la mitad.</p><button class="l-btn l-btn-secondary" type="button">Cambiar a A2 → B1</button></div>${GANAS}` },
+  quiz: { t: "Prueba rápida", kb: "", chip: "Pregunta 3 de 10",
+    curso: `<span class="l-chip" style="align-self:flex-start">Use of English</span><p class="l-src" lang="en">It's a pity I didn't study more before the exam.</p><p class="l-small">Usa la palabra <span class="l-key" lang="en">WISH</span> (2 a 5 palabras).</p><div class="l-field"><label for="qz">I ____ more before the exam.</label><input class="l-input" id="qz" lang="en" autocapitalize="off" spellcheck="false" value="wish I had studied"></div><div class="l-row"><button class="l-btn l-btn-secondary" type="button">Comprobar</button></div>`,
+    fin: `<p class="l-score">7 de 10</p>${areas([["Gramática",3,4],["Vocabulario",3,3],["Use of English",1,3]])}<p class="l-small">Todas salen de lo gratuito de la semana 1. "Otra prueba" saca otra combinación.</p>${GANAS}` },
+  gram: { t: "Present simple vs continuous", kb: "la unidad 1", chip: "Ejercicio 2 de 4",
+    curso: `<div class="z-caja"><h3>La regla</h3><p>El <b>present simple</b> describe lo permanente, lo habitual y los estados. El <b>present continuous</b> describe lo que ocurre ahora, lo temporal y lo que cambia. Los verbos de estado (<i lang="en">know, believe, own, mean, prefer, need, understand</i>) normalmente no van en continuo.</p></div><div class="z-trampa"><h3>La trampa del hispanohablante</h3><p>El español usa «estoy trabajando» para cosas permanentes («estoy trabajando en Google desde 2020») y eso produce <i lang="en">I am working at Google since 2020</i>. En inglés: <i lang="en">I have worked / I have been working at Google since 2020</i>.</p></div><p class="l-q" lang="en">Water ___ at 100 degrees.</p><div class="l-answers">${ans("is boiling","bad")}${ans("boils","ok")}${ans("boil")}${ans("has boiled")}</div><div class="l-fb"><p>Verdad general → present simple.</p><div class="l-row"><button class="l-btn l-btn-secondary" type="button">Siguiente ejercicio</button></div></div>`,
+    fin: `<p class="l-score">3 de 4</p><p>Fallaste: <i lang="en">Water ___ at 100 degrees</i>. Las verdades generales van en presente simple.</p>${GANAS}` },
+  vocab: { t: "Falsos amigos", kb: "", chip: "Tarjeta 1 de 20",
+    curso: `<fieldset class="l-rutas" style="align-self:flex-start;flex-wrap:wrap"><legend class="sr">Mazo</legend><label><input type="radio" name="mz">Núcleo B1 (24)</label><label><input type="radio" name="mz" checked>Falsos amigos (20)</label><label><input type="radio" name="mz">Preposiciones (20)</label></fieldset><div class="z-carta"><p class="l-en" lang="en">actually</p><p class="l-src">en realidad (NO «actualmente» = currently)</p><p class="z-ej" lang="en">Actually, I've never used that library.</p></div><div class="l-row"><button class="l-btn l-btn-secondary" type="button">Lo sabía</button><button class="l-btn l-btn-secondary" type="button">No lo sabía</button></div>`,
+    fin: `<p class="l-score">14 de 20</p><p>Para repasar: <span lang="en">eventually, sensible, assist, embarrassed, library, realise</span>.</p><p class="l-small">Con cuenta, estas seis vuelven mañana solas.</p>${GANAS}` },
+  uoe: { t: "Cloze: Why adults get stuck", kb: "", chip: "Hueco 2 de 12",
+    curso: `<fieldset class="l-rutas" style="align-self:flex-start;flex-wrap:wrap"><legend class="sr">Tipo</legend><label><input type="radio" name="tu">Transformaciones (14)</label><label><input type="radio" name="tu" checked>Cloze</label><label><input type="radio" name="tu">Formación (14)</label></fieldset><p class="z-cloze" lang="en">Most people assume that learning a language as an adult is <span class="z-hueco"><b>1</b><input aria-label="Hueco 1" value="much" aria-invalid="false"></span> <span class="z-ok"><svg class="l-icon" aria-hidden="true"><use href="#i-check"></use></svg>Bien</span> harder than learning one as a child. In <span class="z-hueco"><b>2</b><input aria-label="Hueco 2"></span> , research suggests that adults often progress faster at first, <span class="z-hueco"><b>3</b><input aria-label="Hueco 3"></span> they can rely on strategies children do not have.</p><div class="l-fb"><p>Hueco 1: intensificador del comparativo, <b lang="en">far / much</b> + harder.</p></div><div class="l-row"><button class="l-btn l-btn-secondary" type="button">Comprobar el hueco 2</button></div>`,
+    fin: `<p class="l-score">9 de 12</p>${""}${GANAS}` },
+  read: { t: "The myth of the language gene", kb: "la lectura", chip: "Pregunta 1 de 6",
+    curso: `<p lang="en" style="font-size:16px;line-height:26px">For decades, the idea that some people are simply 'good at languages' has been repeated so often that it is rarely questioned. Yet when researchers have tried to isolate a specific talent for language learning, the results have been consistently underwhelming. Aptitude tests do predict how quickly beginners progress in the first few months, but their predictive power fades almost entirely after the first year of serious study.</p><p class="l-small">Párrafo 1 de 4</p><p class="l-qt" lang="en" style="font-weight:600">What does the writer say about aptitude tests?</p><div class="l-answers" style="grid-template-columns:minmax(0,1fr)">${ans("They are unable to predict progress at any stage.")}${ans("Their usefulness is limited to the early stages of learning.")}${ans("They measure motivation rather than ability.")}${ans("They have been shown to be unreliable for beginners.")}</div>`,
+    fin: `<p class="l-score">5 de 6</p><p>La respuesta correcta parafrasea el texto, nunca lo repite: ese es el patrón del examen.</p>${GANAS}` },
+  listen: { t: "Changing careers at forty", kb: "", chip: "Pase 1 de 3",
+    curso: `<p>Un programa de radio entrevista a Ruth, que dejó la banca para hacerse carpintera.</p><ol class="l-passes" aria-label="Pases"><li data-done></li><li></li><li></li></ol><p><b>Primer pase:</b> escucha la idea general. Las preguntas salen después del tercero.</p><div class="l-row"><button class="l-btn l-btn-secondary" type="button">Escuchar el primer pase</button></div><p class="l-small">Igual que la escucha del inicio.</p>`,
+    fin: `<p class="l-score">5 de 6</p>${GANAS}` },
+  write: { t: "Email informal", kb: "el writing", chip: "100 palabras, 20 min",
+    curso: `<p class="z-tarea" lang="en">You received this email from your English-speaking friend Sam:
+
+"I've just been offered a job in another city. The money is better but I'd have to leave all my friends behind. I really don't know what to do — what would you do?"
+
+Write your email to Sam. Answer the question, give two reasons for your advice, and ask Sam one question about the new job.</p>
+<details class="z-det"><summary>Plan y frases útiles</summary><ol class="z-plan"><li>Saludo y reacción a la noticia (1 línea)</li><li>Tu consejo, dicho claramente</li><li>Razón 1 con un ejemplo breve</li><li>Razón 2</li><li>Tu pregunta sobre el trabajo</li><li>Cierre informal</li></ol><ul class="z-frases" lang="en" style="margin-top:8px"><li>If I were you, I'd…</li><li>The thing is, …</li><li>On the other hand, …</li><li>Have you thought about…?</li><li>Let me know what you decide.</li></ul></details>
+<div class="l-field"><label for="wtx"><b>Tu email a Sam</b></label><textarea class="z-texto" id="wtx" lang="en" aria-describedby="wcnt wav">Hi Sam,
+
+Thanks for your email — what great news! If I were you, I'd take the job. The thing is, a better salary means you can visit your friends often. On the other hand, you will meet new people at work.</textarea>
+<div class="z-barra" aria-hidden="true"><i style="width:38%"></i><s style="left:75%"></s></div>
+<div class="z-cuenta" id="wcnt" aria-live="polite"><span><b>46 palabras.</b> Te faltan unas 44 para llegar a 90.</span><span>Objetivo: 100 (entre 90 y 110)</span></div></div>
+<p class="l-hint" id="wav">No se guarda ni lo corrige la IA: si recargas, se pierde. Cópialo si quieres conservarlo.</p>
+<div class="l-row"><button class="l-btn l-btn-secondary" type="button"><svg class="l-icon" aria-hidden="true"><use href="#i-copy"></use></svg>Copiar mi texto</button><button class="l-btn l-btn-quiet" type="button">He terminado: revisarlo</button></div>`,
+    fin: `<p class="z-cuenta"><span><b>104 palabras.</b> Dentro del rango.</span><span>Texto copiado al portapapeles.</span></p><h3 class="z-h3">Revísalo tú</h3><ul class="z-chk"><li><label><input type="checkbox" checked>¿Respondí a la pregunta con un consejo claro?</label></li><li><label><input type="checkbox" checked>¿Di exactamente dos razones?</label></li><li><label><input type="checkbox">¿Incluí una pregunta sobre el trabajo?</label></li><li><label><input type="checkbox" checked>¿El registro es informal (contracciones, frases cortas)?</label></li><li><label><input type="checkbox" checked>¿Entre 90 y 120 palabras?</label></li></ul>
+<details class="z-det"><summary>Cómo lo puntúa el examinador</summary><dl class="z-rubrica"><div><dt lang="en">Content</dt><dd>¿Respondiste a TODO lo que pedía la tarea? Un punto no tratado te baja este criterio a la mitad, por muy bien escrito que esté el resto.</dd></div><div><dt lang="en">Communicative Achievement</dt><dd>¿El registro y el formato son los que pide el tipo de texto?</dd></div><div><dt lang="en">Organisation</dt><dd>¿Hay párrafos con una idea cada uno, conectores variados y una conclusión que cierra?</dd></div><div><dt lang="en">Language</dt><dd>¿Hay variedad de estructuras y léxico preciso, con errores que no impiden entender?</dd></div></dl></details>
+<details class="z-det" open><summary>Texto modelo</summary><p class="z-modelo" lang="en">Hi Sam,
+
+Thanks for your email — that's exciting news, even if it doesn't feel like it right now!
+
+If I were you, I'd take the job. First, opportunities like this don't come round often, and turning one down is the kind of thing you end up thinking about for years. Second, leaving a city doesn't mean losing your friends: mine moved abroad two years ago and we still speak every week.
+
+What's the team like? That would matter more to me than the salary.
+
+Let me know what you decide.
+
+All the best,
+Alex</p></details><p class="l-gain">Con cuenta, tus textos se guardan y el tutor con IA te los corrige con esta misma rúbrica.</p>` },
+  speak: { t: "Parte 1: entrevista", kb: "el speaking", chip: "2 minutos",
+    curso: `<p>El examinador te hace preguntas personales sencillas. No es una conversación profunda: es un calentamiento donde demuestras fluidez y naturalidad. Responde en 2–3 frases, nunca en una sola palabra.</p><div class="z-caja"><h3>Consejos</h3><p>Amplía siempre: respuesta + razón + ejemplo o contraste. Evita respuestas memorizadas: se notan y bajan la nota. Si no entiendes, pide repetición en inglés: <i lang="en">Sorry, could you repeat that?</i></p></div><ul class="z-frases" lang="en" aria-label="Lenguaje útil"><li>Well, actually…</li><li>I'd say… mainly because…</li><li>It depends on…</li><li>I've been doing that for about…</li></ul><ol class="z-preg" lang="en"><li>Where are you from and what do you like most about living there?</li><li>Do you prefer working in the morning or in the evening? Why?</li><li>How do you usually spend your weekends?</li><li>Tell me about something you've learned recently.</li><li>Do you use English at work? In what situations?</li><li>What kind of music do you listen to while you work?</li></ol><div class="z-reloj"><output aria-label="Tiempo restante">1:24</output><div class="l-row"><button class="l-btn l-btn-secondary" type="button">Pausar</button><button class="l-btn l-btn-quiet" type="button">Reiniciar</button></div></div><p class="l-small">No grabamos tu voz ni pedimos el micrófono. Contesta en voz alta mientras corre el tiempo.</p>`,
+    fin: `<div class="z-reloj"><output>0:00</output><p><b>Tiempo.</b> ¿Has ampliado cada respuesta con una razón y un ejemplo?</p></div><p class="l-gain">Con cuenta practicas las cuatro partes y el tutor te da preguntas de seguimiento.</p>` },
+};
+
+let pagina = "probar", estado = "curso", act = "gram";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+function pintarLector() {
+  const a = ACT[act];
+  const grid = $("#zgrid");
+  if (estado === "vacio") grid.removeAttribute("data-abierta"); else grid.setAttribute("data-abierta", "");
+  $$(".z-grupo .l-rowcard").forEach(f => f.setAttribute("aria-current", String(estado !== "vacio" && f.dataset.fila === act)));
+  $("#actRuta").textContent = R;
+  const chip = $("#actChip");
+  let cuerpo = "", titulo = a.t;
+  chip.hidden = false; chip.textContent = a.chip;
+  if (estado === "vacio") {
+    titulo = "Elige una actividad"; chip.hidden = true;
+    cuerpo = `<div class="z-vacio"><p>Si no sabes tu nivel, empieza por el diagnóstico. Si ya lo sabes, la gramática de la semana 1 es lo primero que harías con cuenta.</p><div class="l-row"><button class="l-btn l-btn-secondary" type="button" data-act="diag">Empezar el diagnóstico</button><button class="l-btn l-btn-quiet" type="button" data-act="gram">Abrir la unidad 1</button></div></div>`;
+  } else if (estado === "carga") {
+    chip.hidden = true;
+    cuerpo = `<div class="z-carga" role="status"><span class="z-spin" aria-hidden="true"></span>Cargando ${a.kb || "la actividad"}…</div>`;
+  } else if (estado === "error") {
+    chip.hidden = true;
+    cuerpo = `<div class="l-banner" role="alert"><svg class="l-icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="l-tx"><b>No se pudo cargar ${a.kb || "la actividad"}.</b><span>La descarga se cortó. Vuelve a intentarlo; si sigue fallando, prueba otra actividad.</span></div></div><div class="l-row"><button class="l-btn l-btn-secondary" type="button">Reintentar</button><button class="l-btn l-btn-quiet" type="button" data-volver>Volver a las actividades</button></div>`;
+  } else if (estado === "sinred") {
+    chip.hidden = true;
+    cuerpo = `<div class="l-banner l-warn" role="status"><svg class="l-icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="l-tx"><b>Sin conexión.</b><span>Esta actividad se descarga la primera vez que la abres. Sin red funcionan las que ya abriste, y siempre el diagnóstico, las tarjetas, Use of English y la escucha.</span></div></div><div class="l-row"><button class="l-btn l-btn-secondary" type="button">Reintentar</button><button class="l-btn l-btn-quiet" type="button" data-act="vocab">Abrir las tarjetas</button></div>`;
+  } else if (estado === "curso") {
+    cuerpo = a.curso;
+  } else {
+    chip.textContent = "Terminada";
+    cuerpo = a.fin + FIN();
+  }
+  $("#actT").textContent = titulo;
+  $("#actCuerpo").innerHTML = cuerpo;
+}
+
+function marcar(sel, attr, val) { $$(sel).forEach(b => b.setAttribute("aria-pressed", String(b.dataset[attr] === val))); }
+
+function ir(p, ancla) {
+  pagina = p;
+  $$("#frame > .landing").forEach(l => l.hidden = l.dataset.pagina !== p);
+  marcar("[data-pagina]", "pagina", p);
+  $$("[data-solo]").forEach(g => g.classList.toggle("on", g.dataset.solo === p));
+  if (ancla) document.getElementById(ancla)?.scrollIntoView(); else window.scrollTo(0, 0);
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a");
+  if (!t) return;
+  if (t.dataset.pagina) return ir(t.dataset.pagina);
+  if (t.dataset.ir) { e.preventDefault(); return ir(t.dataset.ir, t.dataset.ancla); }
+  if (t.dataset.estado) { estado = t.dataset.estado; marcar("[data-estado]", "estado", estado); return pintarLector(); }
+  if (t.dataset.act) { act = t.dataset.act; estado = "curso"; marcar("[data-estado]", "estado", estado); pintarLector(); $("#actT").focus({ preventScroll: true }); if ($("#frame").classList.contains("mob")) $("#lector").scrollIntoView(); return; }
+  if (t.id === "volver" || t.hasAttribute("data-volver")) { estado = "vacio"; marcar("[data-estado]", "estado", estado); pintarLector(); return; }
+  if (t.dataset.diag) { marcar("[data-diag]", "diag", t.dataset.diag); $("#ayudaNo").hidden = t.dataset.diag === "si"; $("#ayudaSi").hidden = t.dataset.diag !== "si"; return; }
+  if (t.dataset.sesion) { marcar("[data-sesion]", "sesion", t.dataset.sesion); const si = t.dataset.sesion === "si"; $$(".sin-sesion").forEach(x => x.hidden = si); $$(".con-sesion").forEach(x => x.hidden = !si); return; }
+  if (t.dataset.vista) { marcar("[data-vista]", "vista", t.dataset.vista); $("#frame").classList.toggle("mob", t.dataset.vista === "mob"); return; }
+  if (t.dataset.tema) { marcar("[data-tema]", "tema", t.dataset.tema); document.documentElement.dataset.theme = t.dataset.tema; return; }
+  if (t.id === "mkNuevo") { const on = t.getAttribute("aria-pressed") !== "true"; t.setAttribute("aria-pressed", String(on)); $("#frame").classList.toggle("mk-nuevo", on); return; }
+  if (t.closest(".g-indice")) { $$(".g-indice a").forEach(a => a.setAttribute("aria-current", String(a === t))); }
+});
+
+ir("probar");
+pintarLector();
+</script>
+</body>
+</html>

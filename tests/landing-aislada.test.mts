@@ -38,13 +38,17 @@ function imports(src: string): string[] {
   return out;
 }
 
-/** Cada archivo alcanzable desde `entrada`, con la cadena de imports que lleva a él. */
-async function alcanzables(entrada: string): Promise<Map<string, string[]>> {
+/**
+ * Cada archivo alcanzable desde `entrada`, con la cadena de imports que lleva a él.
+ * `fuente` sustituye el contenido de la entrada (para el control en memoria).
+ */
+async function alcanzables(entrada: string, fuente?: string): Promise<Map<string, string[]>> {
   const vistos = new Map<string, string[]>([[entrada, [entrada]]]);
   const cola = [entrada];
   while (cola.length) {
     const f = cola.shift()!;
-    for (const spec of imports(await readFile(f, "utf8"))) {
+    const src = f === entrada && fuente !== undefined ? fuente : await readFile(f, "utf8");
+    for (const spec of imports(src)) {
       const r = await resolver(f, spec);
       if (!r || vistos.has(r)) continue;
       vistos.set(r, [...vistos.get(f)!, r]);
@@ -67,9 +71,20 @@ test("existe src/scripts/landing/main.ts", async () => {
   assert.ok(await existe(join(LANDING, "main.ts")), "falta la entrada de la landing");
 });
 
+/** Todos los .ts de la landing, también los de sus subcarpetas (zona-gratuita AC-26). */
+async function archivosLanding(dir = LANDING): Promise<string[]> {
+  const out: string[] = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...await archivosLanding(p));
+    else if (e.name.endsWith(".ts")) out.push(p);
+  }
+  return out;
+}
+
 test("ningún archivo de la landing alcanza estado, sync, cola, IA, pulso, biblioteca, progreso, ruta, nav ni vistas", async () => {
-  const archivos = (await readdir(LANDING)).filter(n => n.endsWith(".ts")).map(n => join(LANDING, n));
-  assert.ok(archivos.length > 0);
+  const archivos = await archivosLanding();
+  assert.ok(archivos.some(a => a.includes(sep + "zona" + sep)), "recorre las subcarpetas (zona/)");
   const fallos: string[] = [];
   for (const a of archivos) {
     for (const [f, cadena] of await alcanzables(a)) {
@@ -84,4 +99,10 @@ test("el detector ve un import prohibido (control)", async () => {
   // main.ts de la app importa state.ts: el mismo recorrido tiene que encontrarlo.
   const desdeApp = await alcanzables(join(SCRIPTS, "main.ts"));
   assert.ok([...desdeApp.keys()].some(f => prohibido(f) === "state"));
+});
+
+test("el detector ve un import prohibido desde una subcarpeta (control en memoria)", async () => {
+  const falso = join(LANDING, "zona", "control-falso.ts");
+  const desde = await alcanzables(falso, 'import { state } from "../../state.ts";');
+  assert.ok([...desde.keys()].some(f => prohibido(f) === "state"));
 });
