@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variante B: Reloj de 45 minutos — Ruta B1 → B2</title>
+<!--
+  Un solo foco: el paso actual sobre una barra de tiempo; el progreso se lee en minutos y semanas.
+  Maqueta autocontenida (docs/diseno/variantes). Solo fichas aprobadas de specs/rediseno-limpio/spec.md;
+  dirección en docs/diseno/direccion-v3.md. Contenido real de src/data/b1b2 (semana 8, día 37; mazos reales).
+  Parámetros: ?vista=hoy|vocab  &tema=claro|oscuro
+-->
+<style>
+/* Instrument Sans: misma fuente y versión fijada que las maquetas aprobadas
+   (@fontsource-variable/instrument-sans@5.3.0, OFL 1.1). Sin red cae a Helvetica/Arial.
+   En la app irá alojada en public/fonts/ (plan R-3). */
+@font-face{
+  font-family:"Instrument Sans";font-style:normal;font-display:swap;
+  font-weight:400 700;font-stretch:75% 100%;
+  src:url("https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans@5.3.0/files/instrument-sans-latin-wdth-normal.woff2") format("woff2-variations");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0259,U+026A,U+028A,U+028C,U+0292,U+02C8,U+02D0,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* ── Fichas: valores de specs/rediseno-limpio/spec.md (tabla medida). Ningún color fuera de aquí. ── */
+:root{
+  --bg:#FFFFFF; --bg-muted:#EAECF0; --bg-hover:#DDE0E6; --bg-active:#FFFFFF;
+  --ink:#000000; --ink-2:#3B4F5C; --ink-3:#55656F; --nav-active-ink:#233D4D;
+  --border:#D3D7DD; --border-control:#74808A;
+  --accent:#233D4D; --on-accent:#FFFFFF; --accent-soft:#DFE6EA; --accent-ink:#16303F;
+  --fill:#C2703F; --fill-hover:#B3652F; --on-fill:#000000;
+  --ok:#1F6B45; --ok-soft:#DCEBE2; --warn:#6F5800; --warn-soft:#F2ECCB; --bad:#A3352E; --bad-soft:#F5E0DD;
+  --focus:#233D4D; --scrim:rgba(11,19,24,.40);
+  --font:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  /* escala tipográfica v3 */
+  --t-display:600 32px/38px var(--font); --t-stat:600 28px/32px var(--font);
+  --t-h2:600 20px/28px var(--font); --t-h3:600 17px/24px var(--font);
+  --t-body:400 15px/24px var(--font); --t-small:400 13px/20px var(--font); --t-micro:500 12px/16px var(--font);
+  /* espaciado, base 4 */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px; --s10:40px; --s12:48px;
+  /* radios v3: tres pasos + píldora */
+  --r-lg:12px; --r-md:8px; --r-sm:6px; --r-pill:999px;
+  /* movimiento */
+  --d-fast:120ms; --d-base:160ms; --d-slow:200ms; --d-exit:140ms;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-drawer:cubic-bezier(.32,.72,0,1);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0B1318; --bg-muted:#142630; --bg-hover:#1C3341; --bg-active:#233D4D;
+  --ink:#F3F5F6; --ink-2:#C9D2D8; --ink-3:#B4C0C7; --nav-active-ink:#EAF3F8;
+  --border:#2A4352; --border-control:#8499A5;
+  --accent:#A9CDE2; --on-accent:#0B1318; --accent-soft:#2F5063; --accent-ink:#EAF3F8;
+  --ok:#7FCFA0; --ok-soft:#1D4A3F; --warn:#E2C766; --warn-soft:#46412B; --bad:#F2A59A; --bad-soft:#55303A;
+  --focus:#A9CDE2; --scrim:rgba(0,0,0,.60);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);font-stretch:100%;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+svg.i{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg.i.s{width:16px;height:16px}
+
+/* ── barra de demostración (no es parte del diseño) ── */
+.demo{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;padding:var(--s2) var(--s4);border-bottom:1px dashed var(--border-control);background:var(--bg);font:var(--t-small)}
+.demo b{font-weight:600;margin-right:var(--s2)}
+.demo button{border:1px solid var(--border-control);background:var(--bg);border-radius:var(--r-sm);padding:6px 10px;min-height:36px}
+.demo button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* ── shell ── */
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh;background:var(--bg-muted)}
+.col{min-width:0;background:var(--bg)}
+@media(min-width:960px){.app{grid-template-columns:256px minmax(0,1fr)}}
+.side{display:none;background:var(--bg-muted);padding:var(--s4) var(--s3);flex-direction:column;gap:var(--s6)}
+@media(min-width:960px){.side{display:flex;position:sticky;top:0;height:100vh;overflow-y:auto}}
+.ruta{display:flex;align-items:center;gap:var(--s3);width:100%;text-align:left;background:var(--bg-active);border:1px solid var(--border-control);border-radius:var(--r-lg);padding:var(--s3)}
+.ruta b{display:block;font:var(--t-h3);font-size:15px;font-stretch:87.5%}
+.ruta span{font:var(--t-small);color:var(--ink-3)}
+.ruta svg{margin-left:auto}
+.grp{display:flex;flex-direction:column;gap:2px}
+.grp-h{display:flex;align-items:center;gap:var(--s3);width:100%;border:1px solid transparent;background:none;border-radius:var(--r-md);padding:0 var(--s3);min-height:40px;font-weight:600;color:var(--ink);text-align:left}
+.grp-h .chev{margin-left:auto;color:var(--ink-3)}
+.sub{margin-left:21px;padding-left:var(--s3);border-left:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
+.it{display:flex;align-items:center;gap:var(--s3);border:1px solid transparent;background:none;width:100%;text-align:left;border-radius:var(--r-md);padding:0 var(--s3);min-height:40px;color:var(--ink-2)}
+.it .n{margin-left:auto;font:var(--t-micro);color:var(--ink-3)}
+.it[aria-current="page"],.grp-h[aria-current="page"]{background:var(--bg-active);color:var(--nav-active-ink);font-weight:600;border-color:var(--border)}
+.side-foot{margin-top:auto}
+@media(hover:hover) and (pointer:fine){
+  .grp-h:hover,.it:hover{background:var(--bg-hover);color:var(--ink)}
+  .it[aria-current="page"]:hover{background:var(--bg-active)}
+}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--s2);min-height:64px;padding:0 var(--s4);border-bottom:1px solid var(--border);background:var(--bg)}
+@media(min-width:960px){.top{padding:0 var(--s10)}}
+.miga{font:var(--t-small);color:var(--ink-2)}
+.miga b{color:var(--ink);font-weight:600}
+.top-r{margin-left:auto;display:flex;gap:var(--s2);align-items:center}
+.ib{display:inline-grid;place-items:center;min-width:44px;min-height:44px;border:0;background:none;border-radius:var(--r-md);color:var(--ink)}
+.ava{width:40px;height:40px;border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:600;border:0}
+@media(pointer:coarse){.ava{width:44px;height:44px}}
+@media(hover:hover) and (pointer:fine){.ib:hover{background:var(--bg-muted)}}
+.tut-t{display:none}
+@media(min-width:960px){.tut-t{display:inline}}
+.main{min-width:0;container-type:inline-size;padding:var(--s6) var(--s4) calc(72px + var(--s8) + env(safe-area-inset-bottom))}
+@media(min-width:960px){.main{padding:var(--s10) var(--s10) var(--s12)}}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+@media(min-width:960px){.bnav{display:none}}
+.bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;justify-content:center;font:var(--t-micro);color:var(--ink-2);position:relative}
+.bnav button[aria-current="page"]{color:var(--nav-active-ink);font-weight:600}
+.bnav button[aria-current="page"]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--accent)}
+
+/* ── componentes comunes ── */
+.vh{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:flex-end;justify-content:space-between;margin-bottom:var(--s6)}
+.kick{font:var(--t-small);color:var(--ink-3);margin-bottom:var(--s1)}
+h1{font:var(--t-display);font-stretch:87.5%;letter-spacing:-.01em;text-wrap:balance}
+@media(max-width:959px){h1{font-size:26px;line-height:32px}}
+.lede{color:var(--ink-2);margin-top:var(--s2);max-width:62ch}
+h2{font:var(--t-h2);font-stretch:87.5%}
+h3{font:var(--t-h3)}
+.sm{font:var(--t-small);color:var(--ink-2)}
+.mu{color:var(--ink-3)}
+.card{border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s5);background:var(--bg)}
+.card > h2 + .sm{margin-top:var(--s1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 var(--s4);border-radius:var(--r-md);border:1px solid transparent;font-weight:600;font-size:15px;background:var(--fill);color:var(--on-fill);transition:transform var(--d-base) var(--ease-out),background-color var(--d-fast) ease;text-decoration:none}
+.btn.sec{background:var(--bg);color:var(--ink);border-color:var(--border-control)}
+.btn.q{background:none;color:var(--accent);padding:0 var(--s2)}
+.btn.pe{min-height:36px;padding:0 var(--s3);font-size:13px}
+@media(pointer:coarse){.btn.pe{min-height:44px}}
+.btn:active{transform:scale(.97)}
+.btn:disabled{background:var(--bg-muted);color:var(--ink-3);border-color:transparent;cursor:not-allowed;transform:none}
+@media(hover:hover) and (pointer:fine){
+  .btn:not(.sec):not(.q):not(:disabled):hover{background:var(--fill-hover)}
+  .btn.sec:not(:disabled):hover{background:var(--bg-muted)}
+  .btn.q:not(:disabled):hover{background:var(--bg-muted)}
+}
+.chip{display:inline-flex;align-items:center;gap:var(--s1);font:var(--t-micro);padding:3px 8px;border-radius:var(--r-sm);background:var(--bg-muted);color:var(--ink-2);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.ac{background:var(--accent-soft);color:var(--accent-ink)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.tabs{display:flex;gap:var(--s4);border-bottom:1px solid var(--border);margin-bottom:var(--s5)}
+.tab{border:0;background:none;min-height:44px;padding:0 var(--s1);color:var(--ink-2);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:var(--s2);align-items:center}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.tab .chip{background:none;padding:0;color:var(--ink-3)}
+/* barra de dominio: marca fija al 70 % y estado en texto, no solo color */
+.meter{display:grid;grid-template-columns:minmax(96px,1fr) 2fr auto;gap:var(--s3);align-items:center;min-height:32px}
+.meter .bar{position:relative;height:8px;border-radius:var(--r-pill);background:var(--bg-muted)}
+.meter .bar i{position:absolute;inset:0 auto 0 0;border-radius:var(--r-pill);background:var(--accent)}
+.meter .bar::after{content:"";position:absolute;left:70%;top:-4px;bottom:-4px;width:2px;background:var(--ink-3)}
+.meter.flojo .bar i{background:var(--bad)}
+.meter .v{font:var(--t-small);font-weight:600;text-align:right;min-width:72px}
+.meter.flojo .v{color:var(--bad)}
+.ext{display:inline-flex;align-items:center;gap:var(--s1)}
+.rec{display:flex;flex-direction:column}
+.rec a{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) 0;border-top:1px solid var(--border);color:var(--ink);text-decoration:none;min-height:44px}
+.rec a:first-child{border-top:0}
+.rec a b{font-weight:600;display:block}
+.rec a span{font:var(--t-small);color:var(--ink-2)}
+.rec a svg{color:var(--ink-3);margin-top:3px}
+.rec a div{flex:1;min-width:0}
+@media(hover:hover) and (pointer:fine){.rec a:hover b{text-decoration:underline}}
+.dot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--r-pill);border:1.5px solid var(--border-control);font:var(--t-micro);font-weight:600;flex:0 0 auto;background:var(--bg)}
+.dot.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.dot.now{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}.btn:active{transform:none}}
+
+/* Variante B — Reloj de 45 minutos: una sola cosa a la vez. El progreso se lee en minutos (hoy) y en semanas (la ruta). */
+.dos{display:grid;gap:var(--s8)}
+@container (min-width:1000px){.dos{grid-template-columns:minmax(0,1fr) 320px;align-items:start}}
+.reloj{display:flex;gap:4px;margin:var(--s2) 0 var(--s6)}
+.reloj li{min-width:0}
+.reloj .seg{display:block;height:12px;border-radius:var(--r-sm);background:var(--bg-muted);border:1px solid var(--border-control)}
+.reloj [data-estado="hecho"] .seg{background:var(--accent);border-color:var(--accent)}
+.reloj [data-estado="ahora"] .seg{background:var(--accent-soft);border:2px solid var(--accent)}
+.reloj b{display:block;font:var(--t-small);font-weight:600;margin-top:var(--s2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reloj span.t{font:var(--t-micro);color:var(--ink-3);white-space:nowrap}
+.reloj [data-estado="ahora"] b{color:var(--nav-active-ink)}
+@container (max-width:520px){.reloj b{font:var(--t-micro);font-weight:600}}
+.ahora{border:2px solid var(--accent);border-radius:var(--r-lg);padding:var(--s6)}
+.ahora .kick{color:var(--ink-2)}
+.ahora p{margin-top:var(--s2);max-width:56ch}
+.ahora .acc{display:flex;gap:var(--s4);align-items:center;flex-wrap:wrap;margin-top:var(--s5)}
+.lista{margin-top:var(--s6)}
+.lista h2{font:var(--t-h3);margin-bottom:var(--s2)}
+.lista li{display:flex;gap:var(--s3);align-items:center;padding:var(--s3) 0;border-top:1px solid var(--border);min-height:56px}
+.lista li > div{flex:1;min-width:0}
+.lista b{font-weight:600}
+.lista .sm{display:block}
+.aside{display:flex;flex-direction:column;gap:var(--s6)}
+.aside section{border-top:1px solid var(--border);padding-top:var(--s4)}
+.aside section:first-child{border-top:0;padding-top:0}
+.aside h2{font:var(--t-h3);margin-bottom:var(--s2)}
+.semanas{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:var(--s3) 0}
+.semanas i{height:14px;border-radius:3px;background:var(--bg-muted);border:1px solid var(--border-control)}
+.semanas i.h{background:var(--accent);border-color:var(--accent)}
+.semanas i.a{background:var(--accent-soft);border:2px solid var(--accent)}
+.cifras{display:flex;gap:var(--s6);flex-wrap:wrap}
+.cifras b{display:block;font:var(--t-h2);font-stretch:87.5%}
+/* Vocabulario */
+.cola{display:grid;gap:var(--s6);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s6);margin-bottom:var(--s8)}
+@container (min-width:760px){.cola{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+.cola h2{font:var(--t-h2);font-stretch:87.5%}
+.reparto{display:flex;gap:3px;margin:var(--s4) 0 var(--s2)}
+.reparto i{height:10px;border-radius:3px;background:var(--accent)}
+.reparto-l{display:flex;gap:var(--s4);flex-wrap:wrap;font:var(--t-small);color:var(--ink-2)}
+.muestra{background:var(--bg-muted);border-radius:var(--r-md);padding:var(--s6) var(--s5);text-align:center}
+.muestra .term{font:600 36px/40px var(--font);font-stretch:87.5%;letter-spacing:-.01em}
+.muestra .ipa{font:var(--t-small);color:var(--ink-3);margin-top:var(--s1)}
+.muestra .sm{margin-top:var(--s4)}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--s4);align-items:center;padding:var(--s3) 0;border-top:1px solid var(--border);min-height:64px}
+.fila b{font-weight:600;display:block}
+.cajas{display:flex;gap:3px;align-items:flex-end;height:28px;width:68px}
+.cajas i{flex:1;background:var(--accent);border-radius:2px 2px 0 0;min-height:2px}
+.fila .sin{font:var(--t-small);color:var(--ink-3);width:68px;text-align:right}
+.fila .chip{min-width:92px;justify-content:center}
+.ley{font:var(--t-small);color:var(--ink-3);margin-bottom:var(--s2)}
+@container (max-width:520px){.fila{grid-template-columns:minmax(0,1fr) auto}.fila .chip,.fila > .btn{grid-column:1/-1;justify-self:start;min-width:0}}
+.fila .sin{white-space:nowrap}
+.mias li{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-hoy" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></symbol>
+  <symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-examen" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></symbol>
+  <symbol id="i-grafica" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+  <symbol id="i-libros" viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 5l4 15M19 19l-2-14"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-abajo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-selector" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-fuera" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-tarjetas" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M7 7V5a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-3"/></symbol>
+  <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13 7 4 4"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></symbol>
+  <symbol id="i-diana" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></symbol>
+  <symbol id="i-libro" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+  <symbol id="i-nota" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></symbol>
+  <symbol id="i-contraer" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></symbol>
+</svg>
+
+<div class="demo" role="region" aria-label="Controles de la maqueta">
+  <b>Variante B: Reloj de 45 minutos</b>
+  <button type="button" data-demo-v="hoy">Hoy</button>
+  <button type="button" data-demo-v="vocab">Vocabulario</button>
+</div>
+
+<div class="app">
+  <nav class="side" aria-label="Menú principal">
+    <button class="ruta" type="button" aria-haspopup="dialog"><span class="sr">Ruta actual: </span>
+      <span><b>B1 → B2</b><span>Cambridge B2 First</span></span>
+      <svg class="i s" aria-hidden="true"><use href="#i-selector"/></svg></button>
+    <div class="grp"><button class="it" data-v="hoy" type="button"><svg class="i" aria-hidden="true"><use href="#i-hoy"/></svg>Hoy</button></div>
+    <div class="grp">
+      <button class="grp-h" type="button" aria-expanded="true" aria-controls="g-destrezas"><svg class="i" aria-hidden="true"><use href="#i-capas"/></svg>Destrezas<svg class="i s chev" aria-hidden="true"><use href="#i-abajo"/></svg></button>
+      <div class="sub" id="g-destrezas">
+        <button class="it" type="button">Gramática</button>
+        <button class="it" data-v="vocab" type="button">Vocabulario<span class="n num">24</span></button>
+        <button class="it" type="button">Reading &amp; Listening</button>
+        <button class="it" type="button">Writing</button>
+        <button class="it" type="button">Speaking</button>
+      </div>
+    </div>
+    <div class="grp"><button class="grp-h" type="button" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-examen"/></svg>Práctica y exámenes<svg class="i s chev" aria-hidden="true"><use href="#i-der"/></svg></button></div>
+    <div class="grp"><button class="grp-h" type="button" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-grafica"/></svg>Mi progreso<svg class="i s chev" aria-hidden="true"><use href="#i-der"/></svg></button></div>
+    <div class="grp"><button class="it" type="button"><svg class="i" aria-hidden="true"><use href="#i-libros"/></svg>Recursos</button></div>
+    <div class="grp side-foot"><button class="it" type="button" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-contraer"/></svg>Contraer menú</button></div>
+  </nav>
+
+  <div class="col">
+    <header class="top">
+      <p class="miga" id="miga"></p>
+      <div class="top-r">
+        <button class="btn sec pe" type="button" aria-label="Tutor" aria-expanded="false"><svg class="i s" aria-hidden="true"><use href="#i-chat"/></svg><span class="tut-t">Tutor</span></button>
+        <button class="ib" id="tema" type="button" aria-label="Tema oscuro" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-luna"/></svg></button>
+        <button class="ava" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de la cuenta">L</button>
+      </div>
+    </header>
+    <main class="main" id="main">
+      <section data-screen="hoy">
+<div class="vh">
+  <div>
+    <p class="kick">Semana 8 de 24, día 37</p>
+    <h1 tabindex="-1">Incontables que en español sí son contables</h1>
+    <p class="lede">Artículos e incontables, que es donde el hispanohablante se delata.</p>
+  </div>
+</div>
+<div class="dos">
+  <div>
+    <h2 class="sr">Los 45 minutos de hoy</h2>
+    <ol class="reloj" aria-label="Los 45 minutos de hoy">
+      <li data-estado="hecho" style="flex:8"><span class="seg"></span><b>Vocabulario</b><span class="t num">0–8, hecho</span></li>
+      <li data-estado="hecho" style="flex:12"><span class="seg"></span><b>Gramática</b><span class="t num">8–20, hecho</span></li>
+      <li data-estado="ahora" style="flex:14" aria-current="step"><span class="seg"></span><b>Use of English</b><span class="t num">20–34, ahora</span></li>
+      <li data-estado="pendiente" style="flex:11"><span class="seg"></span><b>Producción</b><span class="t num">34–45</span></li>
+    </ol>
+    <section class="ahora" aria-labelledby="h-ahora">
+      <p class="kick num">Paso 3 de 4, 14 minutos</p>
+      <h2 id="h-ahora">Use of English</h2>
+      <p>Seis ítems. Aquí es donde se gana velocidad.</p>
+      <div class="acc"><button class="btn" type="button">Hacer los seis ítems</button><span class="sm">Open cloze de la unidad 14</span></div>
+    </section>
+    <section class="lista" aria-labelledby="h-desp">
+      <h2 id="h-desp">Después</h2>
+      <ul><li><span class="dot num">4</span><div><b>Producción</b><span class="sm">Escribe 10 frases con information, advice, news, research, furniture y equipment.</span></div></li></ul>
+    </section>
+    <section class="lista" aria-labelledby="h-hecho">
+      <h2 id="h-hecho">Hecho hoy</h2>
+      <ul>
+        <li><span class="dot ok"><svg class="i s" aria-hidden="true"><use href="#i-check"/></svg></span><div><b>Vocabulario</b><span class="sm">12 tarjetas, incluidas las que fallaste ayer.</span></div><button class="btn q pe" type="button" aria-label="Repetir Vocabulario">Repetir</button></li>
+        <li><span class="dot ok"><svg class="i s" aria-hidden="true"><use href="#i-check"/></svg></span><div><b>Gramática</b><span class="sm">6 de 6 drills de la unidad 14.</span></div><button class="btn q pe" type="button" aria-label="Repetir Gramática">Repetir</button></li>
+      </ul>
+    </section>
+  </div>
+  <aside class="aside" aria-label="Tu ruta y recursos">
+    <section aria-labelledby="h-ruta">
+      <h2 id="h-ruta">Tu ruta</h2>
+      <div class="semanas" role="img" aria-label="Semana 8 de 24: 7 semanas hechas"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="cifras"><div><b class="num">36/120</b><span class="sm">días hechos</span></div><div><b class="num">6</b><span class="sm">días seguidos</span></div><div><b>B1.2</b><span class="sm">nivel estimado</span></div></div>
+    </section>
+    <section aria-labelledby="h-otro">
+      <h2 id="h-otro">Para otro rato</h2>
+      <p class="sm">Use of English es tu destreza más floja: 58 % en 41 ítems. Aún no has hecho un simulacro cronometrado.</p>
+      <a class="btn q pe" href="#" style="padding-left:0">Ver Mi seguimiento</a>
+    </section>
+    <section aria-labelledby="h-rec">
+      <h2 id="h-rec">Fuera de la app</h2>
+      <div class="rec">
+        <a href="#" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-libro"/></svg><div><b>Cambridge Dictionary</b><span>Mira si advice lleva a o no.</span></div><svg class="i s" aria-hidden="true"><use href="#i-fuera"/></svg><span class="sr">(abre otra pestaña)</span></a>
+        <a href="#" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-nota"/></svg><div><b>Letras de canciones para completar</b><span>Escucha y rellena los huecos.</span></div><svg class="i s" aria-hidden="true"><use href="#i-fuera"/></svg><span class="sr">(abre otra pestaña)</span></a>
+      </div>
+    </section>
+  </aside>
+</div>
+      </section>
+      <section data-screen="vocab" hidden>
+<div class="vh">
+  <div>
+    <p class="kick num">11 mazos, 594 palabras</p>
+    <h1 tabindex="-1">Vocabulario</h1>
+  </div>
+</div>
+<div class="tabs" role="tablist" aria-label="Vocabulario">
+  <button class="tab" role="tab" id="t-b1" aria-selected="true" aria-controls="p-b1" tabindex="0">Tarjetas <span class="chip num">24 para hoy</span></button>
+  <button class="tab" role="tab" id="t-b2" aria-selected="false" aria-controls="p-b2" tabindex="-1">Mis palabras <span class="chip num">7</span></button>
+</div>
+<div id="p-b1" role="tabpanel" aria-labelledby="t-b1">
+  <section class="cola" aria-labelledby="h-cola">
+    <div>
+      <h2 id="h-cola">Hoy repasas 24 tarjetas de 3 mazos</h2>
+      <div class="reparto" role="img" aria-label="Núcleo B2 12, Phrasal verbs 7, Colocaciones 5"><i style="flex:12"></i><i style="flex:7"></i><i style="flex:5"></i></div>
+      <p class="reparto-l num"><span>Núcleo B2 12</span><span>Phrasal verbs 7</span><span>Colocaciones 5</span></p>
+      <div style="margin-top:var(--s5);display:flex;gap:var(--s3);flex-wrap:wrap;align-items:center"><button class="btn" type="button">Empezar el repaso</button><span class="sm">Sesión mixta, tandas de 10</span></div>
+    </div>
+    <figure class="muestra" aria-label="Primera tarjeta">
+      <p class="term" lang="en">acknowledge</p>
+      <p class="ipa">/əkˈnɒlɪdʒ/</p>
+      <p class="sm">Núcleo B2, caja 2. La fallaste ayer.</p>
+    </figure>
+  </section>
+  <h2 style="font:var(--t-h3)">Todos los mazos</h2>
+  <p class="ley">Las barras son las cinco cajas, de recién aprendida a dominada.</p>
+  <ul>
+    <li class="fila"><div><b>Núcleo B2</b><span class="sm num">64 palabras</span></div><span class="cajas" role="img" aria-label="Cajas 1 a 5: 20, 18, 14, 8, 4"><i style="height:100%"></i><i style="height:90%"></i><i style="height:70%"></i><i style="height:40%"></i><i style="height:20%"></i></span><span class="chip ac num">12 para hoy</span></li>
+    <li class="fila"><div><b>Phrasal verbs</b><span class="sm num">64 palabras</span></div><span class="cajas" role="img" aria-label="Cajas 1 a 5: 18, 22, 14, 8, 2"><i style="height:82%"></i><i style="height:100%"></i><i style="height:64%"></i><i style="height:36%"></i><i style="height:9%"></i></span><span class="chip ac num">7 para hoy</span></li>
+    <li class="fila"><div><b>Colocaciones</b><span class="sm num">62 palabras</span></div><span class="cajas" role="img" aria-label="Cajas 1 a 5: 12, 20, 16, 10, 4"><i style="height:60%"></i><i style="height:100%"></i><i style="height:80%"></i><i style="height:50%"></i><i style="height:20%"></i></span><span class="chip ac num">5 para hoy</span></li>
+    <li class="fila"><div><b>Núcleo B1</b><span class="sm num">64 palabras</span></div><span class="cajas" role="img" aria-label="Cajas 1 a 5: 4, 10, 18, 20, 12"><i style="height:20%"></i><i style="height:50%"></i><i style="height:90%"></i><i style="height:100%"></i><i style="height:60%"></i></span><span class="chip ok">Al día</span></li>
+    <li class="fila"><div><b>Formación de palabras</b><span class="sm num">60 palabras</span></div><span class="cajas" role="img" aria-label="Cajas 1 a 5: 6, 14, 20, 12, 8"><i style="height:30%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:60%"></i><i style="height:40%"></i></span><span class="chip ok">Al día</span></li>
+    <li class="fila"><div><b>Falsos amigos</b><span class="sm num">60 palabras</span></div><span class="cajas" role="img" aria-label="Cajas 1 a 5: 2, 8, 18, 20, 12"><i style="height:10%"></i><i style="height:40%"></i><i style="height:90%"></i><i style="height:100%"></i><i style="height:60%"></i></span><span class="chip ok">Al día</span></li>
+    <li class="fila"><div><b>Preposiciones</b><span class="sm num">60 palabras</span></div><span class="cajas" role="img" aria-label="Cajas 1 a 5: 0, 6, 16, 22, 16"><i style="height:0"></i><i style="height:27%"></i><i style="height:73%"></i><i style="height:100%"></i><i style="height:73%"></i></span><span class="chip ok">Al día</span></li>
+    <li class="fila"><div><b>Verbos</b><span class="sm num">40 palabras</span></div><span class="cajas" role="img" aria-label="Cajas 1 a 5: 2, 6, 12, 12, 8"><i style="height:17%"></i><i style="height:50%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:67%"></i></span><span class="chip ok">Al día</span></li>
+    <li class="fila"><div><b>Adjetivos</b><span class="sm num">40 palabras</span></div><span class="cajas" role="img" aria-label="Cajas 1 a 5: 0, 4, 10, 14, 12"><i style="height:0"></i><i style="height:29%"></i><i style="height:71%"></i><i style="height:100%"></i><i style="height:86%"></i></span><span class="chip ok">Al día</span></li>
+    <li class="fila"><div><b>Palabras compuestas</b><span class="sm num">40 palabras</span></div><span class="sin">sin empezar</span><button class="btn sec pe" type="button" aria-label="Empezar Palabras compuestas">Empezar</button></li>
+    <li class="fila"><div><b>Conectores</b><span class="sm num">40 palabras</span></div><span class="sin">sin empezar</span><button class="btn sec pe" type="button" aria-label="Empezar Conectores">Empezar</button></li>
+  </ul>
+</div>
+<div id="p-b2" role="tabpanel" aria-labelledby="t-b2" hidden>
+  <ul class="mias">
+    <li><span><b>afford</b> <span class="sm">permitirse (económicamente)</span></span><span class="chip bad">Fallada 3 veces</span></li>
+    <li><span><b>arguably</b> <span class="sm">posiblemente, se podría decir que</span></span><span class="chip">Caja 1</span></li>
+  </ul>
+</div>
+
+      </section>
+    </main>
+  </div>
+  <nav class="bnav" aria-label="Secciones">
+    <button type="button" data-b="hoy"><svg class="i" aria-hidden="true"><use href="#i-hoy"/></svg>Hoy</button>
+    <button type="button" data-b="vocab"><svg class="i" aria-hidden="true"><use href="#i-capas"/></svg>Destrezas</button>
+    <button type="button"><svg class="i" aria-hidden="true"><use href="#i-examen"/></svg>Práctica</button>
+    <button type="button"><svg class="i" aria-hidden="true"><use href="#i-grafica"/></svg>Progreso</button>
+  </nav>
+</div>
+<div class="sr" aria-live="polite" id="vivo"></div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const raiz = document.documentElement;
+  const temaBtn = document.getElementById("tema");
+  const vivo = document.getElementById("vivo");
+  const oscuroInicial = q.get("tema") ? q.get("tema") === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+  function ponerTema(oscuro, anunciar) {
+    raiz.dataset.theme = oscuro ? "dark" : "light";
+    temaBtn.setAttribute("aria-pressed", String(oscuro));
+    temaBtn.querySelector("use").setAttribute("href", oscuro ? "#i-sol" : "#i-luna");
+    if (anunciar) vivo.textContent = "Tema oscuro " + (oscuro ? "activado" : "desactivado");
+  }
+  temaBtn.addEventListener("click", () => ponerTema(raiz.dataset.theme !== "dark", true));
+  ponerTema(oscuroInicial, false);
+
+  const migas = { hoy: "<b>Hoy</b>", vocab: "Destrezas / <b>Vocabulario</b>" };
+  function ir(v, foco) {
+    document.querySelectorAll("[data-screen]").forEach((s) => (s.hidden = s.dataset.screen !== v));
+    document.querySelectorAll(".side [data-v]").forEach((b) => b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+    document.querySelectorAll(".bnav [data-b]").forEach((b) => b.dataset.b === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+    document.querySelectorAll("[data-demo-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.demoV === v)));
+    document.getElementById("miga").innerHTML = migas[v];
+    if (foco) document.querySelector(`[data-screen="${v}"] h1`)?.focus();
+  }
+  document.querySelectorAll("[data-v],[data-b],[data-demo-v]").forEach((b) =>
+    b.addEventListener("click", () => ir(b.dataset.v || b.dataset.b || b.dataset.demoV, true)));
+  ir(q.get("vista") === "vocab" ? "vocab" : "hoy", false);
+
+  document.querySelectorAll(".grp-h[aria-controls]").forEach((b) => b.addEventListener("click", () => {
+    const abierto = b.getAttribute("aria-expanded") === "true";
+    b.setAttribute("aria-expanded", String(!abierto));
+    document.getElementById(b.getAttribute("aria-controls")).hidden = abierto;
+  }));
+
+  document.querySelectorAll("[role=tablist]").forEach((lista) => {
+    const tabs = [...lista.querySelectorAll("[role=tab]")];
+    function elegir(t) {
+      tabs.forEach((x) => { const si = x === t; x.setAttribute("aria-selected", String(si)); x.tabIndex = si ? 0 : -1; document.getElementById(x.getAttribute("aria-controls")).hidden = !si; });
+      t.focus();
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => elegir(t));
+      t.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") elegir(tabs[(i + 1) % tabs.length]);
+        if (e.key === "ArrowLeft") elegir(tabs[(i - 1 + tabs.length) % tabs.length]);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
