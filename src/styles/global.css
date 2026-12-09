@@ -83,25 +83,66 @@ button{font:inherit;color:inherit}
 
 /* ---------- shell ---------- */
 .app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh;max-width:100%;overflow-x:clip}
-@media(min-width:960px){.app{grid-template-columns:252px minmax(0,1fr)}}
-.rail{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
-@media(min-width:960px){.rail{position:sticky;top:0;height:100vh;overflow-y:auto}}
-.brand{padding:20px 20px 14px;border-bottom:1px solid var(--line)}
-.brand .bt{font:var(--t-h2) var(--f-body);font-stretch:87.5%}
-.brand .bs{font:var(--t-micro) var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-top:5px}
-.nav{padding:10px;display:flex;flex-direction:column;gap:1px;flex:1}
-@media(max-width:959px){.nav{flex-direction:row;overflow-x:auto;padding:8px 10px;gap:6px;scrollbar-width:thin;max-width:100vw}
-.nav button{width:auto;flex:0 0 auto}}
-.nav button{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:var(--r-md);cursor:pointer;color:var(--ink-2);white-space:nowrap}
-.nav button:hover{background:var(--surface-2);color:var(--ink)}
-.nav button[aria-current="true"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
-.nav .n{font:var(--t-micro) var(--f-body);font-variant-numeric:tabular-nums;color:var(--ink-3);letter-spacing:.06em}
-.nav button[aria-current="true"] .n{color:var(--accent)}
-.railfoot{padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-@media(max-width:959px){.railfoot{border-top:0;padding:0 14px 12px}}
+@media(min-width:960px){.app{grid-template-columns:256px minmax(0,1fr)}}
+/* Lateral (maqueta-navegacion.html): selector de ruta y cinco grupos; sin pie.
+   Por debajo de 960 px queda encima del contenido hasta la barra inferior (4.12–4.13). */
+.rail{background:var(--bg-muted);display:flex;flex-direction:column;min-width:0;padding:var(--s4) var(--s3)}
+@media(min-width:960px){.rail{position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden}}
+svg.i{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg.i-sm{width:16px;height:16px}
+.navtree{display:flex;flex-direction:column;margin-top:var(--s6)}
+.grp + .grp{margin-top:var(--s6)}
+.grp-btn,.navtree .item{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:40px;padding:var(--s2) var(--s3);border:1px solid transparent;border-radius:var(--r-md);background:none;text-align:left;cursor:pointer;text-decoration:none;font:var(--t-body) var(--f-body);position:relative;
+  transition:background-color var(--d-fast) ease,color var(--d-fast) ease}
+.grp-btn{color:var(--ink);font-weight:600}
+.grp-btn .chev{margin-left:auto;color:var(--ink-3);transition:transform var(--d-slow) var(--ease-out)}
+.grp-btn[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.grp-btn .mark{display:none;width:6px;height:6px;border-radius:var(--r-pill);background:var(--accent);margin-left:auto}
+.grp-btn.has-cur[aria-expanded="false"]{color:var(--nav-active-ink)}
+.grp-btn.has-cur[aria-expanded="false"] .mark{display:block}
+.grp-btn.has-cur[aria-expanded="false"] .chev{margin-left:var(--s2)}
+.navtree .item{color:var(--ink-2);font-weight:500}
+@media (hover:hover) and (pointer:fine){.grp-btn:hover,.navtree .item:hover{background:var(--bg-hover);color:var(--ink)}}
+.navtree .item[aria-current="page"]{background:var(--bg-active);color:var(--nav-active-ink);border-color:var(--border);font-weight:600}
+.navtree .item[aria-current="page"] svg.i{color:var(--accent)}
+.navtree .item.top{color:var(--ink);font-weight:600}
+.sub{list-style:none;margin:var(--s1) 0 0 21px;padding:0 0 0 var(--s3);border-left:1px solid var(--border-control);display:flex;flex-direction:column;gap:2px}
+.sub[hidden]{display:none}
+.sub .item svg.i{display:none}
+.sub .item[aria-current="page"]::before{content:"";position:absolute;left:calc(-1 * var(--s3) - 2px);top:8px;bottom:8px;width:3px;border-radius:var(--r-pill);background:var(--accent)}
+@media (pointer:coarse){.grp-btn,.navtree .item{min-height:44px}}
+.tip{display:none}
+.rail-end{display:none}
+/* Lateral contraído (AC-N7): 72 px, todo icono, grupos separados por filete, rótulo al foco o al pasar. */
+@media(min-width:960px){
+  .app{transition:grid-template-columns var(--d-slow) var(--ease-drawer)}
+  .app[data-lateral="contraido"]{grid-template-columns:72px minmax(0,1fr)}
+  .rail-end{display:block;margin-top:auto;padding-top:var(--s6)}
+  .collapse{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:40px;padding:var(--s2) var(--s3);border:0;border-radius:var(--r-md);background:none;color:var(--ink-2);font:var(--t-body) var(--f-body);font-weight:500;cursor:pointer;position:relative;transition:background-color var(--d-fast) ease,color var(--d-fast) ease}
+  .app[data-lateral="contraido"] .collapse svg{transform:scaleX(-1)}
+  .app[data-lateral="contraido"] .rail{padding-inline:var(--s2);overflow:visible}
+  /* En pantallas bajas el lateral contraído no cabe: se desplaza (los rótulos se recortan, los nombres no). */
+  @media (max-height:819px){.app[data-lateral="contraido"] .rail{overflow-y:auto}}
+  .app[data-lateral="contraido"] .ruta-ind{display:flex;justify-content:center;padding:0;width:52px;margin-inline:auto}
+  .app[data-lateral="contraido"] .ruta-ind > :not(.tname){display:none}
+  .app[data-lateral="contraido"] .ruta-ind .tname{font:var(--t-micro) var(--f-body);font-weight:700;overflow:hidden;text-overflow:clip;max-width:48px}
+  .app[data-lateral="contraido"] .grp-btn{display:none}
+  .app[data-lateral="contraido"] .sub,.app[data-lateral="contraido"] .sub[hidden]{display:flex;margin:0;padding:0;border:0}
+  .app[data-lateral="contraido"] .grp + .grp{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--border-control)}
+  .app[data-lateral="contraido"] .navtree .item,.app[data-lateral="contraido"] .collapse{justify-content:center;width:48px;height:44px;margin-inline:auto;padding:0}
+  .app[data-lateral="contraido"] .sub .item svg.i{display:block}
+  .app[data-lateral="contraido"] .rail .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .app[data-lateral="contraido"] .sub .item[aria-current="page"]::before{left:-8px}
+  .app[data-lateral="contraido"] .tip{display:block;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:var(--ink);color:var(--bg);font:var(--t-small) var(--f-body);font-weight:600;padding:var(--s1) var(--s2);border-radius:var(--r-sm);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--d-fast) ease;z-index:30}
+  .app[data-lateral="contraido"] :is(.navtree .item,.collapse):is(:hover,:focus) .tip{opacity:1}
+}
+@media (hover:hover) and (pointer:fine){.collapse:hover{background:var(--bg-hover);color:var(--ink)}}
+/* Ancho útil (AC-N8): consulta de contenedor sobre <main>, así lateral y Tutor lo recalculan. */
+.main{container-type:inline-size}
+@container (min-width:1000px){.dos{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
 .main{min-width:0;padding:26px 22px 90px}
 @media(min-width:760px){.main{padding:34px 40px 110px}}
-.view{display:none;max-width:1080px;margin:0 auto}
+.view{display:none}
 .view.on{display:block}
 .wrap{max-width:70ch}
 
@@ -110,6 +151,14 @@ button{font:inherit;color:inherit}
 .h-page{font:var(--t-display) var(--f-body);font-stretch:87.5%;margin:6px 0 8px}
 .h-sec{font:var(--t-h2) var(--f-body);font-stretch:87.5%;margin:0 0 6px}
 .lede{color:var(--ink-2);font-size:16px;max-width:66ch}
+/* Pestañas de las vistas fusionadas (AC-N3): la elegida se marca por forma (borde inferior 2 px), no solo por color. */
+.tabs{display:flex;gap:var(--s1);margin-top:var(--s4);border-bottom:1px solid var(--border)}
+.tab{min-height:44px;padding:var(--s2) var(--s4);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--ink-2);font-weight:500;cursor:pointer;transition:color var(--d-fast) ease,border-color var(--d-fast) ease}
+@media (hover:hover) and (pointer:fine){.tab:hover{color:var(--ink)}}
+.tab[aria-selected="true"]{color:var(--nav-active-ink);border-bottom-color:var(--accent);font-weight:600}
+.tabpanel{margin-top:var(--s6)}
+.tabpanel[hidden]{display:none}
+.dos{display:grid;gap:var(--s6);margin-top:var(--s6)}
 .mono{font-variant-numeric:tabular-nums}
 .small{font-size:13px;color:var(--ink-2)}
 .tiny{font-size:12px;color:var(--ink-3)}
@@ -295,31 +344,18 @@ td.num{font-variant-numeric:tabular-nums}
 .progline i.d{background:var(--accent)}
 .progline i.c{background:var(--accent-soft);border:2px solid var(--accent)}
 @media(max-width:959px){
-  .nav > button{width:auto;flex:0 0 auto;padding:7px 11px}
-  .nav{-webkit-overflow-scrolling:touch}
   .main{padding:20px 16px 80px}
 }
 
 /* ---------- indicador de ruta ----------
    Un solo botón que dice en qué ruta estás y abre el selector; no cambia nada
-   por sí mismo. En escritorio va bajo la marca; en móvil comparte su línea, a
-   la derecha, y no ocupa franja propia. */
-.brand{display:flex;flex-direction:column;gap:14px}
-.brand-id{min-width:0}
-.ruta-ind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:center;width:100%;min-height:44px;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:7px 10px;cursor:pointer;color:var(--ink)}
-.ruta-ind:hover{border-color:var(--line-2);background:var(--surface)}
+   por sí mismo. Va arriba del lateral. */
+.ruta-ind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:center;width:100%;min-height:52px;text-align:left;background:var(--bg-active);border:1px solid var(--border-control);border-radius:var(--r-md);padding:var(--s2) var(--s3);cursor:pointer;color:var(--ink);transition:border-color var(--d-fast) ease}
+@media (hover:hover) and (pointer:fine){.ruta-ind:hover{border-color:var(--ink-2)}}
 .ruta-ind:active{background:var(--accent-soft);border-color:var(--accent)}
 .ruta-ind .tlabel{grid-column:1;font:var(--t-micro) var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
 .ruta-ind .tname{grid-column:1;font:var(--t-h3) var(--f-body);white-space:nowrap}
 .ruta-accion{grid-column:2;grid-row:1 / span 2;font-size:12.5px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:959px){
-  .brand{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}
-  .brand .bt{font-size:19px}
-  .brand .bs,.ruta-ind .tlabel{display:none}
-  .trackpick{flex:0 0 auto}
-  .ruta-ind{width:auto}
-  .ruta-accion{grid-row:1}
-}
 
 /* ---------- selector de ruta (dentro del diálogo) ---------- */
 .dlg .chip{white-space:normal}
@@ -458,7 +494,7 @@ body.onboarding{overflow:hidden}
    casillas del plan crecen: es donde más se toca y donde más molesta fallar.
    Solo con `pointer:coarse`, para no engordar la interfaz con ratón. */
 @media (pointer:coarse){
-  .btn,.opt,.seg,.nav button,.week > button.wh,
+  .btn,.opt,.seg,.week > button.wh,
   select,input[type=text],input[type=password],input[type=date],input[type=number]{
     min-height:44px
   }
@@ -505,12 +541,12 @@ body.onboarding{overflow:hidden}
 
 /* Durante una tanda, el título y la explicación del módulo desaparecen: esa
    pantalla es solo la pregunta y sus respuestas. */
-.view.en-sesion > .eyebrow,.view.en-sesion > .h-page,.view.en-sesion > .lede{display:none}
+.en-sesion > :is(.eyebrow,.h-page,.lede,.tabs),.en-sesion > .tabpanel > :is(.eyebrow,.h-sec,.lede){display:none}
 .view.en-sesion #vocabApp{margin-top:0}
 /* En móvil la tanda esconde el lateral: la ruta se sigue leyendo aquí. En
    escritorio el indicador sigue a la vista y la línea sobra. */
 .ruta-sesion{display:none;font:var(--t-micro) var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
-@media(max-width:959px){.view.en-sesion > .ruta-sesion{display:block}}
+@media(max-width:959px){.en-sesion > .ruta-sesion{display:block}}
 
 /* Las cinco cajas del Leitner, en pequeño: son un dato, no el protagonista. */
 .cajitas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}

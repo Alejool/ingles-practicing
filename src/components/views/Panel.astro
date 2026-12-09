@@ -1,27 +1,32 @@
-<section class="view on" id="v-panel">
-  <span class="eyebrow">Módulo 00 · Panel</span>
-  <h1 class="h-page">Dónde estás hoy</h1>
-  <p class="lede">Elige tu ruta en el lateral y sigue el plan día a día. Todo lo que hagas mueve los números de abajo: no hay que apuntar nada a mano.</p>
-  <div class="grid gt" style="margin-top:22px" id="tiles"></div>
-  <div class="card" id="todayCard" style="margin-top:12px"></div>
+---
+/** Hoy usa el Panel en dos sitios: junto al plan (contexto) y debajo (progreso completo). */
+interface Props { parte: "contexto" | "completo" }
+const { parte } = Astro.props;
+---
+<!-- Hoy, contexto y "Tu progreso completo" (rediseno-limpio 4.5; aún con la piel vieja). Lo pinta panel.ts. -->
+{parte === "contexto" && (<section id="v-panel" class="hoy-contexto" aria-label="Contexto">
+  <div class="card" id="todayCard"></div>
+  <div class="card" style="margin-top:12px">
+    <span class="eyebrow">Siguiente paso</span>
+    <h3 style="margin-top:4px">Qué toca ahora</h3>
+    <div id="nextup" class="stack" style="margin-top:10px"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <span class="eyebrow">Dominio por destreza</span>
+    <h3 style="margin-top:4px">Radar de habilidades</h3>
+    <p class="tiny" style="margin-bottom:8px">Calculado con tus aciertos reales en cada módulo.</p>
+    <div id="meters"></div>
+  </div>
+</section>)}
+{parte === "completo" && (<section class="hoy-completo" aria-labelledby="t-completo" style="margin-top:32px">
+  <h2 class="h-sec" id="t-completo">Tu progreso completo</h2>
+  <p class="tiny" style="margin-top:4px">Todo lo que hagas mueve estos números: no hay que apuntar nada a mano.</p>
+  <div class="grid gt" style="margin-top:16px" id="tiles"></div>
   <div class="grid g2" style="margin-top:12px">
     <div class="card" id="retoCard"></div>
     <div class="card" id="rachaCard"></div>
   </div>
   <div class="card" id="hoyCard" style="margin-top:12px"></div>
-  <div class="grid g2" style="margin-top:12px">
-    <div class="card">
-      <span class="eyebrow">Dominio por destreza</span>
-      <h3 style="margin-top:4px">Radar de habilidades</h3>
-      <p class="tiny" style="margin-bottom:8px">Calculado con tus aciertos reales en cada módulo.</p>
-      <div id="meters"></div>
-    </div>
-    <div class="card">
-      <span class="eyebrow">Siguiente paso</span>
-      <h3 style="margin-top:4px">Qué toca ahora</h3>
-      <div id="nextup" class="stack" style="margin-top:10px"></div>
-    </div>
-  </div>
   <div class="card" style="margin-top:12px">
     <span class="eyebrow">Insignias</span>
     <h3 style="margin-top:4px">Lo que llevas conseguido</h3>
@@ -34,4 +39,4 @@
     <p class="tiny" style="margin:4px 0 10px">Cada cuadro es un día. <span style="display:inline-block;width:9px;height:9px;background:var(--accent);border-radius:var(--r-sm)"></span> completa · <span style="display:inline-block;width:9px;height:9px;background:var(--accent-soft);border:2px solid var(--accent);box-sizing:border-box;border-radius:var(--r-sm)"></span> en curso</p>
     <div class="progline" id="progline"></div>
   </div>
-  </section>
+</section>)}

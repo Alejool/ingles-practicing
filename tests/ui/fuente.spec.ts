@@ -29,9 +29,9 @@ test("body, h1, h2 y botones usan Instrument Sans; h1 y h2 al 87,5 % de ancho", 
   const ancho = (sel: string) => page.locator(sel).first().evaluate((n) => getComputedStyle(n).fontStretch);
 
   expect(await familia("body")).toMatch(/^"?Instrument Sans/);
-  expect(await familia("#v-panel h1")).toMatch(/^"?Instrument Sans/);
+  expect(await familia("#v-hoy h1")).toMatch(/^"?Instrument Sans/);
   expect(await familia("button")).toMatch(/^"?Instrument Sans/);
-  expect(await ancho("#v-panel h1")).toBe("87.5%");
+  expect(await ancho("#v-hoy h1")).toBe("87.5%");
 
   await irAVista(page, "examenes");
   expect(await familia("#v-examenes h2")).toMatch(/^"?Instrument Sans/);

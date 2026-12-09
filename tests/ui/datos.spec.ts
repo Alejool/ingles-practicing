@@ -1,5 +1,6 @@
 import { test, expect, CLAVE_CUENTA, CLAVE_ESTADO, MARCADOR_LOCAL, leerProgresoReal } from "./fixtures.ts";
 import { VISTAS, abrirApp, irAVista } from "./util/vistas.ts";
+import { resolverRuta } from "../../src/scripts/rutas.ts";
 
 /**
  * Caracterización de datos (rediseno-limpio 1.8, AC-22): con el alumno ficticio
@@ -17,7 +18,7 @@ test.use({ progresoReal: true });
 test("recorrer las vistas no cambia el progreso; solo aparecen las claves del aparato de siempre", async ({ page }) => {
   await abrirApp(page);
   for (const [id] of VISTAS) await irAVista(page, id);
-  await irAVista(page, "panel");
+  await irAVista(page, "hoy");
   // Escrituras diferidas de la app: guardado (120 ms), logros vistos (5 s) y latido (8 s desde el arranque).
   await page.waitForTimeout(9_000);
 
@@ -29,6 +30,7 @@ test("recorrer las vistas no cambia el progreso; solo aparecen las claves del ap
     CLAVE_ESTADO, CLAVE_CUENTA,
     "ruta-b1b2-biblioteca", "ruta-b1b2-device", "ruta-b1b2-modulos-vistos", "ruta-b1b2-pulso", "ruta-b1b2-sync-version",
   ].sort());
-  expect(JSON.parse(despues["ruta-b1b2-modulos-vistos"])).toEqual(VISTAS.map(([id]) => id));
+  // Desde 4.4 se anota la vista canónica (hoy en vez de panel/plan; gram y vocab por sus pestañas).
+  expect(JSON.parse(despues["ruta-b1b2-modulos-vistos"])).toEqual([...new Set(VISTAS.map(([ruta]) => resolverRuta(ruta)!.vista))]);
   expect(despues["ruta-b1b2-pulso"]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });

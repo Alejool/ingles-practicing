@@ -1,14 +1,40 @@
-<aside class="rail">
-  <div class="brand">
-    <div class="brand-id">
-      <div class="bt">Ruta de inglés</div>
-      <div class="bs">Entrenamiento para certificación</div>
-    </div>
-    <div class="trackpick" id="trackPick"></div>
-  </div>
-  <nav class="nav" id="nav" aria-label="Módulos"></nav>
-  <div class="railfoot">
-    <button class="btn ghost small" id="themeBtn" type="button">Tema</button>
-    <button class="btn ghost small" id="resetBtn" type="button">Reiniciar</button>
+<aside class="rail" id="rail">
+  <!-- Sprite de iconos de línea de la app (plan N-10, R-9): solo aquí, la landing tiene el suyo. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-hoy" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/></symbol>
+      <symbol id="i-skills" viewBox="0 0 24 24"><path d="M12 3.5 21 8l-9 4.5L3 8z"/><path d="m3 12 9 4.5 9-4.5M3 16l9 4.5 9-4.5"/></symbol>
+      <symbol id="i-practice" viewBox="0 0 24 24"><path d="M9 3.5h6v3H9z"/><path d="M7 5H5v15.5h14V5h-2M9 12h6M9 16h4"/></symbol>
+      <symbol id="i-progress" viewBox="0 0 24 24"><path d="M4 4.5v15h16"/><path d="M7.5 15l3.5-4 3 2.5 5-6"/></symbol>
+      <symbol id="i-vocab" viewBox="0 0 24 24"><rect x="3.5" y="7" width="13" height="13" rx="2"/><path d="M8 4h10.5a2 2 0 0 1 2 2v10.5"/></symbol>
+      <symbol id="i-gram" viewBox="0 0 24 24"><path d="M4.5 7V4.5h15V7M12 4.5v15M9 19.5h6"/></symbol>
+      <symbol id="i-input" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z"/></symbol>
+      <symbol id="i-writing" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+      <symbol id="i-speak" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+      <symbol id="i-tutor" viewBox="0 0 24 24"><path d="M4 5h16v11H9.5L4 20z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+      <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2.5h4"/></symbol>
+      <symbol id="i-mock" viewBox="0 0 24 24"><path d="M9 3.5h6v3H9z"/><path d="M7 5H5v15.5h14V5h-2M9 12h6M9 16h4"/></symbol>
+      <symbol id="i-diag" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
+      <symbol id="i-exam" viewBox="0 0 24 24"><path d="M5 21V3.5h11.5l-2 4 2 4H5"/></symbol>
+      <symbol id="i-errors" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V13M12 16.5v.01"/></symbol>
+      <symbol id="i-res" viewBox="0 0 24 24"><path d="M5 19.5V4.5M9.5 19.5V4.5M13.5 19.5 14 4.5M17.5 5l2.5 14.5"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+      <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+      <symbol id="i-profile" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0M14.5 10h3.5M14.5 13.5h3.5"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4.5H5.5v15H10M15 8l4 4-4 4M19 12H9"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+      <symbol id="i-sel" viewBox="0 0 24 24"><path d="M8 9.5 12 5.5l4 4M8 14.5l4 4 4-4"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+      <symbol id="i-collapse" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15M15.5 9.5 13 12l2.5 2.5"/></symbol>
+    </defs>
+  </svg>
+  <div class="trackpick" id="trackPick"></div>
+  <nav class="navtree" id="nav" aria-label="Menú principal"></nav>
+  <div class="rail-end">
+    <button class="collapse" id="collapseBtn" type="button" aria-expanded="true" aria-controls="rail">
+      <svg class="i" aria-hidden="true"><use href="#i-collapse"/></svg><span class="lbl">Contraer menú</span>
+      <span class="tip" aria-hidden="true">Contraer menú</span>
+    </button>
   </div>
 </aside>

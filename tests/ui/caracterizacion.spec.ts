@@ -6,13 +6,15 @@ import { test, expect, FIXTURE_PROGRESO, HOY_FIXTURE } from "./fixtures.ts";
 import { VISTAS, abrirApp, irAVista } from "./util/vistas.ts";
 import { TRACK } from "../../src/data/b1b2/index.ts";
 import { buildDays } from "../../src/data/schedule.ts";
+import { hashDe, resolverRuta } from "../../src/scripts/rutas.ts";
 
 /**
  * Caracterización (rediseno-limpio 1.7): fija lo que hace la app ANTES del
  * rediseño. Pasa en verde desde el principio. Durante el rediseño solo se
  * cambian selectores, y cada cambio se anota en specs/rediseno-limpio/progress.md.
  *
- * - Cada vista del menú (`#nav button[data-go]`) se abre y muestra su `h1`,
+ * - Cada vista del menú se abre y muestra su encabezado (util/vistas.ts; desde 4.5
+ *   las partes fusionadas, por el título de su panel),
  *   con progreso vacío y con el alumno ficticio (sin errores de consola: lo
  *   vigila fixtures.ts).
  * - Con el alumno, las cifras del Panel salen del fixture.
@@ -21,10 +23,10 @@ import { buildDays } from "../../src/data/schedule.ts";
  */
 
 async function recorrerVistas(page: Page): Promise<void> {
-  for (const [id, h1] of VISTAS) {
-    await irAVista(page, id);
-    await expect(page.locator(`#v-${id} h1`), id).toHaveText(h1);
-    await expect(page.locator(`#v-${id} h1`), id).toBeVisible();
+  for (const [ruta, sel, titulo] of VISTAS) {
+    await irAVista(page, ruta);
+    await expect(page.locator(sel), ruta).toHaveText(titulo);
+    await expect(page.locator(sel), ruta).toBeVisible();
   }
 }
 
@@ -66,7 +68,7 @@ test.describe("alumno ficticio", () => {
 
   test("las cifras del Panel coinciden con el fixture", async ({ page }) => {
     await abrirApp(page);
-    await irAVista(page, "panel");
+    await irAVista(page, "hoy");
 
     const hechos = Object.values(t.days).filter(Boolean).length;
     let total = 0;
@@ -101,14 +103,16 @@ test.describe("alumno ficticio", () => {
     const anotados: string[] = [];
     for (const { b, i } of conBoton) {
       await abrirApp(page);
-      await irAVista(page, "plan");
+      await irAVista(page, "hoy");
       const tarjeta = page.locator("#v-plan .stepcard").nth(i);
       const boton = tarjeta.locator(".btn").first();
       if (!(await boton.isVisible())) await tarjeta.locator(".caret").click();
       await expect(boton).toHaveText(b.goto!.label || "Abrir el módulo →");
       await boton.click();
-      await expect(page.locator(`#v-${b.goto!.module}`)).toHaveClass(/\bon\b/);
-      await expect(page).toHaveURL(new RegExp(`#${b.goto!.module}$`));
+      // Navegación nueva (4.5): el módulo viejo se resuelve con el mapa de rutas del spec.
+      const destino = resolverRuta(b.goto!.module)!;
+      await expect(page.locator(`#v-${destino.vista}`)).toHaveClass(/\bon\b/);
+      await expect(page).toHaveURL(new RegExp(`#${hashDe(destino)}$`));
       anotados.push(`día ${dia.n} · paso ${i + 1} "${b.name}" → ${JSON.stringify(b.goto)}`);
     }
     await test.info().attach("destinos-del-dia.txt", { body: anotados.join("\n"), contentType: "text/plain" });

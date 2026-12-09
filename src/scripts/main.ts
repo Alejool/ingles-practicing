@@ -6,9 +6,9 @@
  * a partir del hash.
  */
 
-import { S, save, resetState } from "./state";
+import { S } from "./state";
 import { $, el, toast } from "./dom";
-import { MODULES, go, buildNav, applyTheme, cycleTheme, setModuleRenderer, onTheme } from "./nav";
+import { go, alCambiarHash, buildNav, montarLateral, montarPestañas, applyTheme, setModuleRenderer, setTutorOpener } from "./nav";
 import { setTrackListener, asegurarRuta, asegurarLecturas, T } from "./track";
 import { setStatsListener, marcarActividad, tickMinuto, currentDay, daysDone, streakLen } from "./progress";
 import { latir } from "./pulse";
@@ -40,7 +40,7 @@ import { montarIndicador } from "./views/selector";
 
 /** Qué función pinta cada módulo. La usa `go` para refrescar al entrar. */
 const PINTA: Record<string, () => void> = {
-  panel: renderPanel, diag: renderDiag, plan: renderPlan, gram: renderGram,
+  hoy: () => { renderPanel(); renderPlan(); }, diag: renderDiag, gram: renderGram,
   vocab: renderVocab, mine: renderMine, uoe: renderUoe, writing: renderWriting,
   input: renderInput, speak: renderSpeak, quiz: renderQuiz, mock: renderMockBlank,
   errors: renderErrors, res: renderRes, ajustes: renderAjustes, cuenta: renderAccount,
@@ -63,11 +63,15 @@ export function renderAll(): void {
 }
 
 /* Enlaces que romperían el grafo de imports si viviesen en sus módulos. */
-setModuleRenderer(id => {
+setModuleRenderer(r => {
+  // Las vistas fusionadas pintan la parte que se abre, como cuando eran módulos sueltos.
+  const id = r.vista === "hoy" ? "hoy" : r.pestaña === "uoe" ? "uoe" : r.pestaña === "mias" ? "mine" : r.vista;
   // Salir de Vocabulario por el menú también cierra la tanda a pantalla completa.
   if (id !== "vocab") document.body.classList.remove("sesion-activa");
   PINTA[id]?.();
 });
+// shortcut: hasta el panel del Tutor (4.10–4.11), `#tutor` muestra su sección bajo Hoy.
+setTutorOpener(() => $("#v-tutor")?.classList.add("on"));
 setStatsListener(renderPanel);
 /* Importar una copia, fusionar con el servidor o reiniciar pueden cambiar la
    ruta activa sin pasar por `setTrack`: el indicador se repinta con todo lo demás. */
@@ -86,32 +90,9 @@ setTrackListener(() => {
   setTimeout(() => { asegurarLecturas().catch(() => { /* se pedirán al abrir Reading */ }); }, 1200);
 });
 
-/* El botón del menú es el atajo; el control completo está en Ajustes. */
-const themeBtn = $("#themeBtn");
-const NOMBRE_TEMA = { light: "claro", dark: "oscuro" } as const;
-onTheme(t => {
-  if (!themeBtn) return;
-  const nombre = t ? NOMBRE_TEMA[t] : "automático";
-  themeBtn.textContent = "Tema: " + nombre;
-  themeBtn.setAttribute("aria-label", "Tema " + nombre + ". Pulsa para cambiar.");
-});
-themeBtn?.addEventListener("click", () => {
-  const t = cycleTheme();
-  save();
-  renderAjustes();
-  toast(t ? "Tema: " + NOMBRE_TEMA[t] : "Tema: el de tu sistema");
-});
-
-$("#resetBtn")?.addEventListener("click", () => {
-  if (!confirm("Esto borra el progreso guardado en este navegador. Si tienes sesión abierta, la copia del servidor no se toca. ¿Seguro?")) return;
-  resetState();
-  applyTheme();
-  refreshAi();
-  repintarTodo();
-  toast("Progreso reiniciado");
-});
-
 buildNav();
+montarPestañas();
+montarLateral();
 montarIndicador();
 applyTheme();
 
@@ -154,8 +135,7 @@ async function arrancar(): Promise<void> {
   if (authResult === "expired") toast("Ese enlace caducó o ya se usó. Pide otro.");
   if (authResult === "error") toast("No se pudo completar el acceso. Inténtalo otra vez.");
 
-  const initial = authResult === "ok" ? "cuenta" : location.hash.replace("#", "");
-  go(MODULES.some(m => m[0] === initial) ? initial : "panel");
+  go(authResult === "ok" ? "cuenta" : location.hash, { reemplazar: true });
 
   /* Las lecturas bajan por detrás: cuando entres en el módulo ya estarán. */
   setTimeout(() => { asegurarLecturas().catch(() => { /* se pedirán al abrir Reading */ }); }, 2500);
@@ -182,9 +162,9 @@ async function arrancar(): Promise<void> {
 
 arrancar();
 
-/* Contador de cuota siempre a la vista, junto a los botones de tema. */
+/* Contador de cuota siempre a la vista. shortcut: vive en la vista Tutor hasta que 4.11 lo lleve a la cabecera del panel. */
 const quotaChip = el("button", { class: "chip", type: "button", style: "cursor:pointer", onclick: () => go("cuenta") }, "IA: —");
-$(".railfoot")?.append(quotaChip);
+$("#v-tutor .lede")?.after(quotaChip);
 api.onSession(s => {
   const q = s.quota;
   // Publicada sin backend, el contador no tiene nada que contar: mejor decirlo
@@ -206,10 +186,7 @@ onSyncStatus(() => {});
   document.addEventListener(ev, marcarActividad, { passive: true, capture: true }));
 setInterval(tickMinuto, 60_000);
 
-window.addEventListener("hashchange", () => {
-  const k = location.hash.replace("#", "");
-  if (MODULES.some(m => m[0] === k)) go(k);
-});
+window.addEventListener("hashchange", alCambiarHash);
 
 /* Service worker: solo en producción, y avisando cuando hay versión nueva. */
 if ("serviceWorker" in navigator && import.meta.env.PROD) {

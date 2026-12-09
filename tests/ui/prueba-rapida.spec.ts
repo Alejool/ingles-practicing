@@ -42,8 +42,8 @@ test("terminar una prueba y volver a su resultado la guarda una sola vez", async
   await expect(vista.getByText("Resultado")).toBeVisible();
 
   // Salir y volver repinta la pantalla de resultado.
-  await page.locator('#nav button[data-go="plan"]').dispatchEvent("click");
-  await page.locator('#nav button[data-go="quiz"]').dispatchEvent("click");
+  await page.locator('#nav a[data-go="hoy"]').dispatchEvent("click");
+  await page.locator('#nav a[data-go="quiz"]').dispatchEvent("click");
   await expect(vista.getByText("Resultado")).toBeVisible();
 
   // El guardado local va con 120 ms de retardo: se espera a que llegue y se da margen a uno tardío.

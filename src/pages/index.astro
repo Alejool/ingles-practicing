@@ -62,14 +62,36 @@ const description =
   <div class="app">
     <Rail />
     <main class="main" id="main">
-      <Panel />
+      <!-- Vistas fusionadas (rediseno-limpio 4.5, plan N-7): marcado de cada parte sin tocar su lógica. -->
+      <section class="view on" id="v-hoy" aria-labelledby="t-hoy">
+        <h1 class="h-page" id="t-hoy">Qué toca hoy</h1>
+        <p class="lede">120 sesiones de 45 minutos, cinco días por semana durante seis meses. Cada día trae su lección, sus tarjetas y sus ejercicios aquí dentro.</p>
+        <div class="dos">
+          <Plan />
+          <Panel parte="contexto" />
+        </div>
+        <Panel parte="completo" />
+      </section>
       <Exams />
       <Diagnostic />
-      <Plan />
-      <Grammar />
-      <Vocab />
-      <Mine />
-      <Uoe />
+      <section class="view" id="v-gram" aria-labelledby="t-gram">
+        <h1 class="h-page" id="t-gram">Gramática</h1>
+        <div class="tabs" role="tablist" aria-label="Gramática">
+          <button class="tab" type="button" role="tab" id="tab-gram-unidades" aria-controls="p-gram-unidades" aria-selected="true" data-ruta="gram">Unidades</button>
+          <button class="tab" type="button" role="tab" id="tab-gram-uoe" aria-controls="v-uoe" aria-selected="false" tabindex="-1" data-ruta="gram/uoe">Use of English</button>
+        </div>
+        <Grammar />
+        <Uoe />
+      </section>
+      <section class="view" id="v-vocab" aria-labelledby="t-vocab">
+        <h1 class="h-page" id="t-vocab">Vocabulario</h1>
+        <div class="tabs" role="tablist" aria-label="Vocabulario">
+          <button class="tab" type="button" role="tab" id="tab-vocab-tarjetas" aria-controls="p-vocab-tarjetas" aria-selected="true" data-ruta="vocab">Tarjetas</button>
+          <button class="tab" type="button" role="tab" id="tab-vocab-mias" aria-controls="v-mine" aria-selected="false" tabindex="-1" data-ruta="vocab/mias">Mis palabras</button>
+        </div>
+        <Vocab />
+        <Mine />
+      </section>
       <Writing />
       <Reading />
       <Speaking />
