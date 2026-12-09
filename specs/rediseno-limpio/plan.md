@@ -61,7 +61,8 @@ tests/ui/fixtures.ts             test extendido: tema, progreso real cargado en 
 tests/ui/caracterizacion.spec.ts recorrido de las 18 vistas en la app actual
 tests/ui/shell.spec.ts, componentes.spec.ts, vistas-*.spec.ts, movil.spec.ts, datos.spec.ts
 tests/fichas.test.mts            tabla de contraste del spec, sin hex fuera de fichas, familias retiradas (entra en npm test)
-tests/fixtures/progreso-local-real.json   compartido con landing-y-acceso (0.5 de su tasks.md); si ya existe, se reutiliza
+tests/fixtures/alumno-ficticio.mts         generador del alumno ficticio (decisión del dueño 2026-12-08: sin datos reales)
+tests/fixtures/progreso-alumno-ficticio.json   JSON generado; lo siembra `test.use({ progresoReal: true })`
 public/fonts/instrument-sans-latin-wdth-normal.woff2 + public/fonts/OFL.txt
 src/styles/global.css            fichas nuevas, @font-face, componentes, shell, vistas
 src/layouts/Base.astro           sin Google Fonts; preload de la fuente; sprite de iconos
@@ -102,7 +103,7 @@ Medido (WCAG 2.x): negro sobre #C2703F 5,68:1; negro sobre #B3652F 4,82:1. #B062
 | 17, 18, 19 | `shell.spec`, `vistas-vocab.spec`: foco al `h1` sin anillo; filtros conservan el foco; nombre accesible contiene el texto visible |
 | 20 | `componentes.spec` con `reducedMotion: "reduce"`: duraciones 0, spinner estático |
 | 21 | `npm test` y `npm run test:plan` sin cambios + `caracterizacion.spec` en verde de principio a fin |
-| 22 | `datos.spec`: con `progreso-local-real.json` cargado, recorrer las 18 vistas y comparar `localStorage` (claves y valores) antes/después; sin escrituras nuevas salvo `theme` |
+| 22 | `datos.spec`: con `progreso-alumno-ficticio.json` cargado, recorrer las 19 vistas y comparar `localStorage` (claves y valores) antes/después; sin escrituras nuevas salvo `theme` |
 | 23 | `git diff --stat src/data` vacío en cada punto de control |
 | 24 | Build Verification |
 
