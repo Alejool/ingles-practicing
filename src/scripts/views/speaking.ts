@@ -73,7 +73,7 @@ export function renderSpeak(): void {
     el("span", { class: "eyebrow" }, "Lenguaje funcional"),
     el("p", { class: "tiny", style: "margin-top:4px" }, "Mete dos de estas en tu respuesta. Es lo que sube la nota de Discourse Management."),
     el("div", { class: "row", style: "margin-top:8px" },
-      s.lang.map(x => el("span", { class: "chip a", style: "font-family:var(--f-display);font-size:14px;letter-spacing:0" }, x)))));
+      s.lang.map(x => el("span", { class: "chip a", style: "font:var(--t-small) var(--f-body)" }, x)))));
 }
 
 /* ─────────────── grabadora y corrección ─────────────── */

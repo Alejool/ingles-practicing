@@ -11,8 +11,6 @@ test.use({
 });
 
 test("cargada una vez, sin red se recarga y se juega entera; el formulario dice que hace falta red", async ({ page, context }) => {
-  // Las fuentes las pide el service worker, fuera de `page.route`: se sirven vacías.
-  await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (r) => r.fulfill({ status: 200, contentType: "text/css", body: "" }));
   await page.addInitScript(() => {
     Object.defineProperty(window, "speechSynthesis", {
       configurable: true,

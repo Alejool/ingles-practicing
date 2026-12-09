@@ -54,3 +54,11 @@ test("listas ordenadas y sin duplicados", () => {
   assert.deepEqual(esqueleto, [...new Set(esqueleto)].sort());
   assert.deepEqual(opcional, [...new Set(opcional)].sort());
 });
+
+test("la fuente alojada va en el esqueleto (rediseno-limpio 2.6)", () => {
+  const fuente = "./fonts/instrument-sans-latin-wdth-normal.woff2";
+  const { esqueleto, opcional } = clasificar([...BUILD, fuente, "./fonts/OFL.txt"]);
+  assert.ok(esqueleto.includes(fuente));
+  assert.ok(!opcional.includes(fuente));
+  assert.ok(!esqueleto.includes("./fonts/OFL.txt"));
+});

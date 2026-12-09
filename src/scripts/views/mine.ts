@@ -138,7 +138,7 @@ function practica(): HTMLElement {
       el("span", { class: "tag" }, ok ? "Correcto" : cerca ? "Casi" : "No era esa"),
       el("div", { class: "en", style: "font-size:19px;margin-bottom:6px" }, w.en),
       el("div", { class: "small" }, w.es),
-      w.ex ? el("div", { style: "font-family:var(--f-display);font-style:italic;margin-top:6px" }, "“" + w.ex + "”") : null,
+      w.ex ? el("div", { style: "font-style:italic;margin-top:6px" }, "“" + w.ex + "”") : null,
       el("div", { class: "tiny", style: "margin-top:8px" },
         ok
           ? "Sube a la caja " + w.box + ": vuelve " + (CAJAS[w.box] === 0 ? "hoy" : "en " + CAJAS[w.box] + (CAJAS[w.box] === 1 ? " día" : " días")) + "."
@@ -177,7 +177,7 @@ function practica(): HTMLElement {
           el("div", { class: "small", style: "margin-top:8px;color:var(--ink-3)" }, w.es))
       : el("div", { style: "margin-top:10px" },
           el("p", { class: "tiny" }, "¿Cómo se dice en inglés? Escríbela, no vale reconocerla."),
-          el("div", { style: "font-family:var(--f-display);font-size:24px;margin-top:6px" }, w.es)),
+          el("div", { style: "font:var(--t-h2) var(--f-body);font-stretch:87.5%;margin-top:6px" }, w.es)),
     el("div", { class: "row", style: "margin-top:12px;align-items:stretch" },
       el("span", { style: "flex:1;min-width:200px" }, inp),
       el("button", { class: "btn", type: "button", onclick: corregir }, "Corregir"),

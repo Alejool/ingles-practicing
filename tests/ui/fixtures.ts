@@ -34,9 +34,6 @@ export { HOY_FIXTURE };
 /** Página vacía del mismo origen donde se siembra `localStorage` sin que arranque la app. */
 const SEMILLA = "/__semilla-tests__";
 
-/** Fuentes de Google (las quita la tarea 2.5): se sirven vacías para no depender de la red. */
-const FUENTES_GOOGLE = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
-
 export async function leerProgresoReal(): Promise<unknown> {
   let texto: string;
   try {
@@ -81,10 +78,6 @@ export const test = base.extend<Opciones & Fijos>({
         (url) => url.origin !== origen,
         async (route) => {
           const url = route.request().url();
-          if (FUENTES_GOOGLE.test(url)) {
-            await route.fulfill({ status: 200, contentType: "text/css", body: "" });
-            return;
-          }
           terceros.push(url);
           await route.abort("blockedbyclient");
         },

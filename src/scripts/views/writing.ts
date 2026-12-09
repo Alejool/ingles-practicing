@@ -19,12 +19,12 @@ export function renderWriting(){
   out.append(el("div",{class:"card"},
     el("div",{class:"row",style:"gap:6px"},el("span",{class:"chip a"},w.lvl),el("span",{class:"chip"},w.words+" palabras"),el("span",{class:"chip"},w.time)),
     el("h2",{class:"h-sec",style:"margin-top:10px;font-size:24px"},w.name),
-    el("pre",{style:"white-space:pre-wrap;font-family:var(--f-display);font-size:16.5px;line-height:1.6;margin-top:10px;color:var(--ink)"},w.prompt)));
+    el("pre",{style:"white-space:pre-wrap;font:var(--t-body) var(--f-body);line-height:1.6;margin-top:10px;color:var(--ink)"},w.prompt)));
   out.append(el("div",{class:"grid g2",style:"margin-top:12px"},
     el("div",{class:"card"},el("span",{class:"eyebrow"},"Plan en 5 minutos"),
       el("ol",{style:"margin:8px 0 0;padding-left:18px"},w.plan.map(p=>el("li",{class:"small",style:"margin-bottom:4px"},p)))),
     el("div",{class:"card"},el("span",{class:"eyebrow"},"Banco de frases"),
-      el("ul",{style:"margin:8px 0 0;padding-left:18px"},w.phr.map(p=>el("li",{class:"small",style:"margin-bottom:4px;font-family:var(--f-display);font-size:15px"},p))))));
+      el("ul",{style:"margin:8px 0 0;padding-left:18px"},w.phr.map(p=>el("li",{class:"small",style:"margin-bottom:4px;font:var(--t-body) var(--f-body)"},p))))));
 
   const ta=el("textarea",{id:"wrText",placeholder:"Write your answer here…"});
   ta.value=rec.text;
@@ -62,7 +62,7 @@ export function renderWriting(){
         el("div",{style:"font-weight:600;font-size:14px"},n), el("div",{class:"tiny"},d)))))));
   const model=el("div",{class:"card hidden",id:"wrModel",style:"margin-top:12px"},
     el("span",{class:"eyebrow"},"Respuesta modelo · nivel alto"),
-    el("pre",{style:"white-space:pre-wrap;font-family:var(--f-display);font-size:16.5px;line-height:1.7;margin-top:10px"},w.model),
+    el("pre",{style:"white-space:pre-wrap;font:var(--t-body) var(--f-body);line-height:1.7;margin-top:10px"},w.model),
     el("p",{class:"tiny",style:"margin-top:10px"},"No la memorices: subraya las estructuras que tú no habrías usado y reescribe tu texto con dos de ellas."));
   out.append(model);
   upd();

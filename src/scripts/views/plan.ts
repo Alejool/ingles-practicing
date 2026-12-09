@@ -61,7 +61,7 @@ function leccion(day: Day): HTMLElement {
       el("div", { class: "row", style: "justify-content:space-between;margin-bottom:8px" },
         el("span", { class: "chip a" }, "Unidad " + u!.n + " · " + u!.lvl),
         el("span", { class: "chip" + (acertados === u!.dr.length ? " ok" : "") }, acertados + "/" + u!.dr.length + " drills de la unidad")),
-      el("h4", { style: "font-family:var(--f-display);font-size:19px;margin-bottom:6px" }, u!.t),
+      el("h4", { style: "font:var(--t-h3) var(--f-body);margin-bottom:6px" }, u!.t),
       el("p", { class: "small", html: u!.rule }),
       el("div", { class: "explain", style: "margin-top:10px" },
         el("span", { class: "tag" }, "La trampa del hispanohablante"),
@@ -137,7 +137,7 @@ function vocabulario(day: Day): HTMLElement {
               onclick: () => { anadirCarta(card, deck!.name); toast("«" + term + "» va a tus difíciles"); paint(); },
             }, dificil ? "✓ en difíciles" : "Difícil"))),
         shown ? el("div", { class: "small", style: "margin-top:3px" }, es) : null,
-        shown && ex ? el("div", { style: "font-family:var(--f-display);font-style:italic;font-size:15px;color:var(--ink-2);margin-top:3px" }, "“" + ex + "”") : null));
+        shown && ex ? el("div", { style: "font:italic var(--t-body) var(--f-body);color:var(--ink-2);margin-top:3px" }, "“" + ex + "”") : null));
     });
   }
   paint();
@@ -389,7 +389,7 @@ function calendario(): HTMLElement {
   const grid = el("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px" });
   for (let w = 1; w <= 24; w++) {
     const wp = weekProgress(w);
-    const fila = el("div", { style: "border:1px solid var(--line);border-radius:var(--rs);padding:8px 9px;background:var(--surface)" },
+    const fila = el("div", { style: "border:1px solid var(--line);border-radius:var(--r-md);padding:8px 9px;background:var(--surface)" },
       el("div", { class: "row", style: "justify-content:space-between;margin-bottom:6px" },
         el("span", { class: "mono tiny" }, "SEM " + String(w).padStart(2, "0")),
         el("span", { class: "mono tiny", style: wp.pct === 100 ? "color:var(--ok)" : "" }, wp.d + "/" + wp.t)));

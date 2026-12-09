@@ -3,7 +3,7 @@
  * prueba tests/precache.test.mts).
  *
  *   esqueleto — se instala de golpe: las dos páginas (app y landing), manifest,
- *               iconos, css y todo el JS que no es contenido de una ruta.
+ *               iconos, css, fuentes (.woff2) y todo el JS que no es contenido de una ruta.
  *   opcional  — el contenido de las rutas y las lecturas: se guarda al usarlo.
  */
 
@@ -21,7 +21,7 @@ export function clasificar(rutas: string[]): { esqueleto: string[]; opcional: st
   const opcional = new Set<string>();
   for (const r of rutas) {
     if (r === "./sw.js") continue;
-    if (r.startsWith("./icons/") || r.endsWith(".css")) { esqueleto.add(r); continue; }
+    if (r.startsWith("./icons/") || r.endsWith(".css") || r.endsWith(".woff2")) { esqueleto.add(r); continue; }
     if (r.endsWith(".js")) (esContenido(r) ? opcional : esqueleto).add(r);
   }
   return { esqueleto: [...esqueleto].sort(), opcional: [...opcional].sort() };
