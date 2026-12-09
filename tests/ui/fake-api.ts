@@ -36,6 +36,8 @@ export const MANEJADORES_BASE: Manejadores = {
   "GET /api/progress": () => ({ status: 404, body: { error: { code: "not_found", message: "Sin progreso guardado" } } }),
   // La biblioteca compartida se pide al arrancar; sin textos nuevos, como en la llamada habitual.
   "GET /api/readings": () => ({ status: 200, body: { textos: [] } }),
+  // Latido anónimo: main.ts lo manda 8 s después de arrancar, una vez al día (pulse.ts).
+  "POST /api/pulse": () => ({ status: 200, body: { ok: true } }),
 };
 
 export type ApiSimulada = {

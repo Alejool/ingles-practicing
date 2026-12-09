@@ -40,16 +40,16 @@ Reglas:
   - Archivos: `tests/ui/util/layout.ts`, `tests/ui/util/foco.ts`, `tests/ui/util.spec.ts`.
 - [x] 1.5 [P] `tests/ui/fake-api.ts` (rutas `/api/**`: sesión con cuentas apagadas, cuota, progreso 404, todo lo demás 404 con registro) y `tests/ui/fixtures.ts` (test extendido: tema claro/oscuro por `colorScheme`, carga opcional de `tests/fixtures/progreso-local-real.json` en `localStorage` antes de navegar, fallo si hay errores de consola o peticiones no simuladas).
   - Archivos: `tests/ui/fake-api.ts`, `tests/ui/fixtures.ts`.
-- [~] 1.6 Fixture real: reutilizar `tests/fixtures/progreso-local-real.json` si `ruta-b2-c1` o `landing-y-acceso` ya lo dejaron; si no, pedir al dueño un "Exportar copia" real y anonimizarlo (mismas reglas que `landing-y-acceso` 0.5).
-  - Archivos: `tests/fixtures/progreso-local-real.json`.
-- [ ] 1.7 Caracterización (verde desde el principio): `tests/ui/caracterizacion.spec.ts` — en la app **actual**, con y sin el progreso real, abrir cada una de las 18 vistas por su ítem del menú: existe su `h1`, no hay errores de consola, y las cifras del Panel (días hechos, tarjetas para hoy, dominio por destreza) coinciden con las del fixture. Esta prueba no se edita durante el rediseño salvo para cambiar selectores, y cada cambio de selector se anota.
-  - Archivos: `tests/ui/caracterizacion.spec.ts`.
+- [x] 1.6 Fixture de interfaz (2026-12-08: el dueño eligió un alumno **generado y ficticio**, sin datos reales; sustituye al "Exportar copia" anonimizado): `tests/fixtures/alumno-ficticio.mts` (generador determinista: semilla fija, contenido real de la ruta B1 → B2, "hoy" fijo en `HOY_FIXTURE` = 2026-12-08T15:00Z) escribe `tests/fixtures/progreso-alumno-ficticio.json` (forma de `AppState`, la misma que exporta Ajustes). `tests/alumno-ficticio.test.mts` vigila que el JSON esté al día y tenga la forma de `state.ts`. En la suite: `test.use({ progresoReal: true })` (siembra el progreso, un marcador de cuenta local y fija el reloj de la página en `HOY_FIXTURE`); `test.use({ cuentaLocal: true })` para entrar con progreso vacío. Donde otras tareas dicen `progreso-local-real.json` del rediseño, léase este fixture.
+  - Archivos: `tests/fixtures/alumno-ficticio.mts`, `tests/fixtures/progreso-alumno-ficticio.json`, `tests/alumno-ficticio.test.mts`, `tests/ui/fixtures.ts`, `tests/ui/fake-api.ts`.
+- [x] 1.7 Caracterización (verde desde el principio): `tests/ui/caracterizacion.spec.ts` — en la app **actual**, con y sin el progreso del alumno ficticio, abrir cada una de las vistas (19 desde `cuenta-y-perfil`) por su ítem del menú: existe su `h1`, no hay errores de consola, y las cifras del Panel (días hechos, tarjetas para hoy, dominio por destreza) coinciden con las del fixture. Esta prueba no se edita durante el rediseño salvo para cambiar selectores, y cada cambio de selector se anota.
+  - Archivos: `tests/ui/caracterizacion.spec.ts`, `tests/ui/util/vistas.ts`.
   - (2026-12-08) Anotar además, por cada paso del día abierto, a dónde lleva su botón (vista, pestaña y parámetros): 5.7 lo compara con la tarjeta "Ahora".
-- [ ] 1.8 Caracterización de datos: `tests/ui/datos.spec.ts` — con el fixture cargado, recorrer las 18 vistas y comparar `localStorage` antes/después (claves y valores; solo `theme` puede cambiar si se pulsa el tema). (AC-22)
+- [x] 1.8 Caracterización de datos: `tests/ui/datos.spec.ts` — con el fixture cargado, recorrer las 19 vistas y comparar `localStorage` antes/después (claves y valores; solo `theme` puede cambiar si se pulsa el tema). (AC-22)
   - Archivos: `tests/ui/datos.spec.ts`.
-- [ ] 1.9 Documentar la suite para otras features: comando, carpeta, cómo se sirve el build, utilidades y cómo ampliar `fake-api.ts` (sección "Suite de interfaz" en `progress.md`; `landing-y-acceso` 0.2 la lee).
+- [x] 1.9 Documentar la suite para otras features: comando, carpeta, cómo se sirve el build, utilidades y cómo ampliar `fake-api.ts` (sección "Suite de interfaz" en `progress.md`; `landing-y-acceso` 0.2 la lee).
   - Archivos: `specs/rediseno-limpio/progress.md`.
-- [ ] 1.10 [C] Punto de control: `npm test`, `npm run test:plan`, `npm run check`, `npm run build`, `npm run test:ui` en verde (la app aún no ha cambiado); avisar a `landing-y-acceso` de que su 0.2 está desbloqueada.
+- [x] 1.10 [C] Punto de control: `npm test`, `npm run test:plan`, `npm run check`, `npm run build`, `npm run test:ui` en verde (la app aún no ha cambiado); avisar a `landing-y-acceso` de que su 0.2 está desbloqueada.
 
 ## Fase 2 — Fichas v3, fuente alojada y reglas globales
 
