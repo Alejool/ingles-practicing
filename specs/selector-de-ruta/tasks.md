@@ -75,12 +75,14 @@ Todas tocan archivos distintos; cada una añade la llamada a `declararSesion` en
 
 ## Fase 6 — Verificación en navegador
 
-- [ ] 6.1 Recorrido completo con teclado y con lector de pantalla (NVDA o VoiceOver): anuncio del indicador (AC-3), foco al abrir y al cerrar (AC-29), avisos leídos antes del botón (AC-31), anuncio del cambio (AC-10). Anotar hallazgos con archivo:línea.
+- [~] 6.1 Recorrido completo con teclado y con lector de pantalla (NVDA o VoiceOver): anuncio del indicador (AC-3), foco al abrir y al cerrar (AC-29), avisos leídos antes del botón (AC-31), anuncio del cambio (AC-10). Anotar hallazgos con archivo:línea.
 - [~] 6.2 320 px, 375 px y 1280 px en tema claro y oscuro: sin desbordes, dianas de 44 px, el contenido empieza más arriba que antes (medir la posición del primer `h1` antes y después) (AC-13, AC-26, AC-27, AC-28, AC-32, AC-34).
 - [~] 6.3 Sin conexión (DevTools → Offline) con la otra ruta sin descargar: fallo con motivo en texto, ruta anterior intacta, "Reintentar" funciona al volver la red (AC-17, AC-33).
 - [~] 6.4 Progreso: anotar días hechos, tarjetas y texto de writing de una ruta, cambiar y volver: idénticos; racha, errores y tema sin cambios (AC-11, AC-12, AC-35).
-- [ ] 6.5 Revisiones obligatorias sobre el diff: `code-review`, `design:accessibility-review`, `design:design-critique`, `break-ui`. Los hallazgos altos vuelven a la tarea que los originó.
-- [~] 6.6 [C] Punto de control: los cuatro comandos; todos los AC del spec marcados o con motivo escrito; anotar en `progress.md`.
+- [~] 6.5 Revisiones obligatorias sobre el diff: `code-review`, `design:accessibility-review`, `design:design-critique`, `break-ui`. Los hallazgos altos vuelven a la tarea que los originó.
+- [x] 6.6 [C] Punto de control: los cuatro comandos; todos los AC del spec marcados o con motivo escrito; anotar en `progress.md`.
+- [x] 6.7 Test: una prueba rápida terminada entra una sola vez en el historial aunque se repinte su resultado (falla primero: 3 entradas). Implementar: `quiz.ts` la apunta al terminar (`registrar()`) y `resultado()` solo lee. No se tocan entradas ya guardadas. Aprobado por el dueño 2026-12-08.
+  - Archivos: `tests/ui/prueba-rapida.spec.ts`, `tests/ui/selector-ruta.spec.ts`, `src/scripts/views/quiz.ts`.
 
 ## Build Verification
 

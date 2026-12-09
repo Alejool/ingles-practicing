@@ -45,6 +45,8 @@ let i = 0;
 let empezado = 0;
 let reloj: number | null = null;
 let segundos = 0;
+/** La prueba terminada que enseña el resultado; se guarda al terminar, no al pintar. */
+let ultima: QuizRun | null = null;
 
 /* ─────────────── armar la prueba ─────────────── */
 
@@ -293,7 +295,7 @@ function pantallaPregunta(): HTMLElement {
     const acciones = el("div", { class: "row", style: "margin-top:12px" },
       el("button", {
         class: "btn", type: "button",
-        onclick: () => { i++; renderQuiz(); },
+        onclick: () => { i++; if (i === preguntas.length) registrar(); renderQuiz(); },
       }, i + 1 < preguntas.length ? "Siguiente" : "Ver el resultado"));
     if (!ok && q.palabra) {
       acciones.append(el("button", {
@@ -341,23 +343,28 @@ function pantallaPregunta(): HTMLElement {
   return box;
 }
 
-function resultado(): HTMLElement {
+/** Cierra la prueba y la apunta en el historial de la ruta activa, una sola vez. */
+function registrar(): void {
   pararReloj();
   const right = respuestas.filter(r => r?.ok).length;
   const total = preguntas.length;
   const p = pct(right, total);
-  const secs = Math.round((Date.now() - empezado) / 1000);
-
-  const run: QuizRun = {
-    at: Date.now(), right, total, secs,
+  ultima = {
+    at: Date.now(), right, total, secs: Math.round((Date.now() - empezado) / 1000),
     areas: [...new Set(preguntas.map(q => AREAS.find(a => a[0] === q.area)![1]))],
   };
   const q = P().quiz || (P().quiz = { best: null, history: [] });
-  q.history.push(run);
+  q.history.push(ultima);
   if (q.history.length > 40) q.history = q.history.slice(-40);
   if (q.best === null || p > q.best) q.best = p;
   save();
   renderPanel();
+}
+
+function resultado(): HTMLElement {
+  const { right, total, secs } = ultima!;
+  const p = pct(right, total);
+  const q = P().quiz;
 
   const falladas = preguntas.filter((_x, k) => respuestas[k] && !respuestas[k]!.ok);
   const box = el("div", { class: "card" },
@@ -370,7 +377,7 @@ function resultado(): HTMLElement {
     el("div", { class: "row", style: "margin-top:8px" },
       el("span", { class: "chip" }, "Tiempo: " + fmt(secs)),
       el("span", { class: "chip" }, Math.round(secs / Math.max(1, total)) + " s por pregunta"),
-      el("span", { class: "chip" }, "Mejor marca: " + (q.best ?? p) + "%")));
+      el("span", { class: "chip" }, "Mejor marca: " + (q?.best ?? p) + "%")));
 
   if (falladas.length) {
     const lista = el("div", { style: "margin-top:8px" });

@@ -126,3 +126,16 @@ issues:
 - ABIERTO, para el dueño (no corregido: cambia datos guardados y necesita su tarea): `src/scripts/views/quiz.ts`, `resultado()` añade una entrada al historial cada vez que se pinta. Confirmar un cambio de ruta con el resultado de una prueba en pantalla repinta la vista y escribe esa entrada en la ruta de destino. Es anterior a esta feature.
 - Decisión de producto, se deja como está: el plan diario se declara desde `render()` como sesión informativa (solo avisa, nunca pide casilla).
 - Sin verificar en navegador en esta ronda: bienvenida (pasos 1 y 2) y varios «Parar» a la vez; sí el flujo del selector con una unidad de gramática abierta.
+
+### CP: Cierre — 6.1, 6.5 y arreglo del historial de la prueba rápida — 2026-12-08
+tests: 273 pass / 0 fail (npm test); UI 289 pass / 0 fail / 2 skip (npm run test:ui, tres viewports)
+build: pass [npm test, npm run test:plan, npm run check (252 archivos, 0 errores, 0 avisos, 0 pistas), npm run build, npm run test:ui]
+done: [6.6, 6.7]
+rework: []
+criteria_met: [AC-3 (nombre accesible del indicador, antes y después de cambiar), AC-10 (`#anuncio` = «Ruta: A2 → B1»), AC-29 (foco al título al abrir y al confirmar; vuelve al indicador con Escape y tras cambiar), AC-31 (avisos antes del botón en el orden del documento y `aria-describedby="rutaAvisos"`) — todo con teclado en `tests/ui/selector-ruta.spec.ts`, en 1440, 375 y 320 px]
+issues:
+- 6.7 (decisión del dueño 2026-12-08): `resultado()` de `quiz.ts` añadía una entrada al historial en cada repintado. Test primero en `tests/ui/prueba-rapida.spec.ts`: rojo con 3 entradas tras terminar una prueba y volver al módulo; verde tras mover el guardado a `registrar()`, que corre una vez al pulsar «Ver el resultado». `tests/ui/selector-ruta.spec.ts` fija además que cambiar de ruta con el resultado en pantalla no escribe nada en la ruta de destino. Las entradas repetidas que ya existan en el progreso de los usuarios no se tocan. El tiempo del resultado ya no crece en cada repintado (se calcula una vez).
+- 6.1 sigue a medias: sin lector de pantalla en este entorno; lo verificable por árbol de accesibilidad y teclado queda cubierto por tests. Falta escucharlo con NVDA o VoiceOver.
+- 6.5 a medias: revisión de corrección propia hecha sobre este diff; `design:accessibility-review`, `design:design-critique` y `break-ui` los lanza el coordinador.
+- 4.4 sigue esperando la decisión del dueño sobre Mis palabras.
+- Durante `test:ui` el servidor web registra `[vite] http proxy error: /api/progress … ECONNREFUSED 127.0.0.1:8080`: Playwright reutiliza un servidor ya levantado en el puerto 4329 (`reuseExistingServer`); las peticiones del navegador las sirve la API simulada y ningún test falla.
