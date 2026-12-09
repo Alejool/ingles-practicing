@@ -78,7 +78,7 @@ h1,h2{font-stretch:87.5%}
 p{margin:0}
 a{color:var(--accent);text-underline-offset:3px}
 button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-sm)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition-duration:0s!important}}
 
 /* ---------- shell ---------- */
@@ -114,29 +114,67 @@ button{font:inherit;color:inherit}
 .small{font-size:13px;color:var(--ink-2)}
 .tiny{font-size:12px;color:var(--ink-3)}
 .en{font:var(--t-h3) var(--f-body);font-weight:400}
-mark,.hl{background:linear-gradient(transparent 58%, var(--fill) 58%, var(--fill) 86%, var(--accent) 86%, var(--accent) 94%, transparent 94%);color:inherit;padding:0 1px}
+mark,.hl{background:var(--accent-soft);color:var(--accent-ink);padding:0 2px}
 .sep{height:1px;background:var(--line);border:0;margin:26px 0}
 .stack{display:flex;flex-direction:column;gap:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
 /* ---------- controls ---------- */
-.btn{display:inline-flex;align-items:center;gap:7px;background:var(--fill);color:var(--on-fill);border:1px solid transparent;padding:8px 15px;border-radius:var(--r-md);cursor:pointer;font-weight:500;font-size:14px;
+/* Botones (direccion-v3 §5). `.btn` es el principal: terracota con texto negro, uno por vista.
+   `.sec` secundario con borde, `.q` discreto en petróleo, `.pe` pequeño. `.ghost` y `.small` son
+   alias de `.sec` y `.pe` hasta rediseno-limpio 8.3. Desactivado con su ficha, nunca con opacidad. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:40px;padding:var(--s2) var(--s4);border:1px solid transparent;border-radius:var(--r-md);
+  background:var(--fill);color:var(--on-fill);font:inherit;font-size:15px;line-height:20px;font-weight:600;cursor:pointer;text-decoration:none;
   transition:background-color var(--d-fast) ease,border-color var(--d-fast) ease,color var(--d-fast) ease,transform var(--d-base) var(--ease-out)}
-.btn:where(:not(:disabled)):hover{background:var(--fill-2);color:var(--on-fill)}
-.btn:where(:not(:disabled)):active{background:var(--fill-2);border-color:var(--on-fill)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
-.btn.ghost:where(:not(:disabled)):hover{background:var(--surface-2);color:var(--ink)}
-.btn.small{padding:5px 11px;font-size:13px}
-.chip{font:var(--t-micro) var(--f-body);padding:3px 8px;border-radius:var(--r-sm);background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
-:where(button).chip:hover{border-color:var(--line-2);color:var(--ink)}
-.chip.a{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
-.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
-.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
-.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.btn.sec,.btn.ghost{background:var(--bg);color:var(--ink);border-color:var(--border-control)}
+.btn.q{background:transparent;color:var(--accent);padding-inline:var(--s3)}
+.btn.pe,.btn.small{min-height:36px;padding:var(--s1) var(--s3);font-size:13px}
+.btn:where(:not(:disabled,[aria-disabled="true"])):active{transform:scale(.97)}
+.btn:disabled,.btn[aria-disabled="true"]{background:var(--bg-muted);color:var(--ink-3);border-color:transparent;cursor:not-allowed}
+.btn.q:disabled,.btn.q[aria-disabled="true"]{background:transparent}
+.btn[aria-busy="true"]{cursor:progress}
+@media (hover:hover) and (pointer:fine){
+  .btn:where(:not(:disabled,[aria-disabled="true"])):hover{background:var(--fill-hover)}
+  .btn:is(.sec,.ghost,.q):where(:not(:disabled,[aria-disabled="true"])):hover{background:var(--bg-muted)}
+}
+/* Chip: neutro, `.ac` para lo pendiente de hoy (`.a` es su alias viejo), `ok`, `bad`. El amarillo
+   de aviso solo con `data-aviso` (AC-27): `.chip.warn` sin él queda neutro. */
+.chip{display:inline-flex;align-items:center;gap:var(--s1);font:var(--t-micro) var(--f-body);padding:3px 8px;border-radius:var(--r-sm);background:var(--bg-muted);color:var(--ink-2);border:0;white-space:nowrap}
+button.chip{border:1px solid var(--border-control);cursor:pointer}
+.chip.ac,.chip.a{background:var(--accent-soft);color:var(--accent-ink)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip[data-aviso]{background:var(--warn-soft);color:var(--warn)}
+@media (hover:hover) and (pointer:fine){button.chip:hover{background:var(--bg-hover);color:var(--ink)}}
 input[type=text],input[type=password],textarea,select{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line-2);border-radius:var(--r-md);padding:8px 10px;width:100%}
 textarea{min-height:150px;resize:vertical;line-height:1.6}
 input[type=text]:focus,input[type=password]:focus,textarea:focus{border-color:var(--accent)}
+/* Campo (direccion-v3 §5): 16 px para que iOS no amplíe; el error lleva borde `--bad`, mensaje
+   con icono debajo, `aria-invalid` y `aria-describedby`. */
+.campo{display:flex;flex-direction:column;gap:var(--s1);width:100%;max-width:360px}
+.campo label{font:var(--t-small) var(--f-body);font-weight:600;color:var(--ink)}
+.campo :is(input,textarea,select){font:inherit;font-size:16px;line-height:24px;min-height:40px;padding:var(--s2) var(--s3);width:100%;
+  background:var(--bg);color:var(--ink);border:1px solid var(--border-control);border-radius:var(--r-md);transition:border-color var(--d-fast) ease}
+.campo ::placeholder{color:var(--ink-3);opacity:1}
+.campo :is(input,textarea,select):disabled{background:var(--bg-muted);color:var(--ink-2);cursor:not-allowed}
+.campo :is(input,textarea,select)[aria-invalid="true"]{border-color:var(--bad)}
+.campo-err{display:flex;gap:var(--s1);align-items:flex-start;font:var(--t-small) var(--f-body);font-weight:500;color:var(--bad)}
+@media (hover:hover) and (pointer:fine){
+  .campo :is(input,textarea,select):where(:not(:disabled,:focus,[aria-invalid="true"])):hover{border-color:var(--ink-2)}
+}
+/* Icono de línea (direccion-v3 §7): 18 px, 16 px en pequeño, trazo 1,6 del color del texto. */
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.campo-err .ic{width:16px;height:16px;margin-top:2px}
+
+/* ---------- estados de una sección con datos (direccion-v3 §5) ---------- */
+.banner{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:flex-start;padding:var(--s4);border:1px solid var(--bad);border-radius:var(--r-md);background:var(--bad-soft);color:var(--ink)}
+.banner > .ic{color:var(--bad);margin-top:3px}
+.banner .tx{flex:1 1 220px;display:flex;flex-direction:column;gap:var(--s1)}
+.banner b{font-weight:600}
+.vacio{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);padding:var(--s8) var(--s6);border:1px dashed var(--border-control);border-radius:var(--r-lg);color:var(--ink-2)}
+/* Sin brillo animado: el `aria-busy` del contenedor dice que carga. */
+.esqueleto{display:block;height:12px;border-radius:var(--r-sm);background:var(--bg-muted)}
+.esqueleto + .esqueleto{margin-top:var(--s2);width:60%}
 label.lbl{display:block;font:var(--t-micro) var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:5px}
 
 /* ---------- sheet: the marked exam paper ---------- */
@@ -172,16 +210,23 @@ label.lbl{display:block;font:var(--t-micro) var(--f-body);letter-spacing:.12em;t
 .g3{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
 .gt{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:720px){.gt{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 17px}
-.card h3{font-size:19px;margin-bottom:4px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;display:flex;flex-direction:column;gap:3px}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s5)}
+.card h3{font:var(--t-h3) var(--f-body);margin-bottom:4px}
+/* Tile de cifra: sobre gris, sin borde ni sombra; la cifra es estrecha y tabular (AC-26). */
+.tile{background:var(--bg-muted);border-radius:var(--r-lg);padding:var(--s4) var(--s5);display:flex;flex-direction:column;gap:var(--s1);min-width:0}
 .tile .v{font:var(--t-stat) var(--f-body);font-stretch:87.5%;font-variant-numeric:tabular-nums}
-.tile .l{font:var(--t-micro) var(--f-body);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)}
-.bar{height:7px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
-.bar > i{display:block;height:100%;background:var(--fill);box-shadow:inset 0 0 0 1px var(--on-fill);border-radius:var(--r-pill)}
-.meter{display:grid;grid-template-columns:118px 1fr 46px;gap:11px;align-items:center;padding:6px 0}
-.meter .mn{font-size:13.5px;color:var(--ink-2)}
-.meter .mv{font:var(--t-micro) var(--f-body);text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.tile .l{font:var(--t-small) var(--f-body);font-weight:600;color:var(--ink-2)}
+.bar{display:block;position:relative;height:8px;background:var(--bg-muted);border-radius:var(--r-pill);overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill)}
+/* Barra de dominio (AC-28): marca fija al 70 % y el estado dicho en texto junto al porcentaje
+   ("58 %, floja"); `.flojo` la pinta en `--bad`, nunca sin ese texto. */
+.meter{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:6px 0}
+.meter .mn{font:var(--t-small) var(--f-body);color:var(--ink-2)}
+.meter .bar{overflow:visible}
+.meter .bar::after{content:"";position:absolute;left:70%;top:-4px;bottom:-4px;width:2px;background:var(--ink-3)}
+.meter.flojo .bar > i{background:var(--bad)}
+.meter .mv{font:var(--t-small) var(--f-body);font-weight:600;text-align:right;min-width:72px;white-space:nowrap;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.meter.flojo .mv{color:var(--bad)}
 
 /* ---------- plan ---------- */
 .block{border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--surface)}
@@ -198,8 +243,9 @@ label.lbl{display:block;font:var(--t-micro) var(--f-body);letter-spacing:.12em;t
 .week .wbody{padding:2px 17px 18px 17px;display:none}
 .week.open .wbody{display:block}
 .week.done .wt{color:var(--ink-3)}
-.task{display:flex;gap:9px;align-items:flex-start;padding:5px 0;cursor:pointer}
-.task input{margin-top:4px;accent-color:var(--accent);flex:0 0 auto}
+/* Casilla dentro de su etiqueta: toda la fila es la diana, de 44 px como mínimo. */
+.task{display:flex;gap:9px;align-items:center;min-height:44px;padding:var(--s1) 0;cursor:pointer}
+.task input{margin:0;accent-color:var(--accent);flex:0 0 auto}
 .task span{font-size:14px}
 .task.done span{color:var(--ink-3);text-decoration:line-through}
 .wgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:8px 0 14px}
@@ -247,7 +293,7 @@ td.num{font-variant-numeric:tabular-nums}
 .progline{display:flex;gap:3px;flex-wrap:wrap}
 .progline i{width:11px;height:11px;border-radius:var(--r-sm);background:var(--surface-3);display:block}
 .progline i.d{background:var(--accent)}
-.progline i.c{background:var(--fill);box-shadow:inset 0 0 0 1px var(--on-fill)}
+.progline i.c{background:var(--accent-soft);border:2px solid var(--accent)}
 @media(max-width:959px){
   .nav > button{width:auto;flex:0 0 auto;padding:7px 11px}
   .nav{-webkit-overflow-scrolling:touch}
@@ -279,7 +325,6 @@ td.num{font-variant-numeric:tabular-nums}
 .dlg .chip{white-space:normal}
 .dlg-nota{font-size:14px;color:var(--ink-2)}
 .dlg-pie{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 .ruta-lista{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .ruta-op{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:44px;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 13px;cursor:pointer;color:var(--ink);overflow-wrap:anywhere}
 .ruta-op:hover{border-color:var(--line-2)}
@@ -306,7 +351,7 @@ td.num{font-variant-numeric:tabular-nums}
    bloquea el scroll de la página. Si no cabe, se desplaza ella. El velo usa el
    color del fondo y no un negro: en los dos temas la página se apaga hacia su
    propio papel. */
-.dlg{width:min(560px,calc(100vw - 24px));max-width:none;max-height:90dvh;overflow-y:auto;padding:20px 18px;background:var(--surface);color:var(--ink);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.dlg{width:min(560px,calc(100vw - 24px));max-width:none;max-height:90dvh;overflow-y:auto;padding:20px 18px;background:var(--surface);color:var(--ink);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-dialog)}
 .dlg::backdrop{background:var(--paper);opacity:.8}
 .dlg-t{font-size:23px;letter-spacing:-.01em;margin-bottom:12px;overflow-wrap:anywhere}
 /* El título recibe el foco al abrir para que se lea, pero no es un control: sin aro. */
@@ -323,7 +368,7 @@ dialog[open]{opacity:1;transform:none;transition-duration:var(--d-slow);transiti
 /* ---------- retos, racha e insignias ---------- */
 .reto{display:flex;flex-direction:column;gap:8px}
 .reto .goalbar{height:9px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden}
-.reto .goalbar i{display:block;height:100%;background:var(--fill);box-shadow:inset 0 0 0 1px var(--on-fill);border-radius:var(--r-pill)}
+.reto .goalbar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill)}
 .reto[data-done="1"] .goalbar i{background:var(--ok)}
 
 .streakstrip{display:flex;gap:3px;align-items:flex-end;margin-top:10px;flex-wrap:wrap}
@@ -333,27 +378,30 @@ dialog[open]{opacity:1;transform:none;transition-duration:var(--d-slow);transiti
 .streakstrip .wk{width:5px;height:26px;background:transparent}
 
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
-.badge{border:1px solid var(--line);border-radius:var(--r-md);padding:9px 11px;display:flex;gap:9px;align-items:flex-start;background:var(--surface-2);opacity:.45}
+/* Insignia: la bloqueada va apagada con su ficha y borde discontinuo (no con opacidad); la
+   conseguida, en petróleo suave con borde sólido; la nueva, con borde de 2 px. */
+.badge{border:1px dashed var(--border-control);border-radius:var(--r-sm);padding:9px 11px;display:flex;gap:9px;align-items:flex-start;background:var(--bg-muted);color:var(--ink-3)}
 .badge .ic{font-size:17px;line-height:1.1;flex:0 0 auto;color:var(--ink-3)}
 .badge .bt{font-size:13px;font-weight:600;line-height:1.25}
-.badge .bd{font-size:11px;line-height:1.35;color:var(--ink-3);margin-top:2px}
-.badge[data-on="1"]{opacity:1;border-color:var(--accent);background:var(--accent-soft)}
+.badge .bd{font-size:12px;line-height:1.35;color:var(--ink-3);margin-top:2px}
+.badge[data-on="1"]{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
 .badge[data-on="1"] .ic{color:var(--accent-ink)}
 .badge[data-on="1"] .bt{color:var(--accent-ink)}
-.badge[data-new="1"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
-.badge .new{font:var(--t-micro) var(--f-body);letter-spacing:.12em;text-transform:uppercase;background:var(--fill);color:var(--on-fill);border-radius:var(--r-sm);padding:1px 6px;margin-left:6px;vertical-align:2px}
+.badge[data-new="1"]{border-width:2px;padding:8px 10px}
+.badge .new{font:var(--t-micro) var(--f-body);background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent);border-radius:var(--r-sm);padding:0 6px;margin-left:6px;vertical-align:2px}
 
 .metricrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin-top:10px}
 .metricrow .m{border:1px solid var(--line);border-radius:var(--r-md);padding:8px 10px;text-align:center}
 .metricrow .m b{display:block;font:var(--t-h2) var(--f-body);font-stretch:87.5%;font-variant-numeric:tabular-nums}
 .metricrow .m span{font:var(--t-micro) var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .caret{flex:0 0 auto;color:var(--ink-3);font-size:13px;line-height:1.6;user-select:none}
-.stepcard{margin-top:10px}
-.stepcard[data-state="done"]{border-color:var(--ok)}
-.stepcard[data-state="now"]{border-color:var(--accent)}
-.stepn{flex:0 0 30px;height:30px;border-radius:var(--r-pill);display:grid;place-items:center;font:var(--t-small) var(--f-body);font-variant-numeric:tabular-nums;background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line-2)}
-.stepn[data-state="done"]{background:var(--ok);color:var(--surface);border-color:var(--ok)}
-.stepn[data-state="now"]{background:var(--fill);color:var(--on-fill);border-color:var(--on-fill)}
+/* Paso del plan: el estado va por forma (direccion-v3 §5), nunca solo por color: hecho = ✓ sobre
+   `--ok-soft`; actual = número sobre petróleo y borde de 2 px en la tarjeta; pendiente = número con borde. */
+.stepcard{margin-top:10px;border-radius:var(--r-md)}
+.stepcard[data-state="now"]{border:2px solid var(--accent);padding:calc(var(--s5) - 1px)}
+.stepn{flex:0 0 28px;width:28px;height:28px;border-radius:var(--r-pill);display:grid;place-items:center;font:var(--t-small) var(--f-body);font-weight:600;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink-2);border:1.5px solid var(--border-control)}
+.stepn[data-state="done"]{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.stepn[data-state="now"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 
 /* ---------- arranque ---------- */
 /* La app se pinta cuando su ruta ha bajado; hasta entonces manda esto. */
@@ -415,7 +463,7 @@ body.onboarding{overflow:hidden}
     min-height:44px
   }
   .btn{padding:11px 16px}
-  .btn.small{min-height:44px;padding:10px 14px;font-size:13.5px}
+  .btn.pe,.btn.small{min-height:44px;padding:10px 14px}
   .chip{padding:7px 11px;font-size:11.5px}
   button.chip{min-height:38px}
   .dcell{width:44px;height:44px;border-radius:var(--r-md);font-size:13px}
@@ -434,11 +482,14 @@ body.onboarding{overflow:hidden}
 /* Listas de una línea para elegir mazo o modo: más rápidas de leer que una
    fila de botones, y cada una es un objetivo grande de por sí. */
 .listilla{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+/* Fila-tarjeta (direccion-v3 §5). La actual (`aria-current`; `aria-pressed` y `.on` hasta que las
+   vistas migren) lleva borde de 2 px en petróleo sobre `--accent-soft` sin cambiar de alto. */
 .fila{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;
-  text-align:left;background:var(--surface-2);border:1px solid var(--line);
-  border-radius:var(--r-md);padding:11px 13px;cursor:pointer;color:var(--ink)}
-.fila:hover{border-color:var(--line-2)}
-.fila[aria-pressed="true"],.fila.on{background:var(--accent-soft);border-color:var(--accent)}
+  text-align:left;background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:var(--s3) var(--s4);cursor:pointer;color:var(--ink);transition:border-color var(--d-fast) ease}
+.fila:is([aria-current="true"],[aria-pressed="true"],.on){background:var(--accent-soft);border:2px solid var(--accent);padding:calc(var(--s3) - 1px) calc(var(--s4) - 1px)}
+.fila:is([aria-current="true"],[aria-pressed="true"],.on) .fila-n{color:var(--ink-2)}
+@media (hover:hover) and (pointer:fine){.fila:where(:not([aria-current="true"],[aria-pressed="true"],.on)):hover{border-color:var(--border-control)}}
 .fila-t{font-weight:600;font-size:14.5px}
 .fila-n{grid-column:1;font-size:12px;color:var(--ink-3);line-height:1.4}
 .fila .chip,.fila-ir{grid-row:1 / span 2;align-self:center}
@@ -474,7 +525,7 @@ body.onboarding{overflow:hidden}
 .sesion{display:flex;flex-direction:column;gap:14px;min-height:min(560px,72vh);max-width:620px;margin:0 auto;overflow:hidden}
 .ses-cab{display:flex;align-items:center;gap:10px}
 .ses-barra{flex:1;height:6px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
-.ses-barra i{display:block;height:100%;background:var(--fill);box-shadow:inset 0 0 0 1px var(--on-fill);border-radius:var(--r-pill)}
+.ses-barra i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill)}
 /* Si la pregunta no cabe (cuatro opciones largas en una pantalla pequeña), se
    desplaza ESTA caja, no la página: los botones de abajo no se van nunca. */
 .ses-cuerpo{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
@@ -500,7 +551,7 @@ body.onboarding{overflow:hidden}
 
 /* Las pistas se apilan: se ve lo que ya has gastado. */
 .pistas{display:flex;flex-direction:column;gap:6px;margin-top:12px;width:100%;max-width:420px}
-.pista{font-size:13.5px;text-align:left;background:var(--fill);color:var(--on-fill);
+.pista{font-size:13.5px;text-align:left;background:var(--accent-soft);color:var(--accent-ink);
   border-radius:var(--r-md);padding:8px 11px;line-height:1.5}
 
 /* La regla de una unidad, dentro del recorrido: se lee, no se estudia de un
@@ -591,8 +642,8 @@ body.onboarding{overflow:hidden}
 .guion{display:grid;gap:8px;margin-top:10px;max-width:70ch}
 .guion p{margin:0;padding:6px 10px;border-radius:var(--r-md);line-height:1.6;transition:background .2s}
 .guion p b{font-family:var(--f-body);font-weight:600;color:var(--ink-2)}
-.guion p.viva{background:var(--fill);color:var(--on-fill)}
-.guion p.viva b{color:var(--on-fill)}
+.guion p.viva{background:var(--accent-soft);color:var(--accent-ink)}
+.guion p.viva b{color:var(--accent-ink)}
 @media (prefers-reduced-motion:reduce){.guion p{transition:none}}
 
 /* ─────────────── Landing pública /bienvenida/ (landing-y-acceso, maqueta aprobada) ───────────────
