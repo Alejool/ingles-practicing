@@ -209,3 +209,18 @@ ui: `npm run test:ui` 506 pass / 60 skip / 1 fail suelto (`entrar.spec` «dianas
 contraste: 77 parejas ≥ mínimo en los dos temas con la paleta lila.
 capturas: `docs/diseno/capturas/v5-*.png` (landing por secciones y completa, `/entrar/` y Hoy, oscuro y claro, 1366 y 390) y `v5-login-anim.webm`; script de un solo uso fuera del repo.
 issues: iconos viejos (`icon-*`, `favicon.svg`) y los de «Sendero» (`sendero*`) quedan en disco sin uso (no se borra nada); `theme-color` de las páginas públicas sigue `#18181B` aunque se elija claro.
+
+## 2026-12-09 — 4t: botón de tema y cuatro temas (decisión del dueño 2026-12-09, AC-57 a AC-63)
+- 4t.1 Spec: nota de cabecera, sección "Tema (2026-12-09)" (AC-57 a AC-63), columna Sepia en "Color (papeles)" y en la tabla de contraste (77 parejas, 0 fallos en claro, oscuro y sepia; más justas en sepia: `--line-2` sobre `--surface-3` 3,32 y `--ink-3` sobre `--surface-3` 5,15). AC-N10 y D-N1 marcados como sustituidos; 4.8/4.9 enmendadas (la parte de tema pasa a 4t; `temaCard` se queda en Ajustes).
+- 4t.2 Rojo: `tests/fichas.test.mts` (2 fallos: sin bloque sepia) y `tests/tema.test.mts` (sin `src/scripts/tema.ts`).
+- 4t.3 `global.css` con `:root[data-theme="sepia"]` (sin bloque `auto`: Automático se resuelve en script); `src/scripts/tema.ts` sin imports (la landing lo puede usar, `landing-aislada` sigue verde); `S.theme` acepta `"auto"`/`"sepia"` sin migración.
+- 4t.4 Rojo: `tests/ui/tema.spec.ts` (21 de 22 fallaban; el de "theme viejo del progreso" ya pasaba y queda de guarda).
+- 4t.5 `TemaBoton.astro` en la fila de la marca del lateral, en la barra de `/bienvenida/` y en la esquina de `/entrar/`; script de tema en el `<head>` de `Base.astro` (fuera los de cada página); la elección se guarda en `S.theme` y en la clave del aparato `ruta-b1b2-tema`, las páginas públicas solo escriben la clave; `theme-color` sigue a `--paper` también en las públicas y con Automático en vivo (cierra el pendiente anterior). `cycleTheme()` eliminado (sin uso). `navegacion.spec` ajustado: la fila de la marca ahora lleva el botón (AC-61); se comprueba el nombre en `.lbl` y el botón.
+
+### CP: 4t — 2026-12-09
+tests: `npm test` 310 pass / 0 fail; `npm run test:plan` "Plan correcto en todas las rutas."; `npm run check` 0 errores / 0 avisos; `npm run build` ok (precache esqueleto 36 · 573 KB, contenido 10 · 668 KB).
+ui: `npm run test:ui` 541 pass / 95 skip / 0 fail (tema.spec 22 pass en sus proyectos). Sin fallos sueltos en esta ejecución.
+capturas: `docs/diseno/capturas/v6-tema-hoy-{oscuro,claro,automatico,sepia}-1366.png` (Automático con el sistema en claro), `v6-tema-menu-1366.png`, `v6-tema-menu-390.png`, `v6-tema-bienvenida-sepia-1366.png` (alumno ficticio, script de un solo uso fuera del repo).
+done: [4t.1–4t.6]
+spec: AC-57 a AC-63 verdes por test (fichas, tema.test, tema.spec).
+issues: con el lateral contraído en pantallas bajas (< 820 px de alto) el lateral tiene `overflow-y:auto` y podría recortar el menú (no probado); Ajustes deja un oyente inerte por visita (`shortcut:` en settings.ts); importar una copia con otro `theme` no cambia el tema si ya hay `ruta-b1b2-tema` (manda el aparato, AC-58). Lector de pantalla real: No verificado.

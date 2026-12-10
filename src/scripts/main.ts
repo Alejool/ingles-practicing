@@ -8,7 +8,7 @@
 
 import { S } from "./state";
 import { $, el, toast } from "./dom";
-import { go, alCambiarHash, buildNav, montarLateral, montarPestañas, applyTheme, setModuleRenderer, setTutorOpener } from "./nav";
+import { go, alCambiarHash, buildNav, montarLateral, montarPestañas, montarTema, applyTheme, setModuleRenderer, setTutorOpener } from "./nav";
 import { setTrackListener, asegurarRuta, asegurarLecturas, T } from "./track";
 import { setStatsListener, marcarActividad, tickMinuto, currentDay, daysDone, streakLen } from "./progress";
 import { latir } from "./pulse";
@@ -93,6 +93,7 @@ setTrackListener(() => {
 buildNav();
 montarPestañas();
 montarLateral();
+montarTema();
 montarIndicador();
 applyTheme();
 

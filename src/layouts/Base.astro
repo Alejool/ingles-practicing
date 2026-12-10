@@ -20,11 +20,32 @@ const base = import.meta.env.BASE_URL;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Lo primero del <head>: el guardián de acceso de cada página va aquí. -->
     <slot name="head" />
+    <!--
+      Tema antes del primer pintado (rediseno-limpio AC-58, AC-59): la clave del
+      aparato y, si no hay, el theme del progreso. Automático pinta el papel del
+      sistema. Sin elección no se toca: oscuro. Misma regla que leerEleccion() y
+      papel() de src/scripts/tema.ts (lo fija tests/ui/tema.spec.ts).
+    -->
+    <script is:inline>
+      (function () {
+        try {
+          var ok = /^(dark|light|auto|sepia)$/;
+          var t = localStorage.getItem("ruta-b1b2-tema");
+          if (!ok.test(t || "")) {
+            var p = JSON.parse(localStorage.getItem("ruta-b1b2-v1") || "null");
+            t = p && p.theme;
+          }
+          if (!ok.test(t || "")) return;
+          if (t === "auto") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) { /* sin almacenamiento: oscuro, el predeterminado */ }
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Oscuro por defecto aunque el sistema pida claro (direccion-v4); nav.ts lo cambia si eliges claro. -->
+    <!-- Oscuro por defecto aunque el sistema pida claro (direccion-v4); tema.ts lo cambia al papel elegido (AC-63). -->
     <meta name="theme-color" content="#18181B" />
     <meta name="color-scheme" content="dark light" />
 

@@ -56,6 +56,21 @@
   --shadow-dialog:0 28px 56px -16px rgba(20,21,18,.30), 0 2px 8px rgba(20,21,18,.10);
   color-scheme:light;
 }
+/* Lectura cálida (AC-57, decisión del dueño 2026-12-09): papel sepia, tinta marrón y un lila más oscuro para llegar a 4.5:1 sobre sepia. */
+:root[data-theme="sepia"]{
+  --paper:#F4ECDD; --surface:#FBF6EC; --surface-2:#F8F1E4; --surface-3:#EEE5D3; --field:#FBF6EC;
+  --ink:#3B2F24; --ink-2:#584A3C; --ink-3:#6B5C4C;
+  --line:#E3D7C2; --line-2:#8A7A64;
+  --accent:#5E44C4; --accent-soft:#EEE6F3; --accent-ink:#46309C;
+  --fill:#5E44C4; --fill-hover:#4F37AE; --on-fill:#FFFFFF;
+  --art-bg:#ECE3F2; --art-2:#FBF6EC; --art-ink:#3B2F24;
+  --on-accent:#FFFFFF; --focus:#5E44C4; --scrim:rgba(59,47,36,.40);
+  --ok:#2B6334; --ok-soft:#E2EBD2; --bad:#9C3125; --bad-soft:#F6E0D5;
+  --warn:#664E00; --warn-soft:#F2E4BE;
+  --shadow:0 1px 2px rgba(59,47,36,.07), 0 10px 24px -14px rgba(59,47,36,.24);
+  --shadow-dialog:0 28px 56px -16px rgba(59,47,36,.30), 0 2px 8px rgba(59,47,36,.10);
+  color-scheme:light;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:var(--t-body) var(--f-body);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-weight:600;text-wrap:balance;margin:0;line-height:1.18}
@@ -78,6 +93,21 @@ button{font:inherit;color:inherit}
 .logo-bandera{fill:var(--marca-tinta)}
 .rail-marca{display:flex;align-items:center;gap:10px;padding:var(--s1) var(--s2) var(--s4);font:var(--t-h3) var(--f-body);font-weight:700;color:var(--ink)}
 .rail-marca .logo{width:28px;height:28px;flex:none}
+/* Botón de tema y su menú (AC-60, AC-61): en el lateral, /bienvenida/ y /entrar/. */
+.tema{position:relative;flex:none}
+.rail-marca .tema{margin-left:auto}
+.tema-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line-2);border-radius:var(--r-md);background:none;color:var(--ink-2);cursor:pointer;
+  transition:background-color var(--d-fast) ease,color var(--d-fast) ease}
+.tema-btn[aria-expanded="true"]{background:var(--surface-2);color:var(--ink)}
+.tema-menu{position:absolute;top:calc(100% + var(--s2));right:0;z-index:40;min-width:208px;padding:var(--s1);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-dialog);
+  transform-origin:top right;animation:tema-entra var(--d-base) var(--ease-out)}
+@keyframes tema-entra{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.tema-op{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:44px;padding:var(--s2) var(--s3);border:0;border-radius:var(--r-sm);background:none;color:var(--ink);font:var(--t-small) var(--f-body);text-align:left;cursor:pointer}
+.tema-op:focus-visible{outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.tema-btn:hover,.tema-op:hover{background:var(--surface-2);color:var(--ink)}}
+.tema-op svg{visibility:hidden}
+.tema-op[aria-checked="true"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.tema-op[aria-checked="true"] svg{visibility:visible}
 .rail{background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;padding:var(--s4) var(--s3)}
 @media(min-width:960px){.rail{position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden}}
 svg.i{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -113,6 +143,9 @@ svg.i-sm{width:16px;height:16px}
   .collapse{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:40px;padding:var(--s2) var(--s3);border:0;border-radius:var(--r-md);background:none;color:var(--ink-2);font:var(--t-body) var(--f-body);font-weight:500;cursor:pointer;position:relative;transition:background-color var(--d-fast) ease,color var(--d-fast) ease}
   .app[data-lateral="contraido"] .collapse svg{transform:scaleX(-1)}
   .app[data-lateral="contraido"] .rail{padding-inline:var(--s2);overflow:visible}
+  .app[data-lateral="contraido"] .rail-marca{flex-direction:column;padding-inline:0}
+  .app[data-lateral="contraido"] .rail-marca .tema{margin-left:0}
+  .app[data-lateral="contraido"] .tema-menu{right:auto;left:0;transform-origin:top left}
   /* En pantallas bajas el lateral contraído no cabe: se desplaza (los rótulos se recortan, los nombres no). */
   @media (max-height:819px){.app[data-lateral="contraido"] .rail{overflow-y:auto}}
   .app[data-lateral="contraido"] .ruta-ind{display:flex;justify-content:center;padding:0;width:52px;margin-inline:auto}
@@ -864,6 +897,11 @@ a.l-marca{color:var(--ink);text-decoration:none;min-height:44px;align-self:flex-
 .l-in{max-width:1160px;margin:0 auto;padding-inline:var(--s12)}
 .l-barra{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding-block:var(--s4)}
 .l-cuenta{display:flex;gap:var(--s2);align-items:center}
+.l-barra-der{display:flex;gap:var(--s2);align-items:center}
+.l-acceso{position:relative}
+.tema-esquina{position:absolute;top:var(--s4);right:var(--s4);z-index:2}
+/* En la barra de /bienvenida/ el botón no está en el borde: el menú se abre hacia dentro. */
+.l-barra-der .tema-menu{right:auto;left:0;transform-origin:top left}
 .l-cuenta .l-btn-quiet{text-decoration:none}
 .l-crumb{font:var(--t-small) var(--f-body);font-weight:600;color:var(--ink-2)}
 .l-lede{color:var(--ink-2);max-width:56ch}
@@ -927,6 +965,7 @@ a.l-marca{color:var(--ink);text-decoration:none;min-height:44px;align-self:flex-
 }
 @media (max-width:420px){
   .l-cuenta .l-btn{padding-inline:var(--s3)}
+  .l-barra{gap:var(--s2)}
   .l-rowcard{flex-wrap:wrap}
   .l-rowcard .l-btn{margin-left:56px}
   .l-hero-cta .l-btn{flex:1 1 100%}

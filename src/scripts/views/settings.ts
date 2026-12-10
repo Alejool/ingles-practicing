@@ -3,7 +3,8 @@
 import { S, save, replaceState } from "../state";
 import { $, el, toast } from "../dom";
 import { AI_DEF, AI_MODELS, aiCfg, aiCopy, streamAi, refreshAi, usesOwnKey } from "../ai";
-import { applyTheme, go, setTheme, temaEfectivo } from "../nav";
+import { applyTheme, go, onTheme, setTheme, temaElegido, temaEfectivo } from "../nav";
+import { OPCIONES_TEMA } from "../tema";
 import * as api from "../api";
 import { resetSyncVersion } from "../sync";
 import { pendientes, borrar, limpiarHechas, vaciar } from "../queue";
@@ -28,32 +29,28 @@ export function isStandalone(): boolean {
 }
 
 /**
- * El tema: oscuro por defecto (direccion-v4, decisión del dueño 2026-12-08) y
- * claro solo si se elige aquí. El sistema ya no decide; quien nunca eligió
- * (`S.theme` null) ve oscuro y así se marca, sin reescribir lo guardado.
+ * El tema: las mismas cuatro opciones que el botón del lateral, sincronizadas
+ * en los dos sentidos (AC-63). Quien nunca eligió (`S.theme` null) ve oscuro
+ * y así se marca, sin reescribir lo guardado.
  */
 function temaCard(): HTMLElement {
-  const OPCIONES: Array<["light" | "dark", string, string]> = [
-    ["dark", "Oscuro", "El de la app"],
-    ["light", "Claro", "Papel de día"],
-  ];
   const grupo = el("div", { class: "segmento", role: "radiogroup", "aria-label": "Tema de la aplicación" });
   const botones: HTMLElement[] = [];
 
   const pintar = () => {
-    OPCIONES.forEach(([valor], i) => {
+    OPCIONES_TEMA.forEach(([valor], i) => {
       const activo = temaEfectivo() === valor;
       botones[i].setAttribute("aria-checked", String(activo));
       botones[i].setAttribute("tabindex", activo ? "0" : "-1");
     });
-    pie.textContent = S.theme
+    pie.textContent = temaElegido()
       ? "Elegido a mano: se queda así en este dispositivo."
       : "La app se ve oscura hasta que elijas otro tema.";
   };
 
   const pie = el("p", { class: "tiny", style: "margin-top:10px" });
 
-  OPCIONES.forEach(([valor, nombre, ayuda]) => {
+  OPCIONES_TEMA.forEach(([valor, nombre, ayuda]) => {
     const b = el("button", {
       type: "button", class: "seg", role: "radio", "aria-checked": "false",
       onclick: () => { setTheme(valor); save(); pintar(); },
@@ -64,7 +61,7 @@ function temaCard(): HTMLElement {
     grupo.append(b);
   });
 
-  // Flechas para moverse entre las tres opciones, como manda un radiogroup.
+  // Flechas para moverse entre las opciones, como manda un radiogroup.
   grupo.addEventListener("keydown", (ev: KeyboardEvent) => {
     const i = botones.findIndex(b => b === document.activeElement);
     if (i < 0) return;
@@ -74,10 +71,13 @@ function temaCard(): HTMLElement {
     ev.preventDefault();
     const j = (i + salto + botones.length) % botones.length;
     (botones[j] as HTMLButtonElement).focus();
-    setTheme(OPCIONES[j][0]); save(); pintar();
+    setTheme(OPCIONES_TEMA[j][0]); save(); pintar();
   });
 
   pintar();
+  // El botón del lateral también cambia el tema. shortcut: cada visita a Ajustes deja un oyente
+  // inerte (la tarjeta se rehace); si Ajustes se repinta a menudo, añadir un `offTheme`.
+  onTheme(() => { if (grupo.isConnected) pintar(); });
   return el("div", { class: "card" },
     el("span", { class: "eyebrow" }, "Apariencia"),
     el("h3", { style: "margin:6px 0 10px" }, "Tema"),

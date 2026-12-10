@@ -5,9 +5,10 @@
  * lea o escriba el estado de la app (lo comprueba tests/landing-aislada.test.mts).
  */
 
-import { $ } from "../dom.ts";
+import { $, anunciar } from "../dom.ts";
 import { montarEntrada } from "./entrada.ts";
 import { leerMarcador, puedeEntrar } from "../cuenta-local.ts";
+import { montarTemaPublico } from "../tema.ts";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
@@ -25,6 +26,7 @@ const local = almacen();
 const conSesion = puedeEntrar(leer("ruta-b1b2-session"), local ? leerMarcador(local) : null);
 if (conSesion && !location.hash.startsWith("#acceso=")) location.replace(BASE);
 else {
+  montarTemaPublico(anunciar);
   montarEntrada();
   // Quien ya estudiaba aquí sin cuenta: su progreso sigue en este navegador (solo se lee la clave).
   if (leer("ruta-b1b2-v1")) $("#tuyo")!.hidden = false;

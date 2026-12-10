@@ -18,6 +18,7 @@ import { muestraDe } from "./muestra-datos.ts";
 import { leerMarcador, puedeEntrar } from "../cuenta-local.ts";
 import { montarTarjetas } from "./tarjetas.ts";
 import { montarUoe } from "./uoe.ts";
+import { montarTemaPublico } from "../tema.ts";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const QUIETO = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,6 +34,7 @@ function almacen(): Storage | null {
 }
 const local = almacen();
 if (puedeEntrar(leer("ruta-b1b2-session"), local ? leerMarcador(local) : null)) location.replace(BASE);
+montarTemaPublico(anunciar);
 
 const ACTIVIDADES: Record<Actividad, Montar> = {
   diag: montarDiagnostico, tarjetas: montarTarjetas, escucha: montarEscucha, uoe: montarUoe,

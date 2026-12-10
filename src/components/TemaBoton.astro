@@ -1,0 +1,20 @@
+---
+// Botón de tema con su menú de cuatro opciones (rediseno-limpio AC-60, decisión del dueño 2026-12-09).
+// El comportamiento lo pone montarMenuTema() de src/scripts/tema.ts.
+import { OPCIONES_TEMA } from "../scripts/tema";
+
+interface Props { class?: string }
+const { class: clase } = Astro.props;
+---
+<div class:list={["tema", clase]} data-tema>
+  <button class="tema-btn" type="button" aria-label="Tema" aria-haspopup="menu" aria-expanded="false" aria-controls="menuTema">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path></svg>
+  </button>
+  <div class="tema-menu" id="menuTema" role="menu" aria-label="Tema" hidden>
+    {OPCIONES_TEMA.map(([valor, nombre]) => (
+      <button class="tema-op" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-tema-valor={valor}>
+        <svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>{nombre}
+      </button>
+    ))}
+  </div>
+</div>

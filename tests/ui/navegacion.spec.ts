@@ -130,7 +130,9 @@ for (const tema of TEMAS) {
       expect(texto).not.toMatch(/IA:|créditos|Reiniciar|Tema/i);
       await expect(page.locator(".railfoot")).toHaveCount(0);
       // Marca Hito arriba del lateral (landing-y-acceso AC-33): logo decorativo y nombre.
-      await expect(page.locator(".rail .rail-marca")).toHaveText("Hito");
+      // Desde 2026-12-09 la fila de la marca lleva también el botón de tema (AC-61).
+      await expect(page.locator(".rail .rail-marca .lbl")).toHaveText("Hito");
+      await expect(page.locator(".rail .rail-marca").getByRole("button", { name: "Tema", exact: true })).toHaveCount(1);
       await expect(page.locator(".rail .rail-marca svg.logo")).toHaveAttribute("aria-hidden", "true");
       await expect(page.getByRole("button", { name: /reiniciar/i })).toHaveCount(0);
     });

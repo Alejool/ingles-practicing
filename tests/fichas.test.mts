@@ -37,7 +37,10 @@ const OSCURO = fichas(cuerpo(/^:root\s*\{/m));
 const BLOQUE_CLARO = /:root\[data-theme="light"\]\s*\{/;
 // Sin bloque claro los tests de valores fallan uno a uno (en vez de romper la carga del archivo).
 const CLARO = { ...OSCURO, ...(BLOQUE_CLARO.test(CSS) ? fichas(cuerpo(BLOQUE_CLARO)) : {}) };
-const TEMAS = { claro: CLARO, oscuro: OSCURO } as const;
+// Lectura cálida (AC-57, decisión del dueño 2026-12-09): tercer papel, por elección.
+const BLOQUE_SEPIA = /:root\[data-theme="sepia"\]\s*\{/;
+const SEPIA = { ...OSCURO, ...(BLOQUE_SEPIA.test(CSS) ? fichas(cuerpo(BLOQUE_SEPIA)) : {}) };
+const TEMAS = { claro: CLARO, oscuro: OSCURO, sepia: SEPIA } as const;
 
 /** Valor de la ficha siguiendo los alias `var(--…)` (v4 §2.2). */
 function valor(t: Record<string, string>, nombre: string): string | undefined {
@@ -64,16 +67,18 @@ function filas(titulo: string): string[][] {
 
 const fichaDe = (celda: string) => [...celda.matchAll(/`(--[\w-]+)`/g)].map((m) => m[1]);
 
-test("los colores de la tabla 'Color (papeles)' del spec, en claro y oscuro", () => {
+test("los colores de la tabla 'Color (papeles)' del spec, en claro, oscuro y sepia", () => {
   const tabla = filas("### Color (papeles)");
   assert.ok(tabla.length >= 28, `tabla de color incompleta: ${tabla.length} filas`);
-  for (const [, celda, claro, oscuro] of tabla) {
+  for (const [, celda, claro, oscuro, sepia] of tabla) {
     const nombres = fichaDe(celda);
     const vClaro = claro.split(" / ");
     const vOscuro = oscuro.split(" / ");
+    const vSepia = sepia.split(" / ");
     nombres.forEach((n, i) => {
       assert.equal(normal(valor(TEMAS.claro, n) ?? "falta"), normal(vClaro[i]), `${n} en claro`);
       assert.equal(normal(valor(TEMAS.oscuro, n) ?? "falta"), normal(vOscuro[i]), `${n} en oscuro`);
+      assert.equal(normal(valor(TEMAS.sepia, n) ?? "falta"), normal(vSepia[i]), `${n} en sepia`);
     });
   }
 });
@@ -85,6 +90,11 @@ test("paleta v5 lila: relleno, acento y foco por tema, sin lima (AC-56, landing-
   // B «crema + lila»: un lila más oscuro para llegar a 4.5:1 con blanco y sobre crema.
   for (const n of ["--fill", "--accent", "--focus"]) assert.equal(CLARO[n], "#6A4FD8", `${n} en claro`);
   assert.equal(CLARO["--on-fill"], "#FFFFFF");
+  // Lectura cálida: un lila aún más oscuro, para el papel sepia (AC-57).
+  for (const n of ["--fill", "--accent", "--focus"]) assert.equal(SEPIA[n], "#5E44C4", `${n} en sepia`);
+  assert.equal(SEPIA["--on-fill"], "#FFFFFF");
+  assert.equal(SEPIA["--paper"], "#F4ECDD");
+  assert.equal(SEPIA["--ink"], "#3B2F24");
   for (const t of Object.values(TEMAS)) assert.equal(t["--art-1"], "#B9A4FF");
   assert.doesNotMatch(CSS, /#D4F25C|#E1F785|#E6F7A0|#2C3313/i, "la lima ya no está");
 });
@@ -92,6 +102,7 @@ test("paleta v5 lila: relleno, acento y foco por tema, sin lima (AC-56, landing-
 test("oscuro por defecto: sin prefers-color-scheme ni bloque [data-theme=\"dark\"] en global.css (AC-51, AC-56)", () => {
   assert.ok(!/prefers-color-scheme/.test(CSS), "el sistema no decide el tema");
   assert.ok(!/data-theme="dark"/.test(CSS), "el oscuro es :root, no necesita bloque propio");
+  assert.ok(!/data-theme="auto"/.test(CSS), "Automático se resuelve en script a un papel (AC-57, AC-59)");
   assert.equal(OSCURO["--paper"], "#18181B");
   assert.equal(CLARO["--paper"], "#F3F0E8");
 });
@@ -119,7 +130,7 @@ test("marca Hito: manifiesto, iconos nuevos e id sin cambios (landing-y-acceso A
   assert.match(base, /apple-mobile-web-app-title" content="Hito"/);
   await readFile(new URL("../public/icons/hito.svg", import.meta.url));
   for (const t of Object.values(TEMAS)) {
-    assert.equal(t["--marca"], "#B9A4FF", "el cuadrado del logo es lila en los dos temas");
+    assert.equal(t["--marca"], "#B9A4FF", "el cuadrado del logo es lila en todos los temas");
     assert.equal(t["--marca-tinta"], "#16112B");
   }
 });
@@ -162,7 +173,7 @@ test("movimiento: --d-fast 120, --d-base 160, --d-slow 200 y --d-exit 140 ms", (
   assert.equal(CLARO["--d-exit"], "140ms");
 });
 
-test("las 77 parejas de la tabla de contraste del spec pasan su mínimo en los dos temas", () => {
+test("las 77 parejas de la tabla de contraste del spec pasan su mínimo en los tres papeles", () => {
   const tabla = filas("## Tabla de contraste (medida)");
   assert.equal(tabla.length, 77);
   for (const [texto, fondo, uso, min] of tabla) {
@@ -182,7 +193,8 @@ test("las 77 parejas de la tabla de contraste del spec pasan su mínimo en los d
 // ── 2.3: reglas globales (principio 10, AC-4, AC-12, AC-25, AC-31) ──
 
 const FIN_FICHAS = (() => {
-  const m = BLOQUE_CLARO.exec(CSS) ?? /:root\[data-theme="dark"\]\s*\{/.exec(CSS)!;
+  // Los bloques de fichas van seguidos (claro y luego sepia): se corta tras el último que exista.
+  const m = BLOQUE_SEPIA.exec(CSS) ?? BLOQUE_CLARO.exec(CSS) ?? /:root\[data-theme="dark"\]\s*\{/.exec(CSS)!;
   return CSS.indexOf("}", m.index) + 1;
 })();
 const CSS_SIN_FICHAS = CSS.slice(FIN_FICHAS);

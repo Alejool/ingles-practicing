@@ -1,7 +1,8 @@
-/** Módulos, navegación por hash y tema claro/oscuro. */
+/** Módulos, navegación por hash y tema (AC-57 a AC-63). */
 
-import { S } from "./state";
-import { $, $$, el } from "./dom";
+import { S, save } from "./state";
+import { $, $$, anunciar, el } from "./dom";
+import { CLAVE_TEMA, almacenLocal, leerPropia, montarMenuTema, pintarTema, type Tema } from "./tema";
 import { anotarVisita } from "./pulse";
 import { GRUPOS, grupoDe, hashDe, resolverRuta } from "./rutas";
 import type { Ruta } from "./rutas";
@@ -179,52 +180,43 @@ function pintarNav(): void {
   });
 }
 
-export type Tema = "light" | "dark" | null;
-
-/** Quién avisa a Ajustes y al botón del menú de que el tema cambió. */
-const oyentes: Array<(t: Tema) => void> = [];
-export function onTheme(fn: (t: Tema) => void): void { oyentes.push(fn); }
+/** Quién avisa a Ajustes y al botón de tema de que el tema cambió. */
+const oyentes: Array<(t: Tema | null) => void> = [];
+export function onTheme(fn: (t: Tema | null) => void): void { oyentes.push(fn); }
 
 /**
- * Lo que se ve de verdad ahora mismo: la elección, o el oscuro, que es el de la
- * app aunque el sistema pida claro (direccion-v4, decisión del dueño 2026-12-08).
- * Un `null` guardado se lee como oscuro sin reescribirse.
+ * Lo elegido: la clave de este aparato (también la escriben las páginas
+ * públicas) y, si no hay, `S.theme` (AC-58). `null` = nunca elegido.
  */
-export function temaEfectivo(): "light" | "dark" {
-  return S.theme ?? "dark";
+export function temaElegido(): Tema | null {
+  return leerPropia(almacenLocal()) ?? S.theme;
 }
 
 /**
- * La barra del navegador y la del móvil también se pintan: sin esto, en la app
- * instalada queda una franja del color anterior encima del contenido.
+ * Lo que marca el menú y Ajustes: la elección, o el oscuro, que es el de la app
+ * aunque el sistema pida claro (AC-51). Un `null` guardado no se reescribe.
  */
-function pintarBarra(): void {
-  const fondo = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
-  if (!fondo) return;
-  // Se sustituye la del HTML por la del tema que se ve.
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
-  const meta = document.createElement("meta");
-  meta.name = "theme-color";
-  meta.content = fondo;
-  document.head.append(meta);
+export function temaEfectivo(): Tema {
+  return temaElegido() ?? "dark";
 }
 
 export function applyTheme(): void {
-  if (S.theme) document.documentElement.setAttribute("data-theme", S.theme);
-  else document.documentElement.removeAttribute("data-theme");
-  pintarBarra();
-  oyentes.forEach(fn => { try { fn(S.theme); } catch { /* un oyente roto no rompe el tema */ } });
+  const t = temaElegido();
+  pintarTema(t);
+  oyentes.forEach(fn => { try { fn(t); } catch { /* un oyente roto no rompe el tema */ } });
 }
 
-/** Elegir directamente, que es lo que hace el control de Ajustes. */
+/** Elegir directamente: el botón de tema y Ajustes. */
 export function setTheme(t: Tema): void {
   S.theme = t;
+  try { localStorage.setItem(CLAVE_TEMA, t); } catch { /* modo privado: queda en S.theme */ }
   applyTheme();
 }
 
-export function cycleTheme(): Tema {
-  const order: Tema[] = [null, "light", "dark"];
-  S.theme = order[(order.indexOf(S.theme) + 1) % 3];
-  applyTheme();
-  return S.theme;
+/** Botón de tema del lateral (AC-60, AC-61). */
+export function montarTema(): void {
+  const caja = $("[data-tema]");
+  if (!caja) return;
+  const menu = montarMenuTema(caja, t => { setTheme(t); save(); }, temaEfectivo, anunciar);
+  onTheme(() => menu.pintar());
 }

@@ -7,6 +7,7 @@
  */
 
 import type { GenText, MyWord, QuizRun } from "../data/types";
+import type { Tema } from "./tema";
 
 export const KEY = "ruta-b1b2-v1";
 
@@ -68,7 +69,8 @@ export interface AppState {
   seen: string[];
   streak: { days: string[]; last: string | null };
   examDate: string | null;
-  theme: "light" | "dark" | null;
+  /** null = nunca elegido (oscuro). "auto" y "sepia" desde 2026-12-09 (AC-58), sin migración. */
+  theme: Tema | null;
   ai: AiConfig;
   /** Ya pasó por la pantalla de bienvenida: no volver a enseñarla. */
   onboarded?: boolean;
