@@ -2,7 +2,8 @@ import { test, expect } from "./fixtures.ts";
 
 /**
  * La landing funciona sin conexión una vez cargada (landing-y-acceso 3.16, AC-7):
- * service worker activo, red cortada, recarga y las cuatro actividades.
+ * service worker activo, red cortada, recarga y las cuatro actividades. Desde
+ * 2026-12-09 el formulario vive en /entrar/, que también abre sin red (AC-32).
  */
 
 test.use({
@@ -10,7 +11,7 @@ test.use({
   manejadores: { "GET /api/auth/session": () => ({ status: 200, body: { user: null, quota: null, accounts: true } }) },
 });
 
-test("cargada una vez, sin red se recarga y se juega entera; el formulario dice que hace falta red", async ({ page, context }) => {
+test("cargada una vez, sin red se recarga y se juega entera; /entrar/ abre y dice que hace falta red", async ({ page, context }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "speechSynthesis", {
       configurable: true,
@@ -37,8 +38,7 @@ test("cargada una vez, sin red se recarga y se juega entera; el formulario dice 
   // Sin red, la API tampoco responde.
   await page.route("**/api/**", (r) => r.abort("internetdisconnected"));
   await page.reload();
-  await expect(page.locator("h1")).toHaveText("Llega al B1 o al B2 en 24 semanas, con 45 minutos al día");
-  await expect(page.getByText("Sin conexión: para entrar necesitas internet.")).toBeVisible();
+  await expect(page.locator("h1")).toHaveText("Aprende inglés con 45 minutos al día");
 
   const cuerpo = page.locator("#pruebaCuerpo");
   // Diagnóstico
@@ -57,6 +57,14 @@ test("cargada una vez, sin red se recarga y se juega entera; el formulario dice 
   await cuerpo.getByRole("textbox").fill("last time I saw");
   await cuerpo.getByRole("button", { name: "Comprobar" }).click();
   await expect(cuerpo.locator(".l-fb")).toContainText("Correcta");
+
+  await expect.poll(() => page.evaluate(async () => {
+    const k = (await caches.keys()).find(n => n.endsWith("-shell"));
+    return k ? !!(await (await caches.open(k)).match("/entrar/index.html", { ignoreSearch: true })) : false;
+  })).toBe(true);
+  await page.goto("/entrar/");
+  await expect(page.locator("h1")).toHaveText("Entra a tu cuenta");
+  await expect(page.getByText("Sin conexión: para entrar necesitas internet.")).toBeVisible();
 
   await context.setOffline(false);
 });

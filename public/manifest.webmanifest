@@ -1,7 +1,7 @@
 {
-  "name": "Ruta B1 → B2 · Inglés para certificación",
-  "short_name": "Ruta B1→B2",
-  "description": "Entrenamiento interactivo de inglés B1–B2 para exámenes de certificación: diagnóstico, plan de 24 semanas, gramática, vocabulario con repetición espaciada, Use of English, writing, speaking y simulacro cronometrado.",
+  "name": "Hito · Tu guía de inglés",
+  "short_name": "Hito",
+  "description": "Tu guía para aprender, reforzar o prepararte en inglés (B1 Preliminary, B2 First, IELTS): diagnóstico, plan de 24 semanas, gramática, vocabulario con repetición espaciada, Use of English, writing, speaking y simulacro cronometrado.",
   "lang": "es",
   "dir": "ltr",
   "id": "/ruta-b1b2/",
@@ -14,33 +14,33 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#EAECF0",
-  "theme_color": "#233D4D",
+  "background_color": "#18181B",
+  "theme_color": "#18181B",
   "categories": [
     "education",
     "productivity"
   ],
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "./icons/hito-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icons/hito-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-maskable-192.png",
+      "src": "./icons/hito-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "./icons/icon-maskable-512.png",
+      "src": "./icons/hito-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -53,7 +53,7 @@
       "url": "./#vocab",
       "icons": [
         {
-          "src": "./icons/icon-192.png",
+          "src": "./icons/hito-192.png",
           "sizes": "192x192"
         }
       ]
@@ -64,7 +64,7 @@
       "url": "./#mock",
       "icons": [
         {
-          "src": "./icons/icon-192.png",
+          "src": "./icons/hito-192.png",
           "sizes": "192x192"
         }
       ]
@@ -75,7 +75,7 @@
       "url": "./#tutor",
       "icons": [
         {
-          "src": "./icons/icon-192.png",
+          "src": "./icons/hito-192.png",
           "sizes": "192x192"
         }
       ]

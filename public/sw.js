@@ -25,21 +25,24 @@ const SHELL_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icons/favicon.svg",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-192.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/hito.svg",
+  "./icons/hito-192.png",
+  "./icons/hito-512.png",
+  "./icons/hito-maskable-192.png",
+  "./icons/hito-maskable-512.png",
+  "./icons/hito-apple-touch.png"
 ];
 const CONTENT_FILES = [];
 
 const SHELL = CACHE_VERSION + "-shell";
 
-/** Página cacheada para una navegación sin red: la landing para /bienvenida y lo de dentro; la app para el resto. */
+/** Página cacheada para una navegación sin red: la landing (/bienvenida), el acceso (/entrar) y lo de dentro; la app para el resto. */
 function paginaSinRed(pathname) {
-  const landing = new URL("./bienvenida", self.location.href).pathname;
-  return pathname === landing || pathname.startsWith(landing + "/") ? "./bienvenida/index.html" : "./index.html";
+  for (const pagina of ["bienvenida", "entrar"]) {
+    const ruta = new URL("./" + pagina, self.location.href).pathname;
+    if (pathname === ruta || pathname.startsWith(ruta + "/")) return "./" + pagina + "/index.html";
+  }
+  return "./index.html";
 }
 
 self.addEventListener("install", event => {

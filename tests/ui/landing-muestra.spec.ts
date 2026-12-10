@@ -164,13 +164,15 @@ test("Use of English: una respuesta mal da «Todavía no» y la explicación", a
   await expect(cuerpo(page).locator(".l-fb")).toContainText("Todavía no");
 });
 
-test("«Entrar con tu correo» tras una actividad lleva al campo de correo", async ({ page }) => {
+// Desde 2026-12-09 la entrada vive en /entrar/ (landing-y-acceso AC-6 enmendado, AC-30).
+test("«Entrar con tu correo» tras una actividad lleva a crear cuenta en /entrar/", async ({ page }) => {
   await page.goto("/bienvenida/");
   await page.getByRole("button", { name: "Empezar Use of English" }).click();
   await cuerpo(page).getByRole("textbox").fill("x");
   await cuerpo(page).getByRole("button", { name: "Comprobar" }).click();
   await cuerpo(page).getByRole("button", { name: "Entrar con tu correo" }).click();
-  await expect(page.getByLabel("Tu correo")).toBeFocused();
+  await page.waitForURL((u) => u.pathname === "/entrar/" && u.search === "?modo=crear");
+  await expect(page.locator("h1")).toHaveText("Crea tu cuenta");
 });
 
 test("nada se guarda salvo el diagnóstico en sessionStorage; recargar empieza de cero; cero peticiones con coste", async ({ page }) => {

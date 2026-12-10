@@ -107,6 +107,37 @@ Sustituye a la fase 3 original (lateral Estudiar/Atajos con pie y cajón móvil;
   - Archivos: `tests/ui/navegacion.spec.ts`, `src/components/Rail.astro`, `src/scripts/nav.ts`, `src/styles/global.css`.
   - (2026-12-08) Dos columnas hechas y probadas solo en Hoy: Vocabulario no tiene aún regiones que repartir (las trae la fase 6, variante C) y Mi seguimiento no existe (landing-y-acceso fase 8). El tope de "≤ 2 contenedores con borde por columna" de Hoy queda para la fase 5.
 - [x] 4.7 [C] Punto de control: `npm test`, `npm run test:plan`, `npm run check`, `npm run build`, `npm run test:ui`; `caracterizacion.spec` (selectores actualizados y anotados) y `datos.spec` en verde (sin claves nuevas en el progreso; `ruta-ui-lateral` es aparte); `git diff --stat src/data` vacío; anotar en `progress.md` el corte de ids de `pulse` (`hoy`).
+
+## Fase 4b — Dirección v4 (decisión del dueño 2026-12-08)
+
+Fuente: `docs/diseno/direccion-v4.md`, AC-51 a AC-55. Va antes de 4.8: la barra superior y el botón de tema se construyen ya con las fichas v4 y con el oscuro por defecto.
+
+- [x] 4b.1 Spec a v4: tablas "Color (papeles)", "Tipografía", "Espaciado", "Radios" y "Tabla de contraste" (41 filas recalculadas + 33 de `direccion-v4.md` §8 = 74), regla de sombras (AC-5 enmendado) y AC-51 a AC-55.
+  - Archivos: `specs/rediseno-limpio/spec.md`, `specs/rediseno-limpio/tasks.md`.
+- [x] 4b.2 Test (falla primero): `tests/fichas.test.mts` con los valores v4 — `:root` oscuro y `:root[data-theme="light"]` claro contra la tabla de color (resolviendo los alias `var(--…)`), lima `--fill`/`--fill-hover`/`--on-fill`, radios 16/10/6/píldora, escala tipográfica v4, sombras v4 en tarjeta y diálogo, sin `prefers-color-scheme` en `global.css`, las 74 parejas de contraste y todo `font:` con ficha `--t-*` con familia. (AC-51 a AC-54)
+  - Archivos: `tests/fichas.test.mts`.
+- [x] 4b.3 Implementar fichas v4 en `global.css` (oscuro en `:root`, claro en `[data-theme="light"]`, sin auto-cambio por sistema), escala y aire v4 (cuerpo 17/28, márgenes 48/20, tarjeta 24 con `--shadow`, lateral 280, botón principal con borde `--accent`). Tema: `temaEfectivo()` lee `null` como oscuro (sin reescribir lo guardado), fuera el oyente de `prefers-color-scheme`; Ajustes sigue eligiendo Claro/Oscuro a mano. En `tests/ui/fixtures.ts`, opción `tema` que reproduce la elección explícita del alumno (el claro ya no sale del sistema).
+  - Archivos: `src/styles/global.css`, `src/scripts/nav.ts`, `src/scripts/views/settings.ts`, `src/layouts/Base.astro`, `tests/ui/fixtures.ts`.
+- [x] 4b.4 Test (falla primero): `tests/ui/vocabulario.spec.ts` (escritorio 1440, alumno ficticio) — (a) en cada fila de mazo el nombre está a la izquierda del chip "N hoy"/"al día" y el chip no se estira; (b) el filtro de familia elegido ("Todas") lleva `aria-pressed="true"`, fondo `--accent-soft`, borde `--accent` y nunca `--fill`. (AC-45, AC-55)
+  - Archivos: `tests/ui/vocabulario.spec.ts`.
+- [x] 4b.5 Implementar los dos arreglos: `.fila .chip` en la columna 2 (la causa: `grid-row` sin `grid-column` lo mandaba a la columna 1) y filtros de familia como botón secundario con `aria-pressed` y estilo de lo actual.
+  - Archivos: `src/styles/global.css`, `src/scripts/views/vocab.ts`.
+- [x] 4b.6 Ajustar los tests de interfaz que suponían claro por defecto o colores v3 (`componentes.spec`, `navegacion.spec`, `landing-contenido.spec`, `fuente.spec`) sin aflojar ninguna aserción de comportamiento.
+  - Archivos: `tests/ui/*.spec.ts`.
+- [x] 4b.7 [C] Punto de control: `npm test`, `npm run test:plan`, `npm run check`, `npm run build`, `npm run test:ui`; `git diff --stat src/data` vacío; capturas 1440×900 de Hoy y Vocabulario (oscuro y claro) con el alumno ficticio contra `docs/diseno/capturas/v4-*.png`; `design:accessibility-review`; anotar en `progress.md`.
+
+## Fase 4c — Paleta A/B (decisión del dueño 2026-12-09)
+
+Fuente: AC-56 y `docs/diseno/direccion-v4.md` §11. Solo valores de color; la acceso (`/bienvenida/`) se rehace en `specs/landing-y-acceso/` (fase 3b).
+
+- [x] 4c.1 Spec a la paleta A/B: nota de cabecera, AC-56, tabla "Color (papeles)" (con `--field` y `--art-*`) y tabla de contraste recalculada (74 + 3 parejas de campo = 77, 0 fallos); `direccion-v4.md` §11.
+  - Archivos: `specs/rediseno-limpio/spec.md`, `docs/diseno/direccion-v4.md`.
+- [x] 4c.2 Test (falla primero): `tests/fichas.test.mts` — relleno y acento por tema (A: lima con texto `#111111`; B: tinta `#1A1A17` con texto `#F3F0E8`), `--paper` `#18181B`, 77 parejas, `theme-color` y manifiesto `#18181B`. (AC-56)
+  - Archivos: `tests/fichas.test.mts`.
+- [x] 4c.3 Implementar las fichas A/B en `global.css` (`--field` en los campos), `Base.astro` y `manifest.webmanifest`.
+  - Archivos: `src/styles/global.css`, `src/layouts/Base.astro`, `public/manifest.webmanifest`.
+- [x] 4c.4 [C] Punto de control: `npm test`, `npm run test:plan`, `npm run check`, `npm run build`, `npm run test:ui`; capturas `docs/diseno/capturas/v5-*.png`; anotar en `progress.md`.
+
 - [ ] 4.8 Test (falla primero): `tests/ui/navegacion.spec.ts` (barra superior) — miga; orden Tutor, tema, avatar; **tema**: nombre fijo "Tema oscuro", `aria-pressed` según `temaEfectivo()`, pulsar guarda `S.theme` (`"light"`/`"dark"`) en `localStorage` sin recargar y anuncia por la región viva; Ajustes ya no tiene selector de tema (D-N1); **avatar**: inicial (nombre de perfil → correo → icono), `aria-haspopup="menu"`, menú con Mi perfil, Cuenta, Ajustes, separador, Cerrar sesión; flechas con vuelta, Inicio/Fin, Enter/Espacio, Escape devuelve el foco, Tab y clic fuera cierran. (AC-N9, AC-N10, AC-N12, AC-N18)
   - Archivos: `tests/ui/navegacion.spec.ts`.
 - [ ] 4.9 Implementar barra superior, tema y menú del avatar ("Cerrar sesión" llama a lo mismo que la vista Cuenta; Mi perfil apunta a `#perfil` cuando exista la vista de `cuenta-y-perfil`, sin tocar sus archivos). Quitar `temaCard` de Ajustes y el uso de `cycleTheme()` de la interfaz.

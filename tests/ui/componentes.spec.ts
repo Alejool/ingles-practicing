@@ -196,7 +196,7 @@ const TRANSPARENTE = "rgba(0, 0, 0, 0)";
 for (const tema of TEMAS) {
   test.describe(`componentes base (${tema})`, () => {
     // Sin duraciones: los estados se leen ya asentados (el movimiento se prueba arriba).
-    test.use({ colorScheme: tema, reducedMotion: "reduce" });
+    test.use({ tema, reducedMotion: "reduce" });
 
     test.beforeEach(async ({ page }) => {
       await montar(page, COMPONENTES);
@@ -284,10 +284,11 @@ for (const tema of TEMAS) {
       expect(await css(page, "#ins-on .new", "background-color")).toBe(await ficha(page, "--accent-soft"));
     });
 
-    test("tile y barra de dominio: cifra 28/32 y marca al 70 % con estado en texto (AC-26, AC-28)", async ({ page }) => {
-      expect(await css(page, "#tile .v", "font-size")).toBe("28px");
-      expect(await css(page, "#tile .v", "line-height")).toBe("32px");
-      expect(await css(page, "#tile .v", "font-stretch")).toBe("87.5%");
+    test("tile y barra de dominio: cifra v4 34/38 (30/34 por debajo de 960 px) y marca al 70 % con estado en texto (AC-26, AC-28, AC-54)", async ({ page }) => {
+      const estrecho = (page.viewportSize()?.width ?? 0) < 960;
+      expect(await css(page, "#tile .v", "font-size")).toBe(estrecho ? "30px" : "34px");
+      expect(await css(page, "#tile .v", "line-height")).toBe(estrecho ? "34px" : "38px");
+      expect(await css(page, "#tile .v", "font-stretch")).toBe("85%");
       expect(await css(page, "#tile .v", "font-variant-numeric")).toBe("tabular-nums");
       expect(await css(page, "#tile", "background-color")).toBe(await ficha(page, "--bg-muted"));
       expect(await css(page, "#tile .l", "text-transform")).toBe("none");
@@ -349,23 +350,29 @@ for (const tema of TEMAS) {
       }
     });
 
-    test("radios según su papel y sin sombras salvo el diálogo (AC-5, AC-25)", async ({ page }) => {
+    test("radios v4 según su papel; sombra solo en tarjetas (--shadow) y diálogo (--shadow-dialog) (AC-25, AC-53)", async ({ page }) => {
       const radios: Array<[string, string]> = [
-        ["#pri", "8px"], ["#sec", "8px"], ["#c-rep", "8px"], ["#fila", "8px"], ["#paso-act", "8px"], ["#banner", "8px"],
+        ["#pri", "10px"], ["#sec", "10px"], ["#c-rep", "10px"], ["#fila", "10px"], ["#paso-act", "10px"], ["#banner", "10px"],
         ["#ch", "6px"], ["#ins", "6px"], [".esqueleto", "6px"],
-        ["#tarjeta", "12px"], ["#tile", "12px"], ["#vacio", "12px"], ["#dlg", "12px"],
+        ["#tarjeta", "16px"], ["#tile", "16px"], ["#vacio", "16px"], ["#dlg", "16px"],
         ["#dom .bar", "999px"], ["#paso-act .stepn", "999px"],
       ];
       for (const [sel, r] of radios) expect(await css(page, sel, "border-top-left-radius"), `radio de ${sel}`).toBe(r);
       // El foco no cambia el radio del control.
       await tabHasta(page, "#pri");
-      expect(await css(page, "#pri", "border-top-left-radius")).toBe("8px");
+      expect(await css(page, "#pri", "border-top-left-radius")).toBe("10px");
 
       await page.locator("#dlg").evaluate((d) => (d as HTMLDialogElement).showModal());
       expect(await css(page, "#dlg", "box-shadow")).toBe(await ficha(page, "--shadow-dialog", "box-shadow"));
+      const sombra = await ficha(page, "--shadow", "box-shadow");
       const conSombra = await page.locator("main *:not(dialog)").evaluateAll((nodos) =>
-        nodos.filter((n) => getComputedStyle(n).boxShadow !== "none").map((n) => n.id || String(n.className)));
-      expect(conSombra, "nodos con sombra").toEqual([]);
+        nodos.filter((n) => getComputedStyle(n).boxShadow !== "none")
+          .map((n) => ({ nombre: n.id || String(n.className), tarjeta: n.classList.contains("card"), sombra: getComputedStyle(n).boxShadow })));
+      expect(conSombra.map((n) => n.nombre), "la tarjeta lleva sombra").toContain("tarjeta");
+      for (const n of conSombra) {
+        expect(n.tarjeta, `${n.nombre}: solo las tarjetas (capa 1) llevan sombra`).toBe(true);
+        expect(n.sombra, `${n.nombre}: con --shadow`).toBe(sombra);
+      }
     });
 
     test("el terracota solo rellena el botón principal, con texto negro (AC-3)", async ({ page }) => {
@@ -374,9 +381,14 @@ for (const tema of TEMAS) {
   });
 }
 
-/** Nodos de `main` que pintan `--fill`/`--fill-hover` como texto, borde, degradado o relleno de algo que no es el botón principal. */
+/**
+ * Nodos de `main` que pintan `--fill`/`--fill-hover` como texto, borde, degradado o relleno de algo que no es el botón principal.
+ * v4: en oscuro `--accent` es la misma lima que `--fill` y sí puede ser texto, trazo o barra (direccion-v4 §4), así que ese
+ * color se descuenta; en claro la lima no coincide con `--accent` y se comprueba entera.
+ */
 async function terracotaFueraDelBoton(page: Page): Promise<string[]> {
-  const fill = [await ficha(page, "--fill"), await ficha(page, "--fill-hover")];
+  const acento = await ficha(page, "--accent");
+  const fill = [await ficha(page, "--fill"), await ficha(page, "--fill-hover")].filter((c) => c !== acento);
   return page.locator("main *").evaluateAll((nodos, f) => nodos.flatMap((n) => {
     const s = getComputedStyle(n);
     const nombre = n.id || String(n.className);
@@ -405,7 +417,7 @@ const DECORATIVOS = `
 
 for (const tema of TEMAS) {
   test.describe(`resaltes sin terracota (${tema})`, () => {
-    test.use({ colorScheme: tema });
+    test.use({ tema });
 
     test("mark, .hl, .progline i.c y rellenos decorativos no usan --fill (AC-3)", async ({ page }) => {
       await montar(page, DECORATIVOS);

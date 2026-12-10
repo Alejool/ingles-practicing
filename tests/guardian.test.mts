@@ -59,8 +59,8 @@ for (const [nombre, datos] of CASOS) {
   });
 }
 
-test("enlace caducado o con error → landing con su aviso, aunque haya sesión", () => {
-  assert.equal(decide({ "ruta-b1b2-session": "tok" }, "#auth=expired"), "/bienvenida/#acceso=caducado");
-  assert.equal(decide({}, "#auth=error"), "/bienvenida/#acceso=error");
+test("enlace caducado o con error → /entrar/ con su aviso, aunque haya sesión (landing-y-acceso AC-32)", () => {
+  assert.equal(decide({ "ruta-b1b2-session": "tok" }, "#auth=expired"), "/entrar/#acceso=caducado");
+  assert.equal(decide({}, "#auth=error"), "/entrar/#acceso=error");
   assert.equal(decide({}, "#auth=tok-nuevo"), "app");
 });

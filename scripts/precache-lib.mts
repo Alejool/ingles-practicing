@@ -7,8 +7,8 @@
  *   opcional  — el contenido de las rutas y las lecturas: se guarda al usarlo.
  */
 
-/** Páginas que abren sin red: la app y la landing pública (landing-y-acceso AC-7). */
-const PAGINAS = ["./", "./index.html", "./bienvenida/", "./bienvenida/index.html", "./manifest.webmanifest"];
+/** Páginas que abren sin red: la app, la landing pública y la de acceso (landing-y-acceso AC-7, AC-32). */
+const PAGINAS = ["./", "./index.html", "./bienvenida/", "./bienvenida/index.html", "./entrar/", "./entrar/index.html", "./manifest.webmanifest"];
 
 /** El contenido de una ruta o sus lecturas: pesado y no todo el mundo lo usa. */
 export function esContenido(r: string): boolean {

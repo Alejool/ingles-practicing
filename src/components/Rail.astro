@@ -1,3 +1,6 @@
+---
+import Logo from "./Logo.astro";
+---
 <aside class="rail" id="rail">
   <!-- Sprite de iconos de línea de la app (plan N-10, R-9): solo aquí, la landing tiene el suyo. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,6 +32,7 @@
       <symbol id="i-collapse" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15M15.5 9.5 13 12l2.5 2.5"/></symbol>
     </defs>
   </svg>
+  <div class="rail-marca"><Logo /><span class="lbl">Hito</span></div>
   <div class="trackpick" id="trackPick"></div>
   <nav class="navtree" id="nav" aria-label="Menú principal"></nav>
   <div class="rail-end">

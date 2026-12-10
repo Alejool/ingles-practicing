@@ -99,6 +99,20 @@ Regla de `backend-separado` (API Node congelada desde BES 1.13): contrato y serv
   - Archivos: `scripts/precache.mts` (o `scripts/precache-lib.mts`), `public/sw.js`.
 - [x] 3.18 [C] Punto de control: `npm test`, `npm run test:plan`, `npm run check`, `npm run build`, `npm run test:ui`; AC-1 a AC-8, AC-10, AC-11 y AC-23 comprobados; `design:design-critique` y `design:accessibility-review` sobre la landing; anotar.
 
+## Fase 3b — Landing informativa y `/entrar/` aparte (decisión del dueño 2026-12-09)
+
+Fuente: nota de cabecera del spec, AC-2, AC-6, AC-23 enmendados y AC-29 a AC-32; paleta A/B de `rediseno-limpio` (AC-56). No se borra ningún archivo.
+
+- [x] 3b.1 Spec: nota de la decisión (sustituye a la de «solo acceso» del mismo día), AC-2/6/23 enmendados, AC-29 a AC-32 (con el movimiento y el no-recorte de la escena).
+  - Archivos: `specs/landing-y-acceso/spec.md`, `specs/landing-y-acceso/tasks.md`.
+- [x] 3b.2 Test (falla primero): `tests/ui/entrar.spec.ts` (página de acceso: campos, ojo, enlace, pie, `?modo=`, un relleno, contraste, foco, teclado, 320 px, escena `aria-hidden` sin recortes en 320–1920, movimiento reducido quieto); `landing-contenido.spec.ts` (barra, portada, secciones en orden, CTA a `/entrar/?modo=crear`, revelado al hacer scroll y quieto con movimiento reducido, escena sin recortes); `landing-clave`, `landing-entrada` en `/entrar/`; `landing-muestra` con «Entrar con tu correo» → `/entrar/?modo=crear`; `landing-offline` con las dos páginas; `acceso-guardia`, `tests/guardian.test.mts`, `tests/sw.test.mts`, `tests/precache.test.mts` con `/entrar/`. (AC-2 a AC-11, AC-29 a AC-32)
+  - Archivos: `tests/ui/*.spec.ts`, `tests/*.test.mts`.
+- [x] 3b.3 Implementar: `src/pages/entrar.astro` + `src/scripts/landing/acceso.ts` (entrada con `?modo=`), `src/pages/bienvenida.astro` (landing nueva con la muestra), `src/components/EscenaAcceso.astro`, `landing/main.ts` (muestra + revelado), guardián de `index.astro`, `public/sw.js`, `scripts/precache-lib.mts` y el bloque de la landing en `global.css`.
+  - Archivos: los citados.
+- [x] 3b.5 Marca Hito (AC-33, sustituye a «Sendero»): spec; test primero (`entrar.spec`, `landing-contenido.spec`, `navegacion.spec` cabecera, `tests/fichas.test.mts` manifiesto y fichas `--marca`); logo `src/components/Logo.astro`, `public/icons/hito.svg` y PNG generados fuera del repo, `manifest.webmanifest`, `Base.astro`, títulos y textos; ocho frases en la escena.
+  - Archivos: `src/components/Logo.astro`, `src/components/EscenaAcceso.astro`, `src/components/Rail.astro`, `src/pages/*.astro`, `src/layouts/Base.astro`, `public/manifest.webmanifest`, `public/icons/hito*`, `src/styles/global.css`.
+- [x] 3b.4 [C] Punto de control: `npm test`, `npm run test:plan`, `npm run check`, `npm run build`, `npm run test:ui`; capturas `v5-*` (landing por secciones, `/entrar/` y Hoy, oscuro y claro, escritorio y móvil) y vídeo `v5-login-anim.webm`.
+
 ## Fase 4 — Entrar en la app: cuenta local, subida y fusión
 
 - [ ] 4.1 Test (falla primero): `tests/ui/acceso-primera-entrada.spec.ts` — `localStorage` sembrado con `progreso-local-real.json` (sin marcador), cuenta vacía en la API simulada, `/#auth=tok`: se anotan antes y después las cifras visibles de Panel, Plan (semana y día), Gramática, Vocabulario, Mis palabras, Errores, Simulacro y Writing → iguales; el `data` del `PUT` en JSON canónico es el local canónico sin `ai`/`theme`, con solo claves opcionales conocidas de más; `ruta-b1b2-v1` sigue; `ruta-b1b2-v1-copia` existe hasta el 200 y luego no; marcador escrito. (AC-12, AC-14, AC-15)

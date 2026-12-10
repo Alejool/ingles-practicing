@@ -18,8 +18,11 @@ import { simularApi, type ApiSimulada, type Manejadores } from "./fake-api.ts";
  *   reales: tests/fixtures/alumno-ficticio.mts).
  * - Al terminar cada test falla si hubo errores de consola, excepciones de
  *   página, peticiones a `/api/**` sin simular o peticiones a terceros.
- * - Tema: `test.use({ colorScheme: "dark" })` (o `TEMAS` para recorrer los dos).
- *   Si el progreso cargado trae `theme`, ese manda, como en la app.
+ * - Tema: `test.use({ tema: "light" })` (o `TEMAS` para recorrer los dos). Desde la
+ *   dirección v4 el oscuro es el predeterminado aunque el sistema pida claro, así
+ *   que `colorScheme` ya no cambia el tema: `tema` reproduce la elección del alumno
+ *   (`theme` en el progreso sembrado y `data-theme` en el documento, para las
+ *   páginas sin la app: componentes y landing). Sin `tema` se ve el oscuro.
  */
 
 export const TEMAS = ["light", "dark"] as const;
@@ -44,13 +47,14 @@ export async function leerProgresoReal(): Promise<unknown> {
   return JSON.parse(texto);
 }
 
-type Opciones = { progresoReal: boolean; cuentaLocal: boolean; manejadores: Manejadores };
+type Opciones = { progresoReal: boolean; cuentaLocal: boolean; manejadores: Manejadores; tema: "light" | "dark" | null };
 type Fijos = { api: ApiSimulada; vigilancia: void };
 
 export const test = base.extend<Opciones & Fijos>({
   progresoReal: [false, { option: true }],
   cuentaLocal: [false, { option: true }],
   manejadores: [{}, { option: true }],
+  tema: [null, { option: true }],
 
   api: [
     async ({ page, manejadores }, use) => {
@@ -60,7 +64,7 @@ export const test = base.extend<Opciones & Fijos>({
   ],
 
   vigilancia: [
-    async ({ page, baseURL, progresoReal, cuentaLocal, api }, use) => {
+    async ({ page, baseURL, progresoReal, cuentaLocal, tema, api }, use) => {
       const errores: string[] = [];
       const terceros: string[] = [];
       const origen = new URL(baseURL ?? "").origin;
@@ -83,9 +87,22 @@ export const test = base.extend<Opciones & Fijos>({
         },
       );
 
+      if (tema) {
+        await page.addInitScript((t) => {
+          // Hay documentos (about:blank) que aún no tienen <html> al correr el script.
+          const poner = () => document.documentElement?.setAttribute("data-theme", t);
+          if (document.documentElement) poner();
+          else document.addEventListener("DOMContentLoaded", poner, { once: true });
+        }, tema);
+      }
+
       if (progresoReal || cuentaLocal) {
         const datos: Record<string, string> = { [CLAVE_CUENTA]: JSON.stringify(MARCADOR_LOCAL) };
-        if (progresoReal) datos[CLAVE_ESTADO] = JSON.stringify(await leerProgresoReal());
+        if (progresoReal) {
+          const progreso = (await leerProgresoReal()) as Record<string, unknown>;
+          // shortcut: con cuentaLocal sin progreso no hay dónde guardar la elección; la app vuelve al oscuro.
+          datos[CLAVE_ESTADO] = JSON.stringify(tema ? { ...progreso, theme: tema } : progreso);
+        }
         await page.clock.setFixedTime(HOY_FIXTURE);
         await page.route(`**${SEMILLA}`, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>semilla</title>" }));
         await page.goto(SEMILLA);

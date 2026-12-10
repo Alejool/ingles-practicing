@@ -11,6 +11,8 @@ import { clasificar } from "../scripts/precache-lib.mts";
 const BUILD = [
   "./index.html",
   "./bienvenida/index.html",
+  "./entrar/index.html",
+  "./_assets/entrar.astro_astro_type_script_index_0_lang.abc.js",
   "./sw.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
@@ -25,6 +27,11 @@ const BUILD = [
   "./_assets/reading3.abc.js",
   "./admin.html",
 ];
+
+test("/entrar/ (página y bundle) va en el esqueleto (landing-y-acceso AC-32)", () => {
+  const { esqueleto } = clasificar(BUILD);
+  for (const r of ["./entrar/", "./entrar/index.html", "./_assets/entrar.astro_astro_type_script_index_0_lang.abc.js"]) assert.ok(esqueleto.includes(r), r);
+});
 
 test("la landing (página y bundles) va en el esqueleto", () => {
   const { esqueleto } = clasificar(BUILD);

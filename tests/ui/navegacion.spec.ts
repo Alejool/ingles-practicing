@@ -27,7 +27,7 @@ const crecioHistorial = (page: Page) => page.evaluate(() => history.length - (wi
 
 for (const tema of TEMAS) {
   test.describe(`tema ${tema}`, () => {
-    test.use({ colorScheme: tema });
+    test.use({ tema });
 
     test("hitos y grupos: cinco, en orden, con etiqueta y separados ≥ 24 px", async ({ page }) => {
       await abrir(page, "#hoy");
@@ -129,6 +129,9 @@ for (const tema of TEMAS) {
       expect(texto).not.toMatch(/\p{Extended_Pictographic}/u);
       expect(texto).not.toMatch(/IA:|créditos|Reiniciar|Tema/i);
       await expect(page.locator(".railfoot")).toHaveCount(0);
+      // Marca Hito arriba del lateral (landing-y-acceso AC-33): logo decorativo y nombre.
+      await expect(page.locator(".rail .rail-marca")).toHaveText("Hito");
+      await expect(page.locator(".rail .rail-marca svg.logo")).toHaveAttribute("aria-hidden", "true");
       await expect(page.getByRole("button", { name: /reiniciar/i })).toHaveCount(0);
     });
 
@@ -223,9 +226,9 @@ test.describe("lateral contraído", () => {
   }, token);
   const columnas = (page: Page) => page.locator("#v-hoy .dos").evaluate((n) => getComputedStyle(n).gridTemplateColumns.split(" ").length);
 
-  for (const tema of TEMAS) {
+  for (const tema of TEMAS) test.describe(`tema ${tema}`, () => {
+    test.use({ tema });
     test(`contraer: 72 px, solo iconos con nombre y rótulo, filetes, aria-current (${tema})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: tema });
       await abrir(page, "#vocab");
       const boton = page.getByRole("button", { name: "Contraer menú" });
       await expect(boton).toHaveAttribute("aria-expanded", "true");
@@ -269,7 +272,7 @@ test.describe("lateral contraído", () => {
       expect(filete[0]).toBe("1px");
       expect(filete[1]).toBe(await color(page, "--border-control"));
     });
-  }
+  });
 
   test("la preferencia dura al recargar y se guarda en ruta-ui-lateral, fuera del progreso", async ({ page }) => {
     await abrir(page, "#hoy");

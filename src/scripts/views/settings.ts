@@ -3,7 +3,7 @@
 import { S, save, replaceState } from "../state";
 import { $, el, toast } from "../dom";
 import { AI_DEF, AI_MODELS, aiCfg, aiCopy, streamAi, refreshAi, usesOwnKey } from "../ai";
-import { applyTheme, go, setTheme, temaEfectivo, type Tema } from "../nav";
+import { applyTheme, go, setTheme, temaEfectivo } from "../nav";
 import * as api from "../api";
 import { resetSyncVersion } from "../sync";
 import { pendientes, borrar, limpiarHechas, vaciar } from "../queue";
@@ -28,29 +28,27 @@ export function isStandalone(): boolean {
 }
 
 /**
- * El tema, con sus tres estados de verdad.
- *
- * «Automático» no es lo mismo que «claro»: sigue al sistema, así que la app se
- * pone oscura de noche sola. Por eso son tres botones y no un interruptor.
+ * El tema: oscuro por defecto (direccion-v4, decisión del dueño 2026-12-08) y
+ * claro solo si se elige aquí. El sistema ya no decide; quien nunca eligió
+ * (`S.theme` null) ve oscuro y así se marca, sin reescribir lo guardado.
  */
 function temaCard(): HTMLElement {
-  const OPCIONES: Array<[Tema, string, string]> = [
-    [null, "Automático", "Sigue a tu sistema"],
+  const OPCIONES: Array<["light" | "dark", string, string]> = [
+    ["dark", "Oscuro", "El de la app"],
     ["light", "Claro", "Papel de día"],
-    ["dark", "Oscuro", "Para estudiar de noche"],
   ];
   const grupo = el("div", { class: "segmento", role: "radiogroup", "aria-label": "Tema de la aplicación" });
   const botones: HTMLElement[] = [];
 
   const pintar = () => {
     OPCIONES.forEach(([valor], i) => {
-      const activo = S.theme === valor;
+      const activo = temaEfectivo() === valor;
       botones[i].setAttribute("aria-checked", String(activo));
       botones[i].setAttribute("tabindex", activo ? "0" : "-1");
     });
     pie.textContent = S.theme
       ? "Elegido a mano: se queda así en este dispositivo."
-      : "Ahora mismo se ve " + (temaEfectivo() === "dark" ? "oscuro" : "claro") + ", porque es lo que pide tu sistema.";
+      : "La app se ve oscura hasta que elijas otro tema.";
   };
 
   const pie = el("p", { class: "tiny", style: "margin-top:10px" });

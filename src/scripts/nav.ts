@@ -185,10 +185,13 @@ export type Tema = "light" | "dark" | null;
 const oyentes: Array<(t: Tema) => void> = [];
 export function onTheme(fn: (t: Tema) => void): void { oyentes.push(fn); }
 
-/** Lo que se ve de verdad ahora mismo: la elección, o lo que diga el sistema. */
+/**
+ * Lo que se ve de verdad ahora mismo: la elección, o el oscuro, que es el de la
+ * app aunque el sistema pida claro (direccion-v4, decisión del dueño 2026-12-08).
+ * Un `null` guardado se lee como oscuro sin reescribirse.
+ */
 export function temaEfectivo(): "light" | "dark" {
-  if (S.theme) return S.theme;
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return S.theme ?? "dark";
 }
 
 /**
@@ -198,7 +201,7 @@ export function temaEfectivo(): "light" | "dark" {
 function pintarBarra(): void {
   const fondo = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
   if (!fondo) return;
-  // Se quitan los dos condicionales del HTML: manda la elección, no el sistema.
+  // Se sustituye la del HTML por la del tema que se ve.
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
   const meta = document.createElement("meta");
   meta.name = "theme-color";
@@ -225,9 +228,3 @@ export function cycleTheme(): Tema {
   applyTheme();
   return S.theme;
 }
-
-/* Si el tema va con el sistema y el sistema cambia (de día a noche), la barra
-   del navegador tiene que seguirlo. */
-window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
-  if (!S.theme) applyTheme();
-});

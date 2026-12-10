@@ -146,14 +146,14 @@ function pintarElegir(host: HTMLElement): void {
   const cats = el("div", { class: "row", style: "margin-top:4px" });
   const presentes = DECK_CATS.filter(([id]) => T().decks.some(x => catDe(x) === id));
   cats.append(el("button", {
-    class: "btn " + (catSel === null ? "" : "ghost") + " small", type: "button",
+    class: "btn sec small filtro", type: "button", "aria-pressed": String(catSel === null),
     onclick: () => { catSel = null; renderVocab(); },
   }, "Todas", el("span", { class: "chip", style: "margin-left:6px" }, String(T().decks.length))));
   presentes.forEach(([id, nombre]) => {
     const mazos = T().decks.filter(x => catDe(x) === id);
     const pend = mazos.reduce((n, x) => n + dueCards(x.id).length, 0);
     cats.append(el("button", {
-      class: "btn " + (catSel === id ? "" : "ghost") + " small", type: "button",
+      class: "btn sec small filtro", type: "button", "aria-pressed": String(catSel === id),
       onclick: () => {
         catSel = id;
         if (catDe(mazo()) !== id) deckSel = mazos[0].id;

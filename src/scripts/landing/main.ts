@@ -1,9 +1,11 @@
 /**
  * Entrada de la landing pública (/bienvenida/).
  *
- * No importa nada que lea o escriba el estado de la app (lo comprueba
- * tests/landing-aislada.test.mts): lo que se juega aquí vive en memoria. La
- * única excepción es el resultado del diagnóstico, en `sessionStorage`.
+ * Muestra jugable y revelado de secciones. Entrar y crear cuenta viven en
+ * /entrar/ (acceso.ts, landing-y-acceso AC-30). No importa nada que lea o
+ * escriba el estado de la app (lo comprueba tests/landing-aislada.test.mts): lo
+ * que se juega aquí vive en memoria. La única excepción es el resultado del
+ * diagnóstico, en `sessionStorage`.
  */
 
 import { $, $$, anunciar } from "../dom.ts";
@@ -11,7 +13,6 @@ import { TRACK_META } from "../../data/tracks.ts";
 import type { TrackId } from "../../data/types.ts";
 import type { Actividad, Montar, Tarjeta } from "./comun.ts";
 import { montarDiagnostico, guardadoDe } from "./diagnostico.ts";
-import { montarEntrada } from "./entrada.ts";
 import { montarEscucha } from "./escucha.ts";
 import { muestraDe } from "./muestra-datos.ts";
 import { leerMarcador, puedeEntrar } from "../cuenta-local.ts";
@@ -19,6 +20,7 @@ import { montarTarjetas } from "./tarjetas.ts";
 import { montarUoe } from "./uoe.ts";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const QUIETO = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function leer(clave: string): string | null {
   try { return localStorage.getItem(clave); } catch { return null; }
@@ -51,29 +53,38 @@ const tarjeta: Tarjeta = {
   enfocar: sel => { $<HTMLElement>(sel, prueba)?.focus({ preventScroll: true }); },
 };
 
+function irA(n: HTMLElement): void {
+  n.scrollIntoView({ block: "start", behavior: QUIETO ? "auto" : "smooth" });
+}
+
 function empezar(a: Actividad, enfocar: boolean): void {
   parar?.();
   actual = a;
   parar = ACTIVIDADES[a](tarjeta, muestraDe(ruta)) || undefined;
   if (enfocar) {
-    prueba.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    irA(prueba);
     tarjeta.enfocar("#pruebaFoco");
   }
 }
-
-const { irAlCorreo } = montarEntrada();
 
 document.querySelector(".landing")!.addEventListener("click", e => {
   const objetivo = e.target as Element;
   const probar = objetivo.closest<HTMLElement>("[data-probar]");
   if (probar) { empezar(probar.dataset.probar as Actividad, true); return; }
+  if (objetivo.closest("[data-ir-prueba]")) {
+    e.preventDefault();
+    irA(prueba);
+    prueba.focus({ preventScroll: true });
+    return;
+  }
   if (objetivo.closest("[data-otra]")) {
     const primera = $<HTMLElement>('.l-rows [data-probar="diag"]')!;
     primera.scrollIntoView({ block: "center" });
     primera.focus({ preventScroll: true });
     return;
   }
-  if (objetivo.closest("[data-ir-correo]")) irAlCorreo();
+  // Tras una actividad, «Entrar con tu correo» lleva a crear la cuenta (AC-6, enmendado 2026-12-09).
+  if (objetivo.closest("[data-ir-correo]")) location.assign(BASE + "entrar/?modo=crear");
 });
 
 $$<HTMLInputElement>('#rutaMuestra input[name="rutaMuestra"]').forEach(r => r.addEventListener("change", () => {
@@ -93,10 +104,19 @@ if (conResultado) {
   if (radio) radio.checked = true;
 }
 
-// Quien ya estudiaba aquí sin cuenta: su progreso sigue en este navegador (solo se lee la clave).
-if (leer("ruta-b1b2-v1")) $("#tuyo")!.hidden = false;
-
 empezar("diag", false);
+
+// Las secciones aparecen al entrar en pantalla (AC-31). Con movimiento reducido, o sin
+// IntersectionObserver, no se marca nada y todo se ve desde el principio.
+if (!QUIETO && "IntersectionObserver" in window) {
+  document.documentElement.classList.add("js-revela");
+  const io = new IntersectionObserver(entradas => entradas.forEach(en => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add("visto");
+    io.unobserve(en.target);
+  }), { rootMargin: "0px 0px -10% 0px" });
+  $$(".l-revela").forEach(n => io.observe(n));
+}
 
 // La landing también abre sin red una vez cargada (AC-7). El service worker guarda
 // archivos del sitio en Cache Storage, no lo que se hace en la muestra.

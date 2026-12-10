@@ -22,7 +22,7 @@ import Settings from "../components/views/Settings.astro";
 import Account from "../components/views/Account.astro";
 import Perfil from "../components/views/Perfil.astro";
 
-const title = "Ruta B1 → B2";
+const title = "Hito";
 const description =
   "Entrenamiento interactivo de inglés A2–B2 para exámenes de certificación: diagnóstico, plan diario de 120 días, gramática, vocabulario por tipo de palabra con repetición espaciada, cuaderno de palabras difíciles, Use of English, writing, speaking con dictado y corrección, biblioteca de lecturas y simulacro cronometrado.";
 ---
@@ -40,7 +40,8 @@ const description =
       var landing = base + "bienvenida/";
       if (h === "#auth=expired" || h === "#auth=error") {
         document.documentElement.dataset.acceso = "fuera";
-        location.replace(landing + "#acceso=" + (h === "#auth=expired" ? "caducado" : "error"));
+        // Los avisos viven en la página de acceso (landing-y-acceso AC-32).
+        location.replace(base + "entrar/#acceso=" + (h === "#auth=expired" ? "caducado" : "error"));
         return;
       }
       if (h.indexOf("#auth=") === 0) return;

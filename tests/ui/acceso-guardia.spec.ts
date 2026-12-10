@@ -50,7 +50,8 @@ for (const ruta of ["/", "/#plan", "/#cuenta", "/#ajustes"]) {
 test("con token se queda en la app", async ({ page }) => {
   await sembrar(page, { [SESION]: "tok-guardia" });
   await page.goto("/#plan");
-  await expect(page).toHaveURL(/\/#plan$/);
+  // `#plan` es alias de Hoy desde la fusión de vistas (rediseno-limpio AC-N4): la app lo corrige a `#hoy`.
+  await expect(page).toHaveURL(/\/#(plan|hoy)$/);
   await expect(page.locator(".app")).toBeAttached();
 });
 
@@ -79,20 +80,37 @@ test("el enlace mágico con token entra en la app", async ({ page }) => {
   await expect(page).not.toHaveURL(/bienvenida/);
 });
 
-test("enlace caducado → landing con #acceso=caducado", async ({ page }) => {
+test("enlace caducado → /entrar/ con #acceso=caducado (AC-32)", async ({ page }) => {
   await page.goto("/#auth=expired");
-  await expect(page).toHaveURL(/\/bienvenida\/#acceso=caducado$/);
+  await expect(page).toHaveURL(/\/entrar\/#acceso=caducado$/);
 });
 
-test("enlace con error → landing con #acceso=error", async ({ page }) => {
+test("enlace con error → /entrar/ con #acceso=error (AC-32)", async ({ page }) => {
   await page.goto("/#auth=error");
-  await expect(page).toHaveURL(/\/bienvenida\/#acceso=error$/);
+  await expect(page).toHaveURL(/\/entrar\/#acceso=error$/);
 });
 
 test("en la landing con token pasa a la app", async ({ page }) => {
   await sembrar(page, { [SESION]: "tok-guardia" });
   await page.goto("/bienvenida/");
   await expect(page).not.toHaveURL(/bienvenida/);
+  await expect(page.locator(".app")).toBeAttached();
+});
+
+test.describe("enlace que no sirvió con sesión abierta", () => {
+  test.use({ manejadores: { "GET /api/auth/session": () => ({ status: 200, body: { user: null, quota: null, accounts: true } }) } });
+  test("/entrar/#acceso=caducado se queda y enseña el aviso aunque haya token (AC-32)", async ({ page }) => {
+    await sembrar(page, { [SESION]: "tok-guardia" });
+    await page.goto("/entrar/#acceso=caducado");
+    await expect(page.locator("#avisoCaducado")).toBeVisible();
+    await expect(page).toHaveURL(/\/entrar\/#acceso=caducado$/);
+  });
+});
+
+test("en /entrar/ con token pasa a la app (AC-32)", async ({ page }) => {
+  await sembrar(page, { [SESION]: "tok-guardia" });
+  await page.goto("/entrar/");
+  await expect(page).not.toHaveURL(/entrar/);
   await expect(page.locator(".app")).toBeAttached();
 });
 

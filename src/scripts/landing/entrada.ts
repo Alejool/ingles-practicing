@@ -1,17 +1,18 @@
 /**
  * Entrar desde la landing (landing-y-acceso AC-8, AC-10, AC-11; cuenta-y-perfil AC-10, AC-11).
  *
- * Tres modos en el mismo formulario:
+ * Tres modos en el mismo formulario, cambiados con «Entrar sin contraseña» y el
+ * enlace del pie (landing-y-acceso AC-30, 2026-12-09):
  * - Entrar: correo + contraseña → sesión.
  * - Crear cuenta: correo + contraseña nueva → cuenta y sesión en el acto.
- * - Enlace por correo: el enlace mágico de siempre.
+ * - Enlace: el enlace mágico de siempre, sin contraseña.
  * Con sesión se va a la app por el mismo camino que el enlace (`/#auth=<token>`,
  * plan C-8). Las peticiones van sin identificador de dispositivo: entrar en la
  * landing no escribe nada en el navegador (plan K-10). Cada error se dice bajo su
  * campo, sin vaciarlo.
  */
 
-import { $, $$, anunciar, el } from "../dom.ts";
+import { $, anunciar, el } from "../dom.ts";
 import { ApiError, crearCuenta, entrarConClave, get, requestLoginLink, type SesionNueva } from "../api.ts";
 import { errorDeClaveNueva, errorDeCorreo } from "../credenciales.ts";
 
@@ -21,31 +22,23 @@ const BASE = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 type Modo = "entrar" | "crear" | "enlace";
 type Campo = "correo" | "clave";
 
-/** Qué dice y qué pide cada modo: el estudiante sabe para qué es cada campo. */
-const MODOS: Record<Modo, { explica: string; correo: string; clave: string; boton: string; ocupado: string; autocompletar: string }> = {
+/** Qué dice y qué pide cada modo. Pocas palabras: las ayudas solo donde hacen falta (AC-29). */
+const MODOS: Record<Modo, { titulo: string; correo: string; clave: string; boton: string; ocupado: string; autocompletar: string; pie: string; cambiar: string; otro: Modo }> = {
   entrar: {
-    explica: "Entra con el correo y la contraseña de tu cuenta.",
-    correo: "El correo con el que creaste tu cuenta.",
-    clave: "La que elegiste al crear la cuenta. ¿No tienes o no la recuerdas? Elige «Enlace por correo».",
-    boton: "Entrar",
-    ocupado: "Entrando…",
-    autocompletar: "current-password",
+    titulo: "Entra a tu cuenta", correo: "", clave: "",
+    boton: "Entrar", ocupado: "Entrando…", autocompletar: "current-password",
+    pie: "¿No tienes cuenta?", cambiar: "Crear cuenta", otro: "crear",
   },
   crear: {
-    explica: "Tu cuenta guarda tu progreso y te da el plan entero. Después te preguntaremos tu objetivo y tu ritmo para ordenar el plan.",
-    correo: "Será tu usuario para entrar. No lo usamos para publicidad.",
-    clave: "Mínimo 10 caracteres. Una frase que recuerdes, como «tres cafés antes del examen», es más segura que una palabra rara.",
-    boton: "Crear mi cuenta",
-    ocupado: "Creando tu cuenta…",
-    autocompletar: "new-password",
+    titulo: "Crea tu cuenta", correo: "", clave: "Mínimo 10 caracteres.",
+    boton: "Crear cuenta", ocupado: "Creando tu cuenta…", autocompletar: "new-password",
+    pie: "¿Ya tienes cuenta?", cambiar: "Entrar", otro: "entrar",
   },
   enlace: {
-    explica: "Sin contraseña: te mandamos un enlace y entras al abrirlo. Vale igual si es tu primera vez. Si creaste la cuenta con contraseña, al entrar con el enlace esa contraseña deja de valer por seguridad y seguirás entrando con enlaces.",
-    correo: "Te mandamos un enlace para entrar. Sin contraseña; vale igual si es tu primera vez.",
-    clave: "",
-    boton: "Enviarme el enlace",
-    ocupado: "Enviando el enlace…",
-    autocompletar: "off",
+    titulo: "Entra con un enlace",
+    correo: "Te mandamos un enlace para entrar. Si tenías contraseña, deja de valer.",
+    clave: "", boton: "Enviarme el enlace", ocupado: "Enviando el enlace…", autocompletar: "off",
+    pie: "¿Tienes contraseña?", cambiar: "Entrar", otro: "entrar",
   },
 };
 
@@ -54,15 +47,21 @@ const ERRORES: Record<string, [Campo, string]> = {
   bad_email: ["correo", "Ese correo no parece válido. Revísalo y vuelve a enviarlo."],
   mail_failed: ["correo", "No pudimos enviar el correo. Tu dirección sigue escrita: inténtalo otra vez en un momento."],
   too_many_links: ["correo", "Has pedido demasiados enlaces seguidos. Espera unos minutos y vuelve a intentarlo."],
-  accounts_off: ["correo", "La entrada no está disponible ahora. Las actividades de prueba siguen funcionando."],
+  accounts_off: ["correo", "La entrada no está disponible ahora. Vuelve más tarde."],
   network: ["correo", "Sin conexión: para entrar necesitas internet. Tu correo sigue escrito."],
-  email_taken: ["correo", "Ya hay una cuenta con ese correo. Elige «Entrar» si tienes contraseña, o «Enlace por correo»."],
-  invalid_credentials: ["clave", "Correo o contraseña incorrectos. Si nunca pusiste contraseña, elige «Enlace por correo»."],
-  too_many_attempts: ["clave", "Demasiados intentos seguidos. Espera unos minutos o entra con «Enlace por correo»."],
+  email_taken: ["correo", "Ya hay una cuenta con ese correo. Pulsa «Entrar» si tienes contraseña, o «Entrar sin contraseña»."],
+  invalid_credentials: ["clave", "Correo o contraseña incorrectos. Si nunca pusiste contraseña, pulsa «Entrar sin contraseña»."],
+  too_many_attempts: ["clave", "Demasiados intentos seguidos. Espera unos minutos o pulsa «Entrar sin contraseña»."],
   account_blocked: ["clave", "Esta cuenta está bloqueada. Escríbenos si crees que es un error."],
 };
 
-export function montarEntrada(): { irAlCorreo: () => void } {
+/** El buzón lo dice el servidor: solo se enlaza si es http(s). */
+function buzonSeguro(url: string | null | undefined): string {
+  const DEFECTO = "http://localhost:8025";
+  try { return url && /^https?:$/.test(new URL(url).protocol) ? url : DEFECTO; } catch { return DEFECTO; }
+}
+
+export function montarEntrada(): void {
   const form = $<HTMLFormElement>("#entrada")!;
   const campo = $<HTMLInputElement>("#lmail")!;
   const clave = $<HTMLInputElement>("#lclave")!;
@@ -71,7 +70,9 @@ export function montarEntrada(): { irAlCorreo: () => void } {
   const boton = $<HTMLButtonElement>("#lgo")!;
   const enviado = $("#enviado")!;
   const apagada = $("#avisoApagada")!;
-  const radios = $$<HTMLInputElement>('#modoEntrada input[name="modoEntrada"]');
+  const titulo = $<HTMLElement>("#t-land")!;
+  const aEnlace = $<HTMLButtonElement>("#aEnlace")!;
+  const cambiar = $<HTMLButtonElement>("#cambiarModo")!;
   let modo: Modo = "entrar";
   let ultimo = "";
 
@@ -96,22 +97,33 @@ export function montarEntrada(): { irAlCorreo: () => void } {
     error.hidden = true;
   }
 
+  function ayuda(id: string, texto: string): void {
+    const n = $(id)!;
+    n.textContent = texto;
+    n.hidden = !texto;
+  }
+
   function ponerModo(nuevo: Modo): void {
     modo = nuevo;
     const m = MODOS[modo];
-    $("#modoTx")!.textContent = m.explica;
-    $("#lmailHint")!.textContent = m.correo;
-    $("#lclaveHint")!.textContent = m.clave;
+    titulo.textContent = m.titulo;
+    ayuda("#lmailHint", m.correo);
+    ayuda("#lclaveHint", m.clave);
     boton.textContent = m.boton;
+    $("#pieTx")!.textContent = m.pie;
+    cambiar.textContent = m.cambiar;
     bloqueClave.hidden = modo === "enlace";
     clave.autocomplete = m.autocompletar as AutoFill;
+    clave.type = "password";
+    verClave.setAttribute("aria-label", "Mostrar contraseña");
+    verClave.setAttribute("aria-pressed", "false");
     limpiarError("correo");
     limpiarError("clave");
   }
 
   function apagar(): void {
     apagada.hidden = false;
-    [campo, clave, boton, verClave, ...radios].forEach(n => { n.disabled = true; });
+    [campo, clave, boton, verClave, aEnlace, cambiar].forEach(n => { n.disabled = true; });
   }
 
   function ocupado(b: HTMLButtonElement, texto: string | null): void {
@@ -148,7 +160,7 @@ export function montarEntrada(): { irAlCorreo: () => void } {
       if (r?.delivery === "mailbox") {
         // Instalación de desarrollo: el correo se queda en el buzón local, no sale a internet.
         buzon.replaceChildren("Esta instalación usa un buzón local: el correo no sale a internet. ",
-          el("a", { href: r.mailboxUrl || "http://localhost:8025", target: "_blank", rel: "noopener" }, "Abrir el buzón"));
+          el("a", { href: buzonSeguro(r.mailboxUrl), target: "_blank", rel: "noopener" }, "Abrir el buzón"));
         buzon.hidden = false;
       } else buzon.hidden = true;
       return true;
@@ -173,17 +185,33 @@ export function montarEntrada(): { irAlCorreo: () => void } {
       return;
     }
     anunciar(modo === "crear" ? "Cuenta creada. Abriendo la app…" : "Sesión iniciada. Abriendo la app…");
-    location.assign(BASE + "#auth=" + encodeURIComponent(sesion.token));
+    // replace: /entrar/ sale del historial («atrás» no vuelve a «Entrando…») y el token con él.
+    location.replace(BASE + "#auth=" + encodeURIComponent(sesion.token));
   }
 
-  radios.forEach(r => r.addEventListener("change", () => { if (r.checked) ponerModo(r.value as Modo); }));
+  /** Cambio de modo pedido por el estudiante: funde el formulario y lleva el foco al título nuevo. */
+  function irAModo(nuevo: Modo): void {
+    ponerModo(nuevo);
+    $("#avisoCaducado")!.hidden = true;
+    $("#avisoError")!.hidden = true;
+    form.classList.remove("l-cambia");
+    void form.offsetWidth; // reinicia la animación de cambio
+    form.classList.add("l-cambia");
+    titulo.focus();
+  }
+
+  // Vuelta con «atrás» desde la caché del navegador: el botón no se queda en «Entrando…».
+  addEventListener("pageshow", e => { if (e.persisted && boton.getAttribute("aria-busy")) ocupado(boton, null); });
+
+  aEnlace.addEventListener("click", () => irAModo("enlace"));
+  cambiar.addEventListener("click", () => irAModo(MODOS[modo].otro));
   campo.addEventListener("input", () => limpiarError("correo"));
   clave.addEventListener("input", () => limpiarError("clave"));
 
   verClave.addEventListener("click", () => {
     const ver = clave.type === "password";
     clave.type = ver ? "text" : "password";
-    verClave.textContent = ver ? "Ocultar" : "Mostrar";
+    verClave.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña");
     verClave.setAttribute("aria-pressed", String(ver));
   });
 
@@ -225,8 +253,9 @@ export function montarEntrada(): { irAlCorreo: () => void } {
     campo.select();
   });
 
-  // El navegador puede restaurar el modo marcado al recargar: manda lo que se ve.
-  ponerModo((radios.find(r => r.checked)?.value as Modo) || "entrar");
+  // `?modo=crear` / `?modo=enlace` abren en ese modo (desde «Crear cuenta» o «Empieza gratis» de la landing).
+  const pedido = new URLSearchParams(location.search).get("modo");
+  ponerModo(pedido === "crear" || pedido === "enlace" ? pedido : "entrar");
 
   // Vuelta desde un enlace que no sirvió (el guardián de la app trae aquí).
   const acceso = location.hash.match(/^#acceso=(caducado|error)$/)?.[1];
@@ -244,13 +273,4 @@ export function montarEntrada(): { irAlCorreo: () => void } {
     if (e instanceof ApiError && (e.code === "api_unreachable" || [404, 405, 501].includes(e.status))) apagar();
     else if (e instanceof ApiError && e.code === "network") $("#avisoRed")!.hidden = false;
   });
-
-  function irAlCorreo(): void {
-    if (campo.disabled) { apagada.focus(); return; }
-    if (form.hidden) { enviado.hidden = true; form.hidden = false; }
-    $("#t-land")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    campo.focus({ preventScroll: true });
-  }
-
-  return { irAlCorreo };
 }

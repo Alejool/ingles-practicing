@@ -1,6 +1,12 @@
 # Rediseño limpio
 
 > **Cambio 2026-12-08 — dirección v3 (decisión del dueño, `.agentflow/DECISIONS.md` "Rediseño v3: variante y ajustes"):** tras la crítica `docs/diseno/critica-2026-12.md` (26 hallazgos) y la dirección `docs/diseno/direccion-v3.md`, el dueño elige para **Hoy** la variante B ("Reloj de 45 minutos": una sola tarjeta "Ahora" con la acción principal, que en móvil queda lo más arriba posible) con el **contexto lateral de la variante A** en escritorio, y para **Vocabulario** la variante C (tabla de mazos con las cajas de Leitner 1 a 5 y filtros por estado; filas en móvil). Acepta los 7 ajustes de `direccion-v3.md` §2: radios 12 / 8 / 6 y píldora; cifra de tile a 28 px; `--warn` solo para avisos reales; barra de dominio con marca fija al 70 % y estado en texto; sin iniciales en filas; acción principal visible en el primer pantallazo del móvil; `--d-exit` 140 ms. Los fallos reales de la crítica pasan a criterios explícitos. Referencias visuales: `docs/diseno/variantes/variante-b-reloj.html` (Hoy), `variante-a-sesion.html` (columna lateral de Hoy en escritorio) y `variante-c-cuaderno.html` (Vocabulario). Detalle en la sección **Dirección v3 (2026-12-08)** (AC-25 a AC-50); las tablas de fichas de abajo quedan enmendadas donde lo indican. Los non-goals no cambian.
+
+> **Cambio 2026-12-09 — marca «Hito» y paleta v5 lila (decisión del dueño 2026-12-09; sustituye a «Sendero» y a la lima):** la app se llama **Hito**; el lateral lleva arriba el logo (cuadrado lila `#B9A4FF` con una bandera `#16112B`, fichas `--marca` / `--marca-tinta`, iguales en los dos temas) y el nombre; la pantalla de carga dice Hito. **El acento pasa a lila en todo y la lima desaparece** (botones, enlaces, foco, ítem actual, barras, filtros, ilustración). Paleta v5: **A «grafito + lila»** (oscuro, predeterminado: neutros de A sin cambios, `--fill` / `--accent` / `--focus` `#B9A4FF` con texto `#16112B`) y **B «crema + lila»** (claro: neutros de B sin cambios, `--fill` / `--accent` / `--focus` `#6A4FD8`, texto sobre relleno blanco, acento suave lila pálido `#EEE9FC`). Tablas de color y contraste enmendadas y medidas (77 parejas, 0 fallos). Detalle en `docs/diseno/direccion-v4.md` §12 y `specs/landing-y-acceso/` AC-33.
+
+> **Cambio 2026-12-09 — paleta A/B, decisión del dueño 2026-12-09:** cambian solo los valores de color de v4. El oscuro (predeterminado siempre, salvo que se elija claro) pasa a la variante **«A · Oscuro suave»** (fondo `#18181B`, tarjeta `#212125`, lima `#D4F25C` como acento, enlace, foco y relleno con texto `#111111`). El claro (solo si se elige en Ajustes, `[data-theme="light"]`) pasa a la variante **«B · Claro cálido»** (fondo `#F3F0E8`, tarjeta blanca, acento, enlace, foco y botón principal en tinta `#1A1A17` con texto `#F3F0E8`); en claro la lima solo queda como color decorativo de ilustración (`--art-1`). Se añaden `--field` (fondo de campo) y las fichas `--art-*` de la ilustración de `/bienvenida/`. Detalle en **Paleta A/B (2026-12-09)** (AC-56); tablas de color y contraste enmendadas. Desviación medida: `--line-2` de la maqueta (`#5A5A60` / `#A9A59A`) no llega a 3:1 como borde de control (2,3:1 y 2,5:1), así que se usa `#77777E` / `#858176`.
+
+> **Cambio 2026-12-08 — dirección v4, decisión del dueño 2026-12-08 (`.agentflow/DECISIONS.md` "Dirección visual v4 «Oscuro con acento»"):** el dueño rechaza la piel v3 aplicada (gris, apagada, plana, letra pequeña) y elige `docs/diseno/direccion-v4.md`: base oscura neutra, un solo acento lima `#D4F25C` como relleno con texto negro (oliva `#4A5A00` donde el claro necesita letra o trazo), capas con sombra contenida, cuerpo 17/28 y radios 16 / 10 / 6. **El tema oscuro es el predeterminado siempre, aunque el sistema pida claro**; el claro solo se ve si se elige a mano. Cambian color, elevación, tipografía, radios y espaciado; la estructura de v3 (Hoy B + contexto A, Vocabulario C, navegación) se mantiene. Detalle en la sección **Dirección v4 (2026-12-08)** (AC-51 a AC-55); las tablas de fichas, radios, tipografía y contraste de abajo quedan enmendadas a v4. Donde un criterio anterior diga "terracota" o "petróleo", léase `--fill` (lima) y `--accent` (lima en oscuro, oliva en claro).
 >
 > **Cambio 2026-11-05 — `specs/landing-y-acceso/`:** se añade una vista nueva fuera del shell, la **landing pública** (explicación, muestra jugable y entrada por correo), con las mismas reglas de tokens, tipografía y una sola acción principal. La maqueta debe incluirla antes de aplicar el rediseño.
 
@@ -37,7 +43,7 @@ La referencia visual aprobable es `docs/diseno/maqueta-rediseno.html` (Panel, Pl
 - [ ] AC-2: Cada vista tiene como máximo una acción principal con relleno terracota (`--fill`). El resto de acciones son secundarias (borde) o discretas (texto petróleo).
 - [ ] AC-3: El terracota solo aparece como relleno de esa acción principal y siempre con texto negro (`--on-fill`). Nunca como color de texto, borde, icono ni fondo decorativo.
 - [ ] AC-4: Una sola familia tipográfica (Instrument Sans, con anchura variable) y solo los tamaños de la escala de tokens. La serif desaparece de la app.
-- [ ] AC-5: No hay sombras salvo la del diálogo modal (`--shadow-dialog`). Las tarjetas se separan por borde de 1 px y espacio.
+- [ ] AC-5: ~~No hay sombras salvo la del diálogo modal (`--shadow-dialog`). Las tarjetas se separan por borde de 1 px y espacio.~~ **Enmendado v4, decisión del dueño 2026-12-08 (AC-53):** sombra solo según `direccion-v4.md` §3: `--shadow` en la capa 1 (tarjeta, tabla de mazos, selector de ruta) y `--shadow-dialog` en la capa 3 (diálogo, panel del Tutor). Nunca `box-shadow` inset para simular bordes ni sombra en rellenos decorativos.
 - [ ] AC-6: Iconos de línea de un mismo set (trazo 1,6 px, 24×24 de caja, 18 px de tamaño normal y 16 px pequeño), nunca emojis como icono.
 
 ### Contraste (medido, no estimado)
@@ -199,8 +205,24 @@ Fuente: `docs/diseno/direccion-v3.md` (fichas, estados, movimiento, tono) y `doc
 - [ ] AC-49: **Leyenda que no coincide (J7).** La leyenda del calendario de semanas (`src/scripts/views/plan.ts:388`, "Verde: hecho. Amarillo: donde estás") describe lo que se pinta: el día actual se marca por forma (borde 2 px `--accent` y `aria-current`) y la leyenda lo dice con esas palabras, sin nombres de color.
 - [ ] AC-50: **Contenido real (K2).** Lo que se muestra en Hoy y Vocabulario (títulos, bloques, minutos, mazos, número de palabras, cajas) sale de `src/data/` y del progreso guardado; con el fixture real, los números coinciden con los calculados de los datos (por ejemplo, en B1 → B2, 11 mazos y la suma de sus tarjetas). Toda maqueta o captura nueva de `docs/diseno/` usa el mismo contenido real; nada inventado.
 
+## Dirección v4 (2026-12-08)
+
+Fuente: `docs/diseno/direccion-v4.md` (v4, decisión del dueño 2026-12-08), maqueta `docs/diseno/variantes/v4-oscuro.html` y capturas `docs/diseno/capturas/v4-*.png`. Sustituye a v3 solo en color, elevación, tipografía, radios, espaciado y uso del acento. Donde choque con lo anterior, manda esta sección y las tablas enmendadas de "Design Tokens".
+
+- [ ] AC-51: **Oscuro por defecto (v4, decisión del dueño 2026-12-08).** `:root` de `global.css` lleva la paleta oscura; la clara vive solo en `:root[data-theme="light"]`. No hay `prefers-color-scheme` en `global.css`: con el sistema en claro y sin elección guardada (`S.theme` `null`) la app se ve oscura. La elección explícita (`S.theme` `"light"`/`"dark"`) sigue funcionando y se guarda igual; no hay migración de datos: un `null` guardado se lee como oscuro sin reescribirse.
+- [ ] AC-52: **Fichas v4.** Los valores de la tabla "Color (papeles)" (enmendada a v4) en los dos temas, y los alias de v3 (`--bg`, `--bg-muted`, `--bg-hover`, `--bg-active`, `--nav-active-ink`, `--border`, `--border-control`) apuntan a las fichas base según `direccion-v4.md` §2.2. La lima (`--fill`) solo rellena, con texto `--on-fill` negro; en claro nunca es texto ni trazo. El botón principal lleva borde 1 px `--accent` en los dos temas (en claro le da 7,63:1 sobre blanco).
+- [ ] AC-53: **Elevación.** `--shadow` en tarjetas (capa 1) y `--shadow-dialog` en diálogo y panel del Tutor (capa 3); sin `box-shadow` inset para simular bordes. La fila actual usa borde, no sombra.
+- [ ] AC-54: **Tipografía y aire.** Escala v4 de la tabla "Tipografía"; todo `font:` abreviado con una ficha `--t-*` nombra también la familia (`var(--f-body)`); nada de texto por debajo de 13 px en las reglas tocadas por v4. Margen de vista 48 / 20 px, relleno de tarjeta 24 px, menú lateral 280 px.
+- [ ] AC-55: **Filtros y filas de Vocabulario.** El filtro de familia elegido ("Todas" incluido) usa el estilo de lo actual (`--accent-soft`, borde `--accent`, texto `--accent-ink`, `aria-pressed="true"`), nunca `--fill`; solo la acción principal usa `--fill`. En cada fila de mazo el nombre va a la izquierda (columna 1) y el chip de "N hoy"/"al día" a la derecha, sin estirarse (amplía AC-45).
+
+## Paleta A/B (2026-12-09)
+
+Fuente: decisión del dueño 2026-12-09 sobre la maqueta aprobada de acceso (variantes «A · Oscuro suave» y «B · Claro cálido»). Sustituye los valores de color de v4; tipografía, radios, espaciado, elevación y reglas de AC-51 a AC-55 siguen igual. Descripción y derivación: `docs/diseno/direccion-v4.md` §11.
+
+- [ ] AC-56: **Paleta A/B.** `:root` lleva la variante A y `:root[data-theme="light"]` la B, con los valores de la tabla "Color (papeles)". En A la lima `#D4F25C` es a la vez `--accent`, `--focus` y `--fill` (texto `--on-fill` `#111111`); en B `--accent`, `--focus` y `--fill` son la tinta `#1A1A17` (texto `--on-fill` `#F3F0E8`) y la lima solo aparece como `--art-1` en la ilustración decorativa. Los campos usan `--field`. `theme-color` y `manifest.webmanifest` usan `#18181B`; con claro elegido, `nav.ts` pinta `--paper` (`#F3F0E8`). Todas las parejas de la tabla de contraste pasan su mínimo en los dos temas (`tests/fichas.test.mts`).
+
 ## Non-Goals
-- Cambiar la paleta v2 o añadir colores nuevos de marca.
+- Cambiar la paleta v2 o añadir colores nuevos de marca. (Superado por la dirección v4, decisión del dueño 2026-12-08: la paleta pasa a la de `direccion-v4.md`; sigue fuera de alcance añadir colores fuera de ella.)
 - Cambiar el comportamiento del selector de ruta (va en `specs/selector-de-ruta/`).
 - Reordenar, fusionar, añadir o quitar vistas o módulos. Excepciones decididas fuera de esta feature: la landing pública y Mi seguimiento las añade `specs/landing-y-acceso/`; aquí solo se maquetan. Excepciones decididas por el dueño el 2026-11-18 (solo estas): Panel + Plan diario → Hoy; Gramática + Use of English → Gramática; Vocabulario + Mis palabras → Vocabulario; Tutor pasa de vista a panel. Cada fusión junta lo que ya existe; no cambia su lógica ni su contenido.
 - Borrar el progreso o la función que lo reinicia. "Reiniciar" sale de la interfaz (AC-N16), pero `resetState()` y los datos guardados no se tocan.
@@ -216,109 +238,159 @@ Los valores exactos viven en la maqueta y pasarán a `src/styles/global.css`. Lo
 
 ### Color (papeles)
 
+**Enmendada a v4, decisión del dueño 2026-12-08 (`direccion-v4.md` §2), y a la paleta A/B, decisión del dueño 2026-12-09 (AC-56; valores de v4 en el historial de git).** El oscuro es el predeterminado (`:root`); el claro se aplica con `:root[data-theme="light"]`. Las columnas siguen en el orden Claro / Oscuro porque `tests/fichas.test.mts` las lee así. Los alias de v3 apuntan a una ficha base (`var(--…)`); aquí figura el valor al que resuelven. Valores v3 anteriores: `direccion-v4.md` §2.1, columna "Antes".
+
 | Papel | Token | Claro | Oscuro | Uso |
 |---|---|---|---|---|
-| Fondo de trabajo | `--bg` | #FFFFFF | #0B1318 | Zona de contenido, tarjetas, controles |
-| Fondo apagado | `--bg-muted` | #EAECF0 | #142630 | Lateral, tiles de cifra, hover, desactivado |
-| Hover sobre apagado | `--bg-hover` | #DDE0E6 | #1C3341 | Ítem de menú en hover |
-| Activo en lateral | `--bg-active` | #FFFFFF | #233D4D | Ítem actual, selector de ruta |
-| Tinta | `--ink` | #000000 | #F3F5F6 | Texto principal |
-| Tinta 2 | `--ink-2` | #3B4F5C | #C9D2D8 | Secundario, entradilla, menú en reposo |
-| Tinta 3 | `--ink-3` | #55656F | #B4C0C7 | Micro, ayudas, metadatos |
-| Tinta de nav activo | `--nav-active-ink` | #233D4D | #EAF3F8 | Texto del ítem actual |
-| Borde | `--border` | #D3D7DD | #2A4352 | Separadores y tarjetas (decorativo) |
-| Borde de control | `--border-control` | #74808A | #8499A5 | Bordes de controles interactivos (≥ 3:1) |
-| Acento (petróleo) | `--accent` | #233D4D | #A9CDE2 | Activo, elegido, botón discreto, barras |
-| Sobre acento | `--on-accent` | #FFFFFF | #0B1318 | Texto sobre relleno de acento |
-| Acento suave | `--accent-soft` | #DFE6EA | #2F5063 | Fondo de fila u opción elegida |
-| Tinta de acento | `--accent-ink` | #16303F | #EAF3F8 | Texto sobre acento suave |
-| Relleno principal | `--fill` | #C2703F | #C2703F | Solo la acción principal (terracota) |
-| Relleno principal hover | `--fill-hover` | #B3652F | #B3652F | Hover y pulsado de la acción principal |
-| Sobre relleno | `--on-fill` | #000000 | #000000 | Texto de la acción principal |
-| Correcto | `--ok` / `--ok-soft` | #1F6B45 / #DCEBE2 | #7FCFA0 / #1D4A3F | Chip "al día", paso hecho |
-| Aviso | `--warn` / `--warn-soft` | #6F5800 / #F2ECCB | #E2C766 / #46412B | Solo avisos reales (enmendado 2026-12-08, AC-27; antes "chip de pendientes") |
-| Error | `--bad` / `--bad-soft` | #A3352E / #F5E0DD | #F2A59A / #55303A | Errores, dominio < 70 % siempre con texto de estado (AC-28) |
-| Foco | `--focus` | #233D4D | #A9CDE2 | Anillo de 2 px, separación 2 px |
-| Velo | `--scrim` | rgba(11,19,24,.40) | rgba(0,0,0,.60) | Detrás de cajón y diálogo |
+| Fondo de vista (capa 0) | `--paper` | #F3F0E8 | #18181B | Fondo de vista, barra superior, menú lateral |
+| Tarjeta (capa 1) | `--surface` | #FFFFFF | #212125 | Tarjeta, tabla de mazos, selector de ruta, diálogo |
+| Capa 2 | `--surface-2` | #F9F7F2 | #2A2A2F | Hover de fila, tiles dentro de tarjeta, menús |
+| Hundido | `--surface-3` | #EFEBE2 | #111113 | Pista de barras, segmentos pendientes |
+| Campo (2026-12-09) | `--field` | #FFFFFF | #18181B | Fondo de campos de texto, contraseña y área de texto |
+| Línea | `--line` | #E2DED3 | #323236 | Borde decorativo de tarjeta y separadores |
+| Línea de control | `--line-2` | #858176 | #77777E | Borde de campo, botón secundario, filtro (≥ 3:1) |
+| Fondo de trabajo (alias de `--surface`) | `--bg` | #FFFFFF | #212125 | Zona de contenido, tarjetas, controles |
+| Fondo apagado (alias de `--surface-3`) | `--bg-muted` | #EFEBE2 | #111113 | Tiles de cifra, pistas, desactivado |
+| Hover (alias de `--surface-2`) | `--bg-hover` | #F9F7F2 | #2A2A2F | Ítem de menú en hover |
+| Activo en lateral (alias de `--surface-2`) | `--bg-active` | #F9F7F2 | #2A2A2F | Ítem actual, selector de ruta |
+| Tinta | `--ink` | #1A1A17 | #F4F4F2 | Texto principal |
+| Tinta 2 | `--ink-2` | #4A4A44 | #C4C4C0 | Secundario, entradilla, menú en reposo |
+| Tinta 3 | `--ink-3` | #6B6B63 | #9A9A95 | Micro, ayudas, metadatos, marca del 70 % |
+| Tinta de nav activo (alias de `--accent-ink`) | `--nav-active-ink` | #4A33A6 | #DCD2FF | Texto del ítem actual |
+| Borde (alias de `--line`) | `--border` | #E2DED3 | #323236 | Separadores y tarjetas (decorativo) |
+| Borde de control (alias de `--line-2`) | `--border-control` | #858176 | #77777E | Bordes de controles interactivos (≥ 3:1) |
+| Acento (lila, v5) | `--accent` | #6A4FD8 | #B9A4FF | Actual, elegido, enlaces, botón discreto, barras, borde del botón principal |
+| Sobre acento | `--on-accent` | #FFFFFF | #16112B | Texto sobre relleno de acento |
+| Acento suave | `--accent-soft` | #EEE9FC | #2A2540 | Fondo de lo actual (paso, fila, ítem, filtro elegido) |
+| Tinta de acento | `--accent-ink` | #4A33A6 | #DCD2FF | Texto sobre acento suave |
+| Relleno principal (lila, v5) | `--fill` | #6A4FD8 | #B9A4FF | Solo la acción principal |
+| Relleno principal hover | `--fill-hover` | #5A40C4 | #CCBCFF | Hover de la acción principal |
+| Sobre relleno | `--on-fill` | #FFFFFF | #16112B | Texto de la acción principal |
+| Correcto | `--ok` / `--ok-soft` | #1D6B42 / #DCEFE2 | #86D7A4 / #173324 | Chip "al día", paso hecho |
+| Aviso | `--warn` / `--warn-soft` | #6E5600 / #F4ECC8 | #F0C75E / #352B12 | Solo avisos reales (AC-27) |
+| Error | `--bad` / `--bad-soft` | #A3302A / #F8E1DD | #FF9E8F / #3A1D19 | Errores, dominio < 70 % siempre con texto de estado (AC-28) |
+| Foco | `--focus` | #6A4FD8 | #B9A4FF | Anillo de 2 px, separación 2 px |
+| Velo | `--scrim` | rgba(20,21,18,.40) | rgba(0,0,0,.66) | Detrás de cajón y diálogo |
+| Marca (2026-12-09, logo Hito, igual en los dos temas) | `--marca` / `--marca-tinta` | #B9A4FF / #16112B | #B9A4FF / #16112B | Cuadrado del logo y su bandera |
+| Ilustración (2026-12-09, solo decorativa, `aria-hidden`) | `--art-bg` / `--art-1` / `--art-2` / `--art-ink` | #E9E4F7 / #B9A4FF / #FFFFFF / #1A1A17 | #212125 / #B9A4FF / #2C2C31 / #16112B | Fondo, lila, bocadillo y letra de la ilustración de la landing y `/entrar/` |
+
+Sombras (v4 §3, AC-53): `--shadow` claro `0 1px 2px rgba(20,21,18,.06), 0 10px 24px -14px rgba(20,21,18,.22)`, oscuro `0 1px 0 rgba(0,0,0,.5), 0 12px 28px -16px rgba(0,0,0,.9)`; `--shadow-dialog` claro `0 28px 56px -16px rgba(20,21,18,.30), 0 2px 8px rgba(20,21,18,.10)`, oscuro `0 28px 56px -16px rgba(0,0,0,.85), 0 2px 8px rgba(0,0,0,.6)`. `--shadow` va en la capa 1 (tarjetas) y `--shadow-dialog` en la capa 3 (diálogo, panel del Tutor).
 
 ### Tipografía
-Familia única: `"Instrument Sans", "Helvetica Neue", Arial, sans-serif` (pesos 400–700, anchura 75–100; titulares y cifras al 87,5 %). Cifras con `tabular-nums`.
+Familia única: `"Instrument Sans", "Helvetica Neue", Arial, sans-serif` (pesos 400–700, anchura 75–100; titulares y cifras al 85–87,5 %). Cifras con `tabular-nums`. **Enmendada a v4, decisión del dueño 2026-12-08 (`direccion-v4.md` §5):** las fichas son `font` abreviado sin familia, así que todo uso escribe `font: var(--t-…) var(--f-body)` (AC-54). Nada por debajo de 13 px; el cuerpo no baja de 17 px.
 
 | Paso | Token | Tamaño / interlínea | Peso | Uso |
 |---|---|---|---|---|
-| Display | `--t-display` | 32/38 (26/32 en < 960 px) | 600, ancho 87,5 % | `h1` de vista |
-| Cifra | `--t-stat` | 28/32 en todos los anchos (enmendado 2026-12-08, AC-26; antes 32/36 y 28/32 en ≤ 420 px) | 600, ancho 87,5 % | Valor de tile |
-| H2 | `--t-h2` | 20/28 | 600 | Título de tarjeta principal, diálogo |
-| H3 | `--t-h3` | 17/24 | 600 | Título de sección |
-| Cuerpo | `--t-body` | 15/24 | 400 | Texto general (16 en campos) |
-| Pequeño | `--t-small` | 13/20 | 400–600 | Ayudas, metadatos, etiquetas |
-| Micro | `--t-micro` | 12/16 | 500–600 | Grupos del lateral, chips, contadores |
+| Display | `--t-display` | 40/46 (30/36 en < 960 px) | 650, ancho 85 % | `h1` de vista (v3: 32/38) |
+| Cifra | `--t-stat` | 34/38 (30/34 en < 960 px) | 600, ancho 85 % | Valor de tile (v3: 28/32, AC-26) |
+| H2 | `--t-h2` | 22/30 | 600 | Título de bloque y diálogo (v3: 20/28) |
+| H3 | `--t-h3` | 19/28 | 600 | Título de tarjeta o sección (v3: 17/24) |
+| Cuerpo | `--t-body` | 17/28 | 400 | Texto general y campos (v3: 15/24) |
+| Pequeño | `--t-small` | 15/24 | 400–600 | Ayudas, metadatos, miga (v3: 13/20) |
+| Micro | `--t-micro` | 13/20 | 500–600 | Chips, contadores (v3: 12/16) |
 
 ### Espaciado
-Escala de 4 px: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 16, `--s5` 20, `--s6` 24, `--s8` 32, `--s10` 40, `--s12` 48. Contenido con ancho máximo de 1040 px; márgenes de vista 40/48 px en escritorio y 16 px en móvil.
+Escala de 4 px sin cambios: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 16, `--s5` 20, `--s6` 24, `--s8` 32, `--s10` 40, `--s12` 48. **Uso v4 (decisión del dueño 2026-12-08, `direccion-v4.md` §6):** margen de vista 48 px en escritorio y 20 px en móvil; 32 px entre bloques; relleno de tarjeta 24 px (32 en el paso actual); menú lateral 280 px; botón principal 48 px de alto.
 
 ### Radios
-**Enmendado 2026-12-08 (AC-25):** `--r-lg` 12 px (contenedor: tarjeta, tile, cola, diálogo, hoja), `--r-md` 8 px (control y fila: botón, campo, fila, paso, opción, selector, ítem de menú, filtro), `--r-sm` 6 px (chip, segmento de barra, foco, insignia) y `--r-pill` 999px (solo barras de progreso y avatar). Desaparece `--r-xs`.
+**Enmendado a v4, decisión del dueño 2026-12-08 (`direccion-v4.md` §6):** `--r-lg` 16 px (tarjeta, paso actual, diálogo, hoja), `--r-md` 10 px (botón, campo, tile, fila, ítem de menú), `--r-sm` 6 px (chip, foco, insignia) y `--r-pill` 999px (barras, avatar, filtros). Ningún `border-radius` de `global.css` usa otro valor que estas fichas (o `0`). Anidado: radio interior = exterior − relleno cuando el relleno es pequeño.
 
-Texto anterior, solo como referencia: `--r-lg` 14 px (tarjetas, tiles, diálogo), `--r-md` 12 px (filas, pasos, opciones, selector), `--r-sm` 8 px (botones, campos), `--r-xs` 6 px (chips). Ítems de menú e insignias, 10 px.
+Texto anterior, solo como referencia: v3 (AC-25) `--r-lg` 12 px, `--r-md` 8 px, `--r-sm` 6 px, `--r-pill` 999px; antes de v3, 14 / 12 / 8 / 6 px.
 
 ### Movimiento
 `--d-fast` 120 ms (color, borde, opacidad en hover), `--d-base` 160 ms (pulsado), `--d-slow` 200 ms (cajón, diálogo). Curvas: `--ease-out` cubic-bezier(.23,1,.32,1) para entradas y pulsado; `--ease-drawer` cubic-bezier(.32,.72,0,1) para el cajón. El diálogo entra desde escala 0,97 con opacidad, centrado. Nada supera 200 ms; con movimiento reducido, duración 0. **Añadido 2026-12-08 (AC-31):** `--d-exit` 140 ms (`ease`) para toda salida (diálogo, hoja, panel del Tutor, menú del avatar); la salida siempre es más corta que la entrada.
 
 ## Tabla de contraste (medida)
 
-Calculada con la fórmula de luminancia relativa de WCAG 2.x sobre los valores hexadecimales de los tokens leídos de `docs/diseno/maqueta-rediseno.html` (script de un solo uso, fuera del repo). Mínimo 4,5:1 para texto y 3:1 para bordes de control, foco y elementos gráficos. 35 parejas, 0 fallos. El 2026-12-08 se añaden las 6 de `docs/diseno/direccion-v3.md` §2 (medidas allí con la misma fórmula; dos repiten pareja con un uso nuevo): 41 filas.
+Calculada con la fórmula de luminancia relativa de WCAG 2.x sobre los valores hexadecimales de los tokens leídos de `docs/diseno/maqueta-rediseno.html` (script de un solo uso, fuera del repo). Mínimo 4,5:1 para texto y 3:1 para bordes de control, foco y elementos gráficos. 35 parejas, 0 fallos. El 2026-12-08 se añaden las 6 de `docs/diseno/direccion-v3.md` §2 (medidas allí con la misma fórmula; dos repiten pareja con un uso nuevo): 41 filas. **Medida de nuevo con las fichas v4 (decisión del dueño 2026-12-08)**: las 41 filas anteriores se recalculan con los valores a los que resuelven los alias en v4, y se añaden las 33 parejas de `docs/diseno/direccion-v4.md` §8 (marcadas "(v4)"; varias repiten pareja con el nombre de la ficha base): 74 filas, 0 fallos. **Medida de nuevo con la paleta A/B (decisión del dueño 2026-12-09, AC-56)**: las 74 filas se recalculan y se añaden 3 parejas del campo (`--field`): 77 filas, 0 fallos. Script de un solo uso, fuera del repo.
 
 | Texto/trazo | Fondo | Uso | Mín. | Claro | Oscuro | Pasa |
 |---|---|---|---|---|---|---|
-| `--ink` | `--bg` | Texto principal | 4.5:1 | 21.00 | 17.14 | sí |
-| `--ink-2` | `--bg` | Texto secundario, entradilla | 4.5:1 | 8.54 | 12.22 | sí |
-| `--ink-3` | `--bg` | Micro, ayuda, metadatos | 4.5:1 | 6.04 | 10.09 | sí |
-| `--ink` | `--bg-muted` | Texto en lateral y tiles | 4.5:1 | 17.75 | 14.23 | sí |
-| `--ink-2` | `--bg-muted` | Menú en reposo, etiqueta de tile | 4.5:1 | 7.22 | 10.15 | sí |
-| `--ink-3` | `--bg-muted` | Grupo del lateral, sub de tile, texto desactivado | 4.5:1 | 5.11 | 8.38 | sí |
-| `--ink` | `--bg-hover` | Menú en hover | 4.5:1 | 15.88 | 12.01 | sí |
-| `--ink-3` | `--bg-hover` | Contador del menú en hover | 4.5:1 | 4.57 | 7.07 | sí |
-| `--nav-active-ink` | `--bg-active` | Ítem de menú actual | 4.5:1 | 11.38 | 10.12 | sí |
-| `--ink-3` | `--bg-active` | Subtítulo del selector de ruta | 4.5:1 | 6.04 | 6.12 | sí |
-| `--accent` | `--bg` | Botón discreto, icono activo | 4.5:1 | 11.38 | 11.17 | sí |
-| `--accent` | `--bg-muted` | Botón discreto en hover | 4.5:1 | 9.62 | 9.27 | sí |
-| `--on-accent` | `--accent` | Filtro pulsado, insignia activa, paso actual | 4.5:1 | 11.38 | 11.17 | sí |
-| `--accent-ink` | `--accent-soft` | Chip "Activa" | 4.5:1 | 10.89 | 7.63 | sí |
-| `--ink` | `--accent-soft` | Fila u opción elegida | 4.5:1 | 16.64 | 7.84 | sí |
-| `--ink-2` | `--accent-soft` | Subtítulo de fila u opción elegida | 4.5:1 | 6.77 | 5.59 | sí |
-| `--on-fill` | `--fill` | Botón principal | 4.5:1 | 5.68 | 5.68 | sí |
-| `--on-fill` | `--fill-hover` | Botón principal en hover y pulsado | 4.5:1 | 4.82 | 4.82 | sí |
-| `--ok` | `--ok-soft` | Chip correcto, paso hecho | 4.5:1 | 5.24 | 5.39 | sí |
-| `--warn` | `--warn-soft` | Chip de aviso | 4.5:1 | 5.74 | 6.14 | sí |
-| `--bad` | `--bad-soft` | Chip de error | 4.5:1 | 5.34 | 5.68 | sí |
-| `--ink` | `--bad-soft` | Título del banner de error | 4.5:1 | 16.59 | 10.27 | sí |
-| `--ink-2` | `--bad-soft` | Detalle del banner de error | 4.5:1 | 6.75 | 7.32 | sí |
-| `--bad` | `--bg` | Mensaje de error de campo | 4.5:1 | 6.76 | 9.48 | sí |
-| `--border-control` | `--bg` | Borde de control | 3:1 | 4.04 | 6.32 | sí |
-| `--border-control` | `--bg-muted` | Borde de control sobre gris | 3:1 | 3.42 | 5.25 | sí |
-| `--border-control` | `--bg-active` | Borde del selector de ruta | 3:1 | 4.04 | 3.84 | sí |
-| `--focus` | `--bg` | Anillo de foco | 3:1 | 11.38 | 11.17 | sí |
-| `--focus` | `--bg-muted` | Foco sobre el lateral | 3:1 | 9.62 | 9.27 | sí |
-| `--focus` | `--bg-active` | Foco sobre el ítem actual | 3:1 | 11.38 | 6.78 | sí |
-| `--accent` | `--bg-muted` | Relleno de barra de progreso | 3:1 | 9.62 | 9.27 | sí |
-| `--bad` | `--bg-muted` | Barra con dominio < 70% | 3:1 | 5.72 | 7.87 | sí |
-| `--accent` | `--bg` | Borde de paso actual y fila elegida | 3:1 | 11.38 | 11.17 | sí |
-| `--bad` | `--bg` | Borde de campo inválido | 3:1 | 6.76 | 9.48 | sí |
-| `--ok` | `--bg` | Borde del punto de paso hecho | 3:1 | 6.47 | 10.12 | sí |
-| `--ink-3` | `--accent-soft` | Metadatos en fila o paso actual (v3, 2026-12-08) | 4.5:1 | 4.79 | 4.62 | sí |
-| `--ink-2` | `--accent-soft` | Descripción en fila actual (v3) | 4.5:1 | 6.77 | 5.59 | sí |
-| `--accent` | `--accent-soft` | Borde de la fila actual (v3) | 3:1 | 9.02 | 5.11 | sí |
-| `--nav-active-ink` | `--accent-soft` | Texto del mazo o día actual en tabla (v3) | 4.5:1 | 9.02 | 7.63 | sí |
-| `--border-control` | `--bg-muted` | Segmento o caja pendiente (v3; misma pareja que "borde de control sobre gris") | 3:1 | 3.42 | 5.25 | sí |
-| `--ink-3` | `--bg-muted` | Marca del 70 % en la barra de dominio (v3, AC-28) | 3:1 | 5.11 | 8.38 | sí |
+| `--ink` | `--bg` | Texto principal | 4.5:1 | 17.44 | 14.57 | sí |
+| `--ink-2` | `--bg` | Texto secundario, entradilla | 4.5:1 | 8.92 | 9.17 | sí |
+| `--ink-3` | `--bg` | Micro, ayuda, metadatos | 4.5:1 | 5.37 | 5.68 | sí |
+| `--ink` | `--bg-muted` | Texto en lateral y tiles | 4.5:1 | 14.66 | 17.13 | sí |
+| `--ink-2` | `--bg-muted` | Menú en reposo, etiqueta de tile | 4.5:1 | 7.50 | 10.78 | sí |
+| `--ink-3` | `--bg-muted` | Grupo del lateral, sub de tile, texto desactivado | 4.5:1 | 4.52 | 6.67 | sí |
+| `--ink` | `--bg-hover` | Menú en hover | 4.5:1 | 16.29 | 12.97 | sí |
+| `--ink-3` | `--bg-hover` | Contador del menú en hover | 4.5:1 | 5.02 | 5.05 | sí |
+| `--nav-active-ink` | `--bg-active` | Ítem de menú actual | 4.5:1 | 8.47 | 10.00 | sí |
+| `--ink-3` | `--bg-active` | Subtítulo del selector de ruta | 4.5:1 | 5.02 | 5.05 | sí |
+| `--accent` | `--bg` | Botón discreto, icono activo | 4.5:1 | 5.64 | 7.50 | sí |
+| `--accent` | `--bg-muted` | Botón discreto en hover | 4.5:1 | 4.74 | 8.82 | sí |
+| `--on-accent` | `--accent` | Filtro pulsado, insignia activa, paso actual | 4.5:1 | 5.64 | 8.54 | sí |
+| `--accent-ink` | `--accent-soft` | Chip "Activa" | 4.5:1 | 7.64 | 10.23 | sí |
+| `--ink` | `--accent-soft` | Fila u opción elegida | 4.5:1 | 14.70 | 13.27 | sí |
+| `--ink-2` | `--accent-soft` | Subtítulo de fila u opción elegida | 4.5:1 | 7.52 | 8.35 | sí |
+| `--on-fill` | `--fill` | Botón principal | 4.5:1 | 5.64 | 8.54 | sí |
+| `--on-fill` | `--fill-hover` | Botón principal en hover y pulsado | 4.5:1 | 7.08 | 10.62 | sí |
+| `--ok` | `--ok-soft` | Chip correcto, paso hecho | 4.5:1 | 5.41 | 7.99 | sí |
+| `--warn` | `--warn-soft` | Chip de aviso | 4.5:1 | 5.90 | 8.66 | sí |
+| `--bad` | `--bad-soft` | Chip de error | 4.5:1 | 5.58 | 7.69 | sí |
+| `--ink` | `--bad-soft` | Título del banner de error | 4.5:1 | 13.96 | 13.92 | sí |
+| `--ink-2` | `--bad-soft` | Detalle del banner de error | 4.5:1 | 7.14 | 8.76 | sí |
+| `--bad` | `--bg` | Mensaje de error de campo | 4.5:1 | 6.97 | 8.05 | sí |
+| `--border-control` | `--bg` | Borde de control | 3:1 | 3.89 | 3.61 | sí |
+| `--border-control` | `--bg-muted` | Borde de control sobre gris | 3:1 | 3.27 | 4.24 | sí |
+| `--border-control` | `--bg-active` | Borde del selector de ruta | 3:1 | 3.63 | 3.21 | sí |
+| `--focus` | `--bg` | Anillo de foco | 3:1 | 5.64 | 7.50 | sí |
+| `--focus` | `--bg-muted` | Foco sobre el lateral | 3:1 | 4.74 | 8.82 | sí |
+| `--focus` | `--bg-active` | Foco sobre el ítem actual | 3:1 | 5.27 | 6.68 | sí |
+| `--accent` | `--bg-muted` | Relleno de barra de progreso | 3:1 | 4.74 | 8.82 | sí |
+| `--bad` | `--bg-muted` | Barra con dominio < 70% | 3:1 | 5.86 | 9.47 | sí |
+| `--accent` | `--bg` | Borde de paso actual y fila elegida | 3:1 | 5.64 | 7.50 | sí |
+| `--bad` | `--bg` | Borde de campo inválido | 3:1 | 6.97 | 8.05 | sí |
+| `--ok` | `--bg` | Borde del punto de paso hecho | 3:1 | 6.49 | 9.37 | sí |
+| `--ink-3` | `--accent-soft` | Metadatos en fila o paso actual (v3, 2026-12-08) | 4.5:1 | 4.53 | 5.17 | sí |
+| `--ink-2` | `--accent-soft` | Descripción en fila actual (v3) | 4.5:1 | 7.52 | 8.35 | sí |
+| `--accent` | `--accent-soft` | Borde de la fila actual (v3) | 3:1 | 4.75 | 6.83 | sí |
+| `--nav-active-ink` | `--accent-soft` | Texto del mazo o día actual en tabla (v3) | 4.5:1 | 7.64 | 10.23 | sí |
+| `--border-control` | `--bg-muted` | Segmento o caja pendiente (v3; misma pareja que "borde de control sobre gris") | 3:1 | 3.27 | 4.24 | sí |
+| `--ink-3` | `--bg-muted` | Marca del 70 % en la barra de dominio (v3, AC-28) | 3:1 | 4.52 | 6.67 | sí |
+| `--ink` | `--paper` | Texto sobre fondo de vista (v4) | 4.5:1 | 15.32 | 16.09 | sí |
+| `--ink` | `--surface` | Texto en tarjeta (v4) | 4.5:1 | 17.44 | 14.57 | sí |
+| `--ink` | `--surface-2` | Texto en capa 2 / hover (v4) | 4.5:1 | 16.29 | 12.97 | sí |
+| `--ink-2` | `--paper` | Secundario en vista (v4) | 4.5:1 | 7.83 | 10.13 | sí |
+| `--ink-2` | `--surface` | Secundario en tarjeta (v4) | 4.5:1 | 8.92 | 9.17 | sí |
+| `--ink-2` | `--surface-2` | Secundario en capa 2, chip neutro (v4) | 4.5:1 | 8.33 | 8.16 | sí |
+| `--ink-3` | `--paper` | Metadatos en vista (v4) | 4.5:1 | 4.72 | 6.27 | sí |
+| `--ink-3` | `--surface` | Metadatos en tarjeta (v4) | 4.5:1 | 5.37 | 5.68 | sí |
+| `--ink-3` | `--surface-2` | Metadatos en tile (v4) | 4.5:1 | 5.02 | 5.05 | sí |
+| `--ink-3` | `--accent-soft` | Metadatos en fila actual (v4) | 4.5:1 | 4.53 | 5.17 | sí |
+| `--ink-2` | `--accent-soft` | Descripción en paso o fila actual (v4) | 4.5:1 | 7.52 | 8.35 | sí |
+| `--accent-ink` | `--accent-soft` | Texto de ítem, fila o filtro actual, chip "para hoy" (v4) | 4.5:1 | 7.64 | 10.23 | sí |
+| `--accent` | `--surface` | Enlace o botón discreto en tarjeta (v4) | 4.5:1 | 5.64 | 7.50 | sí |
+| `--accent` | `--paper` | Enlace, "ahora" del reloj (v4) | 4.5:1 | 4.95 | 8.28 | sí |
+| `--accent` | `--accent-soft` | Borde del paso, fila o filtro actual (v4) | 3:1 | 4.75 | 6.83 | sí |
+| `--on-fill` | `--fill` | Botón principal (v4) | 4.5:1 | 5.64 | 8.54 | sí |
+| `--on-fill` | `--fill-hover` | Botón principal en hover (v4) | 4.5:1 | 7.08 | 10.62 | sí |
+| `--on-accent` | `--accent` | Número sobre `--accent` relleno (v4) | 4.5:1 | 5.64 | 8.54 | sí |
+| `--line-2` | `--surface` | Borde de control en tarjeta (v4) | 3:1 | 3.89 | 3.61 | sí |
+| `--line-2` | `--paper` | Borde de control en vista (v4) | 3:1 | 3.42 | 3.99 | sí |
+| `--line-2` | `--surface-3` | Segmento pendiente del reloj (v4) | 3:1 | 3.27 | 4.24 | sí |
+| `--focus` | `--paper` | Anillo de foco en vista (v4) | 3:1 | 4.95 | 8.28 | sí |
+| `--focus` | `--surface` | Anillo de foco en tarjeta (v4) | 3:1 | 5.64 | 7.50 | sí |
+| `--accent` | `--surface-3` | Barra de progreso sobre su pista (v4) | 3:1 | 4.74 | 8.82 | sí |
+| `--ink-3` | `--surface-3` | Marca del 70 % sobre la pista (v4) | 3:1 | 4.52 | 6.67 | sí |
+| `--bad` | `--surface-3` | Barra floja sobre la pista (v4) | 3:1 | 5.86 | 9.47 | sí |
+| `--ok` | `--surface` | Texto o icono correcto (v4) | 4.5:1 | 6.49 | 9.37 | sí |
+| `--ok` | `--ok-soft` | Marca de hecho, chip correcto (v4) | 4.5:1 | 5.41 | 7.99 | sí |
+| `--bad` | `--surface` | Texto "floja", error (v4) | 4.5:1 | 6.97 | 8.05 | sí |
+| `--bad` | `--bad-soft` | Chip o banner de error (v4) | 4.5:1 | 5.58 | 7.69 | sí |
+| `--warn` | `--surface` | Texto de aviso (v4) | 4.5:1 | 7.01 | 9.96 | sí |
+| `--warn` | `--warn-soft` | Chip de aviso (v4) | 4.5:1 | 5.90 | 8.66 | sí |
+| `--accent` | `--surface` | Borde del botón principal (coincide con el relleno en los dos temas desde 2026-12-09) (v4) | 3:1 | 5.64 | 7.50 | sí |
+| `--ink` | `--field` | Texto escrito en un campo (2026-12-09) | 4.5:1 | 17.44 | 16.09 | sí |
+| `--ink-3` | `--field` | Marcador de posición e icono del ojo en el campo (2026-12-09) | 4.5:1 | 5.37 | 6.27 | sí |
+| `--line-2` | `--field` | Borde del campo sobre su propio fondo (2026-12-09) | 3:1 | 3.89 | 3.99 | sí |
 
-Notas:
-- La pareja más justa es `--ink-3` sobre `--bg-hover` en claro (4,57:1). Si `--bg-hover` se oscurece, hay que volver a medir.
-- `--on-fill` sobre `--fill-hover` (4,82:1) es la segunda más justa: el hover del terracota no puede oscurecerse más sin perder AA con texto negro (#B0622F daría 4,63:1).
-- Terracota medido 2026-11-06 con la misma fórmula. Si algún día se usara `--fill` como elemento gráfico (barra, marca del día) en vez de relleno de botón: 3,12:1 sobre `--bg-muted` claro, 3,70:1 sobre blanco, 4,21:1 sobre `--bg-muted` oscuro y 5,07:1 sobre `--bg` oscuro; pasa 3:1 pero no 4,5:1, así que nunca como color de texto.
-- `--border` (#D3D7DD / #2A4352) no figura porque solo separa contenido y no delimita controles; no debe usarse como borde de un control interactivo.
+Notas (paleta A/B, 2026-12-09):
+- Las parejas más justas son `--border-control` sobre `--bg-muted` / `--surface-3` en claro (3,02:1) y `--line-2` sobre `--surface-2` en oscuro (3,21:1): si `--surface-3` se oscurece o `--line-2` se aclara (claro), o `--surface-2` se aclara (oscuro), hay que volver a medir. Por eso `--line-2` no es el de la maqueta (`#A9A59A` / `#5A5A60`, 2,5:1 y 2,3:1).
+- `--ink-3` (#6B6B63) obliga a que `--surface-3` y `--accent-soft` en claro sean casi tan claros como `--paper` (≥ 4,5:1 con los metadatos encima): el hundido y lo actual se distinguen sobre todo por el borde y el relleno de sus barras, no por el fondo.
+- Paleta v5 (lila): el lila de marca `#B9A4FF` solo da 2,0:1 sobre crema, así que en claro el acento, el foco y el relleno son `#6A4FD8` (5,64:1 con blanco encima y sobre blanco) y `#B9A4FF` queda para el logo y la ilustración (`--marca`, `--art-1`, decorativos y exentos).
+- `--line` (#E2DED3 / #323236) no figura porque solo separa contenido (1,20–1,48:1) y no delimita controles; no debe usarse como borde de un control interactivo.
 - El texto desactivado está exento de AA según WCAG, pero aun así se mide y cumple.
+- Notas de la tabla v3 (terracota, `--bg-hover` claro): sustituidas; ver el historial de git de este archivo.
 
 ## Open Questions
 - Resueltas el 2026-11-05 por el dueño: el esqueleto se aplica a todas las vistas; Ajustes y Cuenta en el pie del lateral; mismo acento en oscuro; Instrument Sans alojada en la app (`public/fonts/`, sin Google Fonts).

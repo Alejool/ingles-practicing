@@ -25,6 +25,15 @@ test("la landing y lo que cuelga de ella → bienvenida/index.html", () => {
   }
 });
 
+test("la página de acceso y lo que cuelga de ella → entrar/index.html (landing-y-acceso AC-32)", () => {
+  const sw = cargar("https://x.example/sw.js");
+  for (const p of ["/entrar", "/entrar/", "/entrar/index.html"]) {
+    assert.equal(sw.paginaSinRed(p), "./entrar/index.html", p);
+  }
+  assert.equal(sw.paginaSinRed("/entrarx/"), "./index.html");
+  assert.equal(cargar("https://x.example/ruta/sw.js").paginaSinRed("/ruta/entrar/"), "./entrar/index.html");
+});
+
 test("el resto, incluido lo que solo empieza igual → index.html", () => {
   const sw = cargar("https://x.example/sw.js");
   for (const p of ["/", "/index.html", "/bienvenidas", "/bienvenida-x/", "/otra/bienvenida/"]) {

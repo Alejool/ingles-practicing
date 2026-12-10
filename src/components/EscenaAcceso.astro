@@ -1,0 +1,55 @@
+---
+/**
+ * Escena decorativa de /bienvenida/ (landing-y-acceso AC-31): bocadillos que
+ * aparecen, uno que «escribe», frases que se relevan, círculos que giran y una
+ * forma lila flotando. Solo CSS (`.esc-*` en global.css), solo transform/opacity,
+ * quieta con movimiento reducido. `compacta`: la franja de 140 px del móvil.
+ * Todo cabe dentro del viewBox con margen y se escala con `meet`: nada se recorta
+ * a ningún ancho. Frases de la marca Hito (AC-33) en dos líneas; el bocadillo mide
+ * lo que la línea más larga, «Spanish speakers make».
+ */
+interface Props { compacta?: boolean }
+const { compacta = false } = Astro.props;
+const FRASES: Array<[string, string]> = [
+  ["Your route to B2", "starts today"],
+  ["45 minutes a day.", "That's it."],
+  ["Ready for", "Cambridge First?"],
+  ["Fix the mistakes", "Spanish speakers make"],
+  ["From B1 to B2,", "step by step"],
+  ["Brush up what", "you already know"],
+  ["You've got this.", "Keep going!"],
+  ["IELTS? We'll", "get you there"],
+];
+---
+{compacta ? (
+  <svg class="esc esc-compacta" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <circle class="esc-sol" cx="318" cy="38" r="26" />
+    <g class="esc-anillos"><circle cx="34" cy="118" r="22" /><circle cx="34" cy="118" r="12" /></g>
+    <g class="esc-pop esc-pop-1">
+      <rect class="esc-b1 esc-bocadillo" x="14" y="8" width="272" height="78" rx="20" />
+      <path class="esc-b1" d="M40 84 l-6 14 l26 -14z" />
+      {FRASES.map(([a, b]) => <text class="esc-frase esc-frase-c" y="41"><tspan x="30">{a}</tspan><tspan x="30" dy="26">{b}</tspan></text>)}
+    </g>
+    <g class="esc-pop esc-pop-2">
+      <rect class="esc-b2 esc-bocadillo" x="214" y="98" width="104" height="44" rx="18" />
+      <circle class="esc-punto" cx="242" cy="120" r="6" /><circle class="esc-punto" cx="266" cy="120" r="6" /><circle class="esc-punto" cx="290" cy="120" r="6" />
+    </g>
+    <rect class="esc-flota" x="334" y="104" width="14" height="14" rx="4" />
+  </svg>
+) : (
+  <svg class="esc" viewBox="0 0 600 788" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <circle class="esc-sol" cx="440" cy="190" r="140" />
+    <g class="esc-anillos"><circle cx="140" cy="650" r="110" /><circle cx="140" cy="650" r="64" /></g>
+    <g class="esc-pop esc-pop-1">
+      <rect class="esc-b1 esc-bocadillo" x="40" y="262" width="510" height="160" rx="40" />
+      <path class="esc-b1" d="M100 420 l-10 44 l52 -44z" />
+      {FRASES.map(([a, b]) => <text class="esc-frase" y="331"><tspan x="76">{a}</tspan><tspan x="76" dy="46">{b}</tspan></text>)}
+    </g>
+    <g class="esc-pop esc-pop-2">
+      <rect class="esc-b2 esc-bocadillo" x="320" y="500" width="210" height="110" rx="40" />
+      <path class="esc-b2" d="M480 608 l14 40 l-56 -40z" />
+      <circle class="esc-punto" cx="385" cy="555" r="12" /><circle class="esc-punto" cx="425" cy="555" r="12" /><circle class="esc-punto" cx="465" cy="555" r="12" />
+    </g>
+    <rect class="esc-flota" x="120" y="120" width="44" height="44" rx="12" />
+  </svg>
+)}

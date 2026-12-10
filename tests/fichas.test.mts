@@ -1,7 +1,8 @@
 /**
  * Fichas de src/styles/global.css contra specs/rediseno-limpio/spec.md
- * (tablas "Color (papeles)" y "Tabla de contraste") y los valores v3 del plan.
- * AC-7, AC-8, AC-25, AC-26, AC-31.
+ * (tablas "Color (papeles)" y "Tabla de contraste") y los valores v4
+ * (docs/diseno/direccion-v4.md, decisión del dueño 2026-12-08).
+ * AC-7, AC-8, AC-25, AC-31, AC-51 a AC-54 y la paleta A/B (AC-56, decisión del dueño 2026-12-09).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -31,10 +32,20 @@ function fichas(bloque: string): Record<string, string> {
   return out;
 }
 
-const CLARO = fichas(cuerpo(/^:root\s*\{/m));
-const OSCURO_SISTEMA = fichas(cuerpo(/:root:not\(\[data-theme="light"\]\)\s*\{/));
-const OSCURO_ELEGIDO = fichas(cuerpo(/:root\[data-theme="dark"\]\s*\{/));
-const TEMAS = { claro: CLARO, oscuro: { ...CLARO, ...OSCURO_ELEGIDO } } as const;
+// v4: el oscuro es el predeterminado (`:root`); el claro solo por elección (`[data-theme="light"]`).
+const OSCURO = fichas(cuerpo(/^:root\s*\{/m));
+const BLOQUE_CLARO = /:root\[data-theme="light"\]\s*\{/;
+// Sin bloque claro los tests de valores fallan uno a uno (en vez de romper la carga del archivo).
+const CLARO = { ...OSCURO, ...(BLOQUE_CLARO.test(CSS) ? fichas(cuerpo(BLOQUE_CLARO)) : {}) };
+const TEMAS = { claro: CLARO, oscuro: OSCURO } as const;
+
+/** Valor de la ficha siguiendo los alias `var(--…)` (v4 §2.2). */
+function valor(t: Record<string, string>, nombre: string): string | undefined {
+  let v: string | undefined = t[nombre];
+  let m: RegExpExecArray | null;
+  while (v && (m = /^var\((--[\w-]+)\)$/.exec(v))) v = t[m[1]];
+  return v;
+}
 
 const normal = (v: string) => v.replace(/\s+/g, "").toLowerCase();
 
@@ -55,36 +66,93 @@ const fichaDe = (celda: string) => [...celda.matchAll(/`(--[\w-]+)`/g)].map((m) 
 
 test("los colores de la tabla 'Color (papeles)' del spec, en claro y oscuro", () => {
   const tabla = filas("### Color (papeles)");
-  assert.ok(tabla.length >= 20, `tabla de color incompleta: ${tabla.length} filas`);
+  assert.ok(tabla.length >= 28, `tabla de color incompleta: ${tabla.length} filas`);
   for (const [, celda, claro, oscuro] of tabla) {
     const nombres = fichaDe(celda);
     const vClaro = claro.split(" / ");
     const vOscuro = oscuro.split(" / ");
     nombres.forEach((n, i) => {
-      assert.equal(normal(TEMAS.claro[n] ?? "falta"), normal(vClaro[i]), `${n} en claro`);
-      assert.equal(normal(TEMAS.oscuro[n] ?? "falta"), normal(vOscuro[i]), `${n} en oscuro`);
+      assert.equal(normal(valor(TEMAS.claro, n) ?? "falta"), normal(vClaro[i]), `${n} en claro`);
+      assert.equal(normal(valor(TEMAS.oscuro, n) ?? "falta"), normal(vOscuro[i]), `${n} en oscuro`);
     });
   }
 });
 
-test("terracota: --fill #C2703F, --fill-hover #B3652F y --on-fill #000000 en los dos temas", () => {
-  for (const [tema, t] of Object.entries(TEMAS)) {
-    assert.equal(t["--fill"], "#C2703F", tema);
-    assert.equal(t["--fill-hover"], "#B3652F", tema);
-    assert.equal(t["--on-fill"], "#000000", tema);
+test("paleta v5 lila: relleno, acento y foco por tema, sin lima (AC-56, landing-y-acceso AC-33)", () => {
+  // A «grafito + lila»: el lila de marca rellena, marca y enfoca, con texto casi negro violeta.
+  for (const n of ["--fill", "--accent", "--focus"]) assert.equal(OSCURO[n], "#B9A4FF", `${n} en oscuro`);
+  assert.equal(OSCURO["--on-fill"], "#16112B");
+  // B «crema + lila»: un lila más oscuro para llegar a 4.5:1 con blanco y sobre crema.
+  for (const n of ["--fill", "--accent", "--focus"]) assert.equal(CLARO[n], "#6A4FD8", `${n} en claro`);
+  assert.equal(CLARO["--on-fill"], "#FFFFFF");
+  for (const t of Object.values(TEMAS)) assert.equal(t["--art-1"], "#B9A4FF");
+  assert.doesNotMatch(CSS, /#D4F25C|#E1F785|#E6F7A0|#2C3313/i, "la lima ya no está");
+});
+
+test("oscuro por defecto: sin prefers-color-scheme ni bloque [data-theme=\"dark\"] en global.css (AC-51, AC-56)", () => {
+  assert.ok(!/prefers-color-scheme/.test(CSS), "el sistema no decide el tema");
+  assert.ok(!/data-theme="dark"/.test(CSS), "el oscuro es :root, no necesita bloque propio");
+  assert.equal(OSCURO["--paper"], "#18181B");
+  assert.equal(CLARO["--paper"], "#F3F0E8");
+});
+
+test("barra del navegador y manifiesto con el fondo A #18181B (AC-56)", async () => {
+  const base = await readFile(new URL("../src/layouts/Base.astro", import.meta.url), "utf8");
+  assert.match(base, /<meta name="theme-color" content="#18181B"/);
+  const manifiesto = JSON.parse(await readFile(new URL("../public/manifest.webmanifest", import.meta.url), "utf8"));
+  assert.equal(manifiesto.theme_color, "#18181B");
+  assert.equal(manifiesto.background_color, "#18181B");
+});
+
+test("marca Hito: manifiesto, iconos nuevos e id sin cambios (landing-y-acceso AC-33)", async () => {
+  const manifiesto = JSON.parse(await readFile(new URL("../public/manifest.webmanifest", import.meta.url), "utf8"));
+  assert.equal(manifiesto.short_name, "Hito");
+  assert.match(manifiesto.name, /^Hito/);
+  assert.doesNotMatch(JSON.stringify(manifiesto), /academia|clases|profesor/i);
+  assert.equal(manifiesto.id, "/ruta-b1b2/", "el id no cambia: la PWA instalada sigue siendo la misma");
+  for (const i of manifiesto.icons) {
+    assert.match(i.src, /^\.\/icons\/hito-/);
+    await readFile(new URL("../public/" + i.src.slice(2), import.meta.url));
+  }
+  const base = await readFile(new URL("../src/layouts/Base.astro", import.meta.url), "utf8");
+  assert.match(base, /"icons\/hito\.svg"/);
+  assert.match(base, /apple-mobile-web-app-title" content="Hito"/);
+  await readFile(new URL("../public/icons/hito.svg", import.meta.url));
+  for (const t of Object.values(TEMAS)) {
+    assert.equal(t["--marca"], "#B9A4FF", "el cuadrado del logo es lila en los dos temas");
+    assert.equal(t["--marca-tinta"], "#16112B");
   }
 });
 
-test("radios v3: 12 / 8 / 6 / píldora y sin --r-xs", () => {
-  assert.equal(CLARO["--r-lg"], "12px");
-  assert.equal(CLARO["--r-md"], "8px");
-  assert.equal(CLARO["--r-sm"], "6px");
-  assert.equal(CLARO["--r-pill"], "999px");
+test("los campos usan --field (AC-56)", () => {
+  assert.match(cuerpo(/^input\[type=text\],input\[type=password\],textarea,select\s*\{/m), /background:\s*var\(--field\)/);
+});
+
+test("radios v4: 16 / 10 / 6 / píldora y sin --r-xs", () => {
+  assert.equal(OSCURO["--r-lg"], "16px");
+  assert.equal(OSCURO["--r-md"], "10px");
+  assert.equal(OSCURO["--r-sm"], "6px");
+  assert.equal(OSCURO["--r-pill"], "999px");
   assert.ok(!/--r-xs\b/.test(CSS), "--r-xs no debe existir");
 });
 
-test("cifra de tile --t-stat = 600 28px/32px", () => {
-  assert.equal(CLARO["--t-stat"], "600 28px/32px");
+test("escala tipográfica v4 (v4 §5, AC-54)", () => {
+  assert.deepEqual(
+    ["--t-display", "--t-stat", "--t-h2", "--t-h3", "--t-body", "--t-small", "--t-micro"].map((n) => OSCURO[n]),
+    ["650 40px/46px", "600 34px/38px", "600 22px/30px", "600 19px/28px", "400 17px/28px", "400 15px/24px", "500 13px/20px"],
+  );
+  const movil = fichas(cuerpo(/@media\s*\(max-width:\s*959px\)\s*\{\s*:root\s*\{/));
+  assert.equal(movil["--t-display"], "650 30px/36px");
+  assert.equal(movil["--t-stat"], "600 30px/34px");
+});
+
+test("sombras v4: --shadow en tarjetas y --shadow-dialog en el diálogo, por tema (v4 §3, AC-53)", () => {
+  assert.equal(normal(OSCURO["--shadow"]), normal("0 1px 0 rgba(0,0,0,.5), 0 12px 28px -16px rgba(0,0,0,.9)"));
+  assert.equal(normal(OSCURO["--shadow-dialog"]), normal("0 28px 56px -16px rgba(0,0,0,.85), 0 2px 8px rgba(0,0,0,.6)"));
+  assert.equal(normal(CLARO["--shadow"]), normal("0 1px 2px rgba(20,21,18,.06), 0 10px 24px -14px rgba(20,21,18,.22)"));
+  assert.equal(normal(CLARO["--shadow-dialog"]), normal("0 28px 56px -16px rgba(20,21,18,.30), 0 2px 8px rgba(20,21,18,.10)"));
+  assert.match(cuerpo(/^\.card\s*\{/m), /box-shadow:\s*var\(--shadow\)/);
+  assert.match(cuerpo(/^\.dlg\s*\{/m), /box-shadow:\s*var\(--shadow-dialog\)/);
 });
 
 test("movimiento: --d-fast 120, --d-base 160, --d-slow 200 y --d-exit 140 ms", () => {
@@ -94,29 +162,27 @@ test("movimiento: --d-fast 120, --d-base 160, --d-slow 200 y --d-exit 140 ms", (
   assert.equal(CLARO["--d-exit"], "140ms");
 });
 
-test("las 41 parejas de la tabla de contraste del spec pasan su mínimo en los dos temas", () => {
+test("las 77 parejas de la tabla de contraste del spec pasan su mínimo en los dos temas", () => {
   const tabla = filas("## Tabla de contraste (medida)");
-  assert.equal(tabla.length, 41);
+  assert.equal(tabla.length, 77);
   for (const [texto, fondo, uso, min] of tabla) {
     const [a] = fichaDe(texto);
     const [b] = fichaDe(fondo);
     const minimo = Number.parseFloat(min);
     for (const [tema, t] of Object.entries(TEMAS)) {
-      assert.ok(t[a] && t[b], `${a} o ${b} no existe (${tema})`);
-      const r = ratio(t[a], t[b]);
+      const va = valor(t, a);
+      const vb = valor(t, b);
+      assert.ok(va && vb, `${a} o ${b} no existe (${tema})`);
+      const r = ratio(va, vb);
       assert.ok(r >= minimo, `${a} sobre ${b} (${uso}) en ${tema}: ${r.toFixed(2)} < ${minimo}`);
     }
   }
 });
 
-test("los dos bloques oscuros (sistema y elegido) son idénticos", () => {
-  assert.deepEqual(OSCURO_SISTEMA, OSCURO_ELEGIDO);
-});
-
 // ── 2.3: reglas globales (principio 10, AC-4, AC-12, AC-25, AC-31) ──
 
 const FIN_FICHAS = (() => {
-  const m = /:root\[data-theme="dark"\]\s*\{/.exec(CSS)!;
+  const m = BLOQUE_CLARO.exec(CSS) ?? /:root\[data-theme="dark"\]\s*\{/.exec(CSS)!;
   return CSS.indexOf("}", m.index) + 1;
 })();
 const CSS_SIN_FICHAS = CSS.slice(FIN_FICHAS);
@@ -188,4 +254,14 @@ test("ninguna transition: all ni transición de width/height en global.css", () 
     .map((m) => m[0])
     .filter((t) => /\b(all|width|height)\b/.test(t));
   assert.deepEqual(malas, []);
+});
+
+test("todo `font:` con una ficha --t-* nombra también la familia (v4 §5, AC-54)", () => {
+  const malos: string[] = [];
+  for (const { ruta, texto } of [{ ruta: "/src/styles/global.css", texto: CSS }, ...MODULOS, ...PAGINAS]) {
+    for (const m of texto.matchAll(/font\s*:\s*var\(--t-[\w-]+\)\s*([^;}"'`]*)/g)) {
+      if (!/^var\(--f-body\)/.test(m[1].trim())) malos.push(`${ruta.split("/src/")[1]}: ${m[0].trim()}`);
+    }
+  }
+  assert.deepEqual(malos, []);
 });
