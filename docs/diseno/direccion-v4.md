@@ -217,3 +217,44 @@ Parejas informativas que **no** sirven para texto ni controles (por eso la regla
 - Que el oscuro sea el predeterminado incluso si el sistema está en claro (§2.3).
 - La tabla del spec (`specs/rediseno-limpio/spec.md`) y `tests/fichas.test.mts` deben actualizarse con §8 antes de tocar `global.css`.
 - La maqueta se comprobó con Edge a 1440×900 y 390×844: fuente cargada y 0 px de scroll horizontal. No se pasó axe ni Lighthouse sobre ella.
+
+## 11. Paleta A/B (decisión del dueño 2026-12-09)
+
+Sobre la maqueta de acceso aprobada, el dueño elige dos variantes y cambia solo los valores de color; la lógica de v4 (capas, un acento, relleno solo en la acción principal) sigue.
+
+- **A · Oscuro suave** (predeterminado siempre, `:root`): fondo `#18181B`, tarjeta `#212125`, campo `#18181B`, tinta `#F4F4F2` / `#C4C4C0` / `#9A9A95`, línea `#323236`. La lima `#D4F25C` es acento, enlace, foco y relleno, con texto `#111111`.
+- **B · Claro cálido** (solo si se elige en Ajustes, `[data-theme="light"]`): fondo `#F3F0E8`, tarjeta y campo `#FFFFFF`, tinta `#1A1A17` / `#4A4A44` / `#6B6B63`, línea `#E2DED3`. Acento, enlace, foco y botón principal en tinta `#1A1A17` con texto `#F3F0E8`. La lima solo queda en la ilustración (`--art-1`).
+
+Derivadas (medidas con la fórmula WCAG 2.x, tabla completa en el spec, 77 parejas, 0 fallos):
+
+| Ficha | A (oscuro) | B (claro) | Por qué |
+|---|---|---|---|
+| `--surface-2` | `#2A2A2F` | `#F9F7F2` | Un paso por encima de la tarjeta (A) o casi blanco (B) |
+| `--surface-3` | `#111113` | `#EFEBE2` | Hundido; en B no puede ser más oscuro sin bajar `--ink-3` de 4,5:1 |
+| `--line-2` | `#77777E` | `#858176` | El de la maqueta (`#5A5A60` / `#A9A59A`) da 2,3:1 y 2,5:1; el borde de control pide 3:1 sobre todas las capas |
+| `--accent-soft` / `--accent-ink` | `#2C3313` / `#E6F7A0` | `#F0EDE4` / `#1A1A17` | Fondo de lo actual; en B neutro cálido (sin lima) |
+| `--fill-hover` | `#E1F785` | `#36362F` | Hover un paso más claro (A) o más suave (B) |
+| `--on-fill` / `--on-accent` | `#111111` | `#F3F0E8` | Texto sobre relleno |
+| `--ok`, `--bad`, `--warn` y suaves | sin cambio | sin cambio | Siguen pasando sobre las capas nuevas |
+| `--art-bg` / `--art-1` / `--art-2` / `--art-ink` | `#212125` / `#D4F25C` / `#2C2C31` / `#111111` | `#E7E2D5` / `#D4F25C` / `#FFFFFF` / `#1A1A17` | Ilustración decorativa de `/bienvenida/` (`aria-hidden`) |
+| `theme-color`, manifiesto | `#18181B` | `#F3F0E8` (lo pinta `nav.ts` con `--paper`) | Barra del navegador |
+
+Sombras, velo, tipografía, radios y movimiento no cambian.
+
+## 12. Paleta v5 «grafito + lila» / «crema + lila» y marca Hito (decisión del dueño 2026-12-09)
+
+Sustituye la lima de §11 y la marca provisional «Sendero». La app se llama **Hito** (cada sesión es un hito; una guía, no una academia). El acento es lila en todo: botones, enlaces, foco, ítem actual, barras, filtros e ilustración. No queda lima.
+
+| Ficha | A «grafito + lila» (oscuro, predeterminado) | B «crema + lila» (claro) | Por qué |
+|---|---|---|---|
+| `--fill` / `--accent` / `--focus` | #B9A4FF | #6A4FD8 | En claro, `#B9A4FF` da 2,0:1 sobre crema; `#6A4FD8` da 5,64:1 con blanco encima y sobre blanco |
+| `--on-fill` / `--on-accent` | #16112B | #FFFFFF | 8,3:1 (A) y 5,6:1 (B) |
+| `--fill-hover` | #CCBCFF | #5A40C4 | Un paso más claro (A) u oscuro (B) |
+| `--accent-soft` | #2A2540 | #EEE9FC | Fondo de lo actual; aguanta `--ink-3` encima |
+| `--accent-ink` | #DCD2FF | #4A33A6 | Texto sobre acento suave |
+| `--marca` / `--marca-tinta` | #B9A4FF / #16112B | igual | Logo: cuadrado lila y bandera, igual en los dos temas |
+| `--art-1` / `--art-bg` / `--art-ink` | #B9A4FF / #212125 / #16112B | #B9A4FF / #E9E4F7 / #1A1A17 | Ilustración: lila y neutros, un tinte lila claro de fondo en B |
+
+Los neutros de A y B no cambian (§11). Las 77 parejas de la tabla de contraste de `specs/rediseno-limpio/spec.md` pasan su mínimo en los dos temas (`tests/fichas.test.mts`).
+
+Logo (viewBox 52×52): `rect` redondeado `rx=14` lila y una bandera de hito (asta y banderín) en `#16112B`. Componente `src/components/Logo.astro`; favicon `public/icons/hito.svg`; iconos de la PWA `public/icons/hito-*.png`, generados desde el SVG con un script fuera del repo. Los iconos anteriores (`icon-*`, `favicon.svg`, `sendero*`) se quedan en disco sin uso.
