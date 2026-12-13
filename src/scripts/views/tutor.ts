@@ -48,6 +48,7 @@ $("#chatSend")?.addEventListener("click", async () => {
   declararSesion("tutor", { tipo: "ia", nombre: "Tutor", pierde: "", conserva: "", cerrar: () => tutorCtl?.abort() });
   const send = $<HTMLButtonElement>("#chatSend");
   send.disabled = true;
+  $("#chatStop").hidden = false;
 
   try {
     const text = await streamAi("tutor", { mode: tutorMode, turns }, {
@@ -70,6 +71,7 @@ $("#chatSend")?.addEventListener("click", async () => {
   } finally {
     declararSesion("tutor", null);
     send.disabled = false;
+    $("#chatStop").hidden = true;
     refreshAi();
   }
 });

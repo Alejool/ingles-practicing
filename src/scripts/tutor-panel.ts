@@ -25,10 +25,13 @@ function colocar(): void {
   else if (dialogo().open) dialogo().close();
 }
 
-export function abrirTutor(): void {
+/** Con `encargo`, deja la tarea escrita en la caja, salvo que ya hubiera algo a medias. */
+export function abrirTutor(encargo = ""): void {
   abierto = true;
   colocar();
-  $("#chatIn")!.focus();
+  const caja = $<HTMLTextAreaElement>("#chatIn")!;
+  if (encargo && !caja.value.trim()) caja.value = encargo;
+  caja.focus();
 }
 
 function cerrar(): void {

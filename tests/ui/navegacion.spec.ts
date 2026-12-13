@@ -173,10 +173,10 @@ test.describe("fusiones", () => {
     const principal = hoy.getByRole("region", { name: "La sesión de hoy" });
     const contexto = hoy.getByRole("region", { name: "Contexto" });
     const completo = hoy.getByRole("region", { name: "Tu progreso completo" });
-    await expect(principal.locator("#planOut .stepcard").first()).toBeVisible();
+    await expect(principal.locator(".stepcard")).toBeVisible();
     await expect(contexto.locator("#nextup")).toBeVisible();
     await expect(contexto.locator("#meters .meter").first()).toBeVisible();
-    for (const id of ["#tiles", "#retoCard", "#rachaCard", "#logros", "#progline"]) await expect(completo.locator(id)).toHaveCount(1);
+    for (const id of ["#tiles", "#retoCard", "#rachaCard", "#logros", "#progline", "#calendario"]) await expect(completo.locator(id)).toHaveCount(1);
   });
 
   for (const [vista, tabs, pestaña] of [

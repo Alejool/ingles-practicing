@@ -506,11 +506,11 @@ dialog[open]{opacity:1;transform:none;transition-duration:var(--d-slow);transiti
 /* Insignia: la bloqueada va apagada con su ficha y borde discontinuo (no con opacidad); la
    conseguida, en petróleo suave con borde sólido; la nueva, con borde de 2 px. */
 .badge{border:1px dashed var(--border-control);border-radius:var(--r-sm);padding:9px 11px;display:flex;gap:9px;align-items:flex-start;background:var(--bg-muted);color:var(--ink-3)}
-.badge .ic{font-size:17px;line-height:1.1;flex:0 0 auto;color:var(--ink-3)}
+.badge > svg{flex:none;width:18px;height:18px;color:var(--ink-3)}
 .badge .bt{font-size:13px;font-weight:600;line-height:1.25}
 .badge .bd{font-size:12px;line-height:1.35;color:var(--ink-3);margin-top:2px}
 .badge[data-on="1"]{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
-.badge[data-on="1"] .ic{color:var(--accent-ink)}
+.badge[data-on="1"] > svg{color:var(--accent-ink)}
 .badge[data-on="1"] .bt{color:var(--accent-ink)}
 .badge[data-new="1"]{border-width:2px;padding:8px 10px}
 .badge .new{font:var(--t-micro) var(--f-body);background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent);border-radius:var(--r-sm);padding:0 6px;margin-left:6px;vertical-align:2px}
@@ -527,6 +527,64 @@ dialog[open]{opacity:1;transform:none;transition-duration:var(--d-slow);transiti
 .stepn{flex:0 0 28px;width:28px;height:28px;border-radius:var(--r-pill);display:grid;place-items:center;font:var(--t-small) var(--f-body);font-weight:600;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink-2);border:1.5px solid var(--border-control)}
 .stepn[data-state="done"]{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
 .stepn[data-state="now"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* ---------- Hoy (fase 5) ---------- */
+.hoy-cab{display:grid;gap:var(--s2)}
+.hoy-cab .h-page{margin:0;text-wrap:balance}
+.hoy-cab .h-page:focus,.stepcard .h-sec:focus{outline:none}
+.hoy-sem{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);font:var(--t-small) var(--f-body);color:var(--ink-2)}
+.hoy-sem > svg{color:var(--accent)}
+.hoy-dias{display:flex;gap:var(--s2);margin-top:var(--s1)}
+.hoy-fuera{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s4);margin-top:var(--s2);padding:var(--s2) var(--s2) var(--s2) var(--s4);background:var(--accent-soft);color:var(--accent-ink);border-radius:var(--r-md);font:var(--t-small) var(--f-body)}
+.hoy-fuera[hidden],.btn[hidden]{display:none}
+.hoy-contexto{display:grid;gap:var(--s4);align-content:start}
+.h-lista{display:flex;align-items:center;gap:var(--s2);margin:0;font:var(--t-h3) var(--f-body)}
+.h-lista svg{color:var(--ink-3)}
+/* Línea de los 45 minutos: cada tramo crece con su duración; el estado va en el relleno y en el texto. */
+.reloj{display:flex;gap:var(--s1);margin:0 0 var(--s5);padding:0;list-style:none}
+.reloj li{flex:1 1 0;min-width:max-content}
+.reloj-seg{display:block;height:10px;border:1px solid var(--border-control);border-radius:var(--r-sm);background:var(--bg-muted)}
+.reloj [data-estado="hecho"] .reloj-seg{background:var(--accent);border-color:var(--accent)}
+.reloj [data-estado="ahora"] .reloj-seg{background:var(--accent-soft);border:2px solid var(--accent)}
+.reloj-tx{display:grid;margin-top:var(--s2);padding-right:var(--s2);font:var(--t-micro) var(--f-body);font-weight:400;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.reloj-tx b{font:var(--t-small) var(--f-body);font-weight:600;color:var(--ink-2)}
+.reloj [data-estado="ahora"] b{color:var(--ink)}
+/* En estrecho no caben los nombres sin recortarlos: queda la línea y el texto, para el lector. */
+@container (max-width:640px){
+  .reloj li{min-width:0}
+  .reloj-tx{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+.stepcard{scroll-margin-top:80px}
+.stepcard .h-sec{scroll-margin-top:120px;margin:var(--s1) 0}
+.ahora-acc{margin-top:var(--s5)}
+.ahora-dentro{margin-top:var(--s5);padding-top:var(--s5);border-top:1px solid var(--line)}
+.stepcard.entra{animation:paso-entra var(--d-base) var(--ease-out)}
+@keyframes paso-entra{from{opacity:0;transform:translateY(8px)}}
+.fin-marca{display:grid;place-items:center;width:44px;height:44px;margin-bottom:var(--s3);border-radius:var(--r-pill);background:var(--ok-soft);color:var(--ok)}
+.fin.entra .fin-marca{animation:fin-marca 200ms var(--ease-out)}
+@keyframes fin-marca{from{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.stepcard.entra,.fin.entra .fin-marca{animation:none}}
+.pasos{margin-top:var(--s8)}
+.pasos ul,.otros{margin:var(--s2) 0 0;padding:0;list-style:none}
+.paso{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:var(--s1) var(--s3);align-items:center;padding:var(--s3) 0;border-top:1px solid var(--line)}
+.paso-tx{display:grid}
+.paso-acc{display:flex}
+.paso-dentro{grid-column:1/-1;padding:var(--s4) 0}
+@container (max-width:640px){.paso-acc{grid-column:2/-1;margin-left:calc(-1*var(--s3))}}
+.pasos-pie{margin-top:var(--s6)}
+.otros li + li{border-top:1px solid var(--line)}
+.otro{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:48px;padding:var(--s2) 0;border:0;background:none;color:var(--ink);font:var(--t-small) var(--f-body);text-align:left;cursor:pointer}
+.otro span{flex:1}
+.otro svg{flex:none;color:var(--ink-3);transition:transform var(--d-base) var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.otro:hover{color:var(--accent)}.otro:hover svg{color:inherit;transform:translateX(2px)}}
+.plegable{margin-top:var(--s4)}
+.plegable summary{padding:var(--s3) 0;color:var(--accent);font:var(--t-small) var(--f-body);font-weight:600;cursor:pointer}
+.semanas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s4);margin-top:var(--s3)}
+.semana{display:grid;gap:var(--s1)}
+.dcell{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2)}
+.dcell[data-hecho]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.dcell[aria-current]{border:2px solid var(--accent);color:var(--ink);font-weight:700}
+.dcell[data-visto]{text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- arranque ---------- */
 /* La app se pinta cuando su ruta ha bajado; hasta entonces manda esto. */

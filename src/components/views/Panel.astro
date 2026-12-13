@@ -6,17 +6,14 @@ const { parte } = Astro.props;
 ---
 <!-- Hoy, contexto y "Tu progreso completo" (rediseno-limpio 4.5; aún con la piel vieja). Lo pinta panel.ts. -->
 {parte === "contexto" && (<section id="v-panel" class="hoy-contexto" aria-label="Contexto">
-  <div class="card" id="todayCard"></div>
-  <div class="card" style="margin-top:12px">
-    <span class="eyebrow"><Icono n="arrow" />Siguiente paso</span>
-    <h3 style="margin-top:4px">Qué toca ahora</h3>
-    <div id="nextup" class="stack" style="margin-top:10px"></div>
+  <div class="card">
+    <h2 class="h-lista"><Icono n="bookmark" />Para otro rato</h2>
+    <ul id="nextup" class="otros"></ul>
   </div>
-  <div class="card" style="margin-top:12px">
-    <span class="eyebrow"><Icono n="progress" />Dominio por destreza</span>
-    <h3 style="margin-top:4px">Radar de habilidades</h3>
-    <p class="tiny" style="margin-bottom:8px">Calculado con tus aciertos reales en cada módulo.</p>
+  <div class="card">
+    <h2 class="h-lista"><Icono n="progress" />Dominio por destreza</h2>
     <div id="meters"></div>
+    <p class="tiny" style="margin-top:8px">Sale de tus aciertos. La marca vertical es el 70 %: por debajo, conviene repasarla.</p>
   </div>
 </section>)}
 {parte === "completo" && (<section class="hoy-completo" aria-labelledby="t-completo" style="margin-top:32px">
@@ -39,5 +36,10 @@ const { parte } = Astro.props;
     <h3 style="margin-top:4px">Los 120 días</h3>
     <p class="tiny" style="margin:4px 0 10px">Cada cuadro es un día. <span style="display:inline-block;width:9px;height:9px;background:var(--accent);border-radius:var(--r-sm)"></span> completa · <span style="display:inline-block;width:9px;height:9px;background:var(--accent-soft);border:2px solid var(--accent);box-sizing:border-box;border-radius:var(--r-sm)"></span> en curso</p>
     <div class="progline" id="progline"></div>
+    <details class="plegable">
+      <summary>Ver las semanas y abrir cualquier día</summary>
+      <p class="tiny">Fondo lleno: hecho. Borde grueso: el día que te toca. Subrayado: el que tienes abierto.</p>
+      <div id="calendario"></div>
+    </details>
   </div>
 </section>)}

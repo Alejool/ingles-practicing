@@ -12,8 +12,9 @@ import { resolverRuta } from "../../../src/scripts/rutas.ts";
  * Ajustes, Cuenta, Mi perfil y Tutor no están en el lateral: se abren por la ruta,
  * igual que todas en el móvil, donde no hay lateral (shell.spec prueba la barra inferior).
  */
-export const VISTAS: ReadonlyArray<readonly [string, string, string]> = [
-  ["hoy", "#v-hoy h1", "Qué toca hoy"],
+export const VISTAS: ReadonlyArray<readonly [string, string, string | RegExp]> = [
+  // El h1 de Hoy es el título del día abierto.
+  ["hoy", "#v-hoy h1", /^(?!Qué toca hoy$).+/],
   ["examenes", "#v-examenes h1", "Qué examen presentar"],
   ["diag", "#v-diag h1", "Prueba de nivel"],
   ["gram", "#p-gram-unidades h2", "Las 18 unidades que deciden tu nota"],

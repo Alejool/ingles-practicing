@@ -247,3 +247,13 @@ tests: `npm test` 316 pass / 0 fail; `test:plan` ok; `check` 0 errores; `build` 
 ui: `test:ui` 603 pass / 117 skip / 0 fail (3 de ellas, capturas de un solo uso).
 open: 4.14 (tabla de contraste del spec y salida animada con `--d-exit`; contraste de la barra inferior y movimiento reducido ya probados), 4.15, 4.16 (crítica de diseño, revisión de accesibilidad y `break-ui`). Lector de pantalla real: No verificado.
 issues: `src/components/views/Tutor.astro` queda sin uso (no se borra sin permiso del dueño).
+## 2026-12-12 — Fase 5: Hoy (5.1–5.4, 5.7–5.10)
+- Rojo → verde: `tests/dia.test.mts` (módulo inexistente → 7 pass). `src/scripts/dia.ts` en vez de `reloj.ts`: reúne línea de minutos, día que toca, saltados y paso en curso. `tests/ui/hoy.spec.ts` (escrito junto con la vista, sin ver el rojo) reúne `vistas-hoy` y `sin-null`.
+- Fallos de funcionamiento corregidos: "vas por el día 1" tras un diagnóstico que te deja en el 41; día saltado que bloqueaba el actual; pasos marcados en otro orden que dejaban el día sin paso abierto; "null" en "Lo que llevas hecho"; 466 tarjetas nunca vistas contadas como vencidas; "Punto débil: Mis palabras" abría Gramática; "Producción" sin sitio donde escribir; "Parar" del Tutor visible sin nada en marcha.
+- Hoy: un paso a la vista, una acción principal, "Después", "Hecho hoy". El calendario pasa a un desplegable de "Tu progreso completo". Insignias con iconos del sprite (los glifos se montaban sobre el texto).
+- `caracterizacion.spec`: cambian los selectores, los rótulos sin flecha, "58 %, floja" y la ficha de tarjetas. Los destinos de los pasos son los mismos.
+- Capturas: `docs/diseno/capturas/v9-hoy-*.png`.
+### CP parcial: fase 5 — 2026-12-12
+tests: `npm test` 323 pass / 0 fail; `test:plan` ok; `check` 0 errores.
+ui: suite completa 627 pass / 117 skip / 0 fail; después de dos arreglos finales solo se repitieron hoy, caracterizacion, navegacion e iconos (87 pass).
+open: 5.5–5.6 sin revisar, 5.11 (crítica de diseño, accesibilidad, `break-ui`). Lector de pantalla real: No verificado.

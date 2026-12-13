@@ -73,16 +73,18 @@ test.describe("alumno ficticio", () => {
     const hechos = Object.values(t.days).filter(Boolean).length;
     let total = 0;
     let due = 0;
+    let nuevas = 0;
     TRACK.decks.forEach((dk) => dk.cards.forEach((_c, i) => {
       total++;
       const r = t.srs[`${dk.id}:${i}`];
-      if (!r || r.due <= ahora) due++;
+      if (!r) nuevas++;
+      else if (r.due <= ahora) due++;
     }));
 
     const tile = (etiqueta: string) => page.locator("#tiles .tile").filter({ has: page.locator(".l", { hasText: etiqueta }) });
     await expect(tile("Días hechos").locator(".v")).toHaveText(`${hechos}/${dias.length}`);
-    await expect(tile("Tarjetas para hoy").locator(".v")).toHaveText(String(due));
-    await expect(tile("Tarjetas para hoy").locator(".tiny")).toHaveText(`de ${total} en los mazos`);
+    await expect(tile("Tarjetas por repasar").locator(".v")).toHaveText(String(due));
+    await expect(tile("Tarjetas por repasar").locator(".tiny")).toHaveText(`${nuevas} sin estrenar de ${total}`);
 
     const destrezas: Array<[string, string]> = [
       ["gram", "Gramática"], ["vocab", "Vocabulario"], ["mine", "Mis palabras"], ["uoe", "Use of English"],
@@ -91,7 +93,7 @@ test.describe("alumno ficticio", () => {
     for (const [k, nombre] of destrezas) {
       const s = t.stats[k];
       const medidor = page.locator("#meters .meter").filter({ has: page.locator(".mn", { hasText: new RegExp(`^${nombre}$`) }) });
-      await expect(medidor.locator(".mv"), nombre).toHaveText(s?.n ? `${pct(s.ok, s.n)}%` : "—");
+      await expect(medidor.locator(".mv"), nombre).toHaveText(s?.n ? `${pct(s.ok, s.n)} %${pct(s.ok, s.n) < 70 ? ", floja" : ""}` : "Sin datos");
     }
   });
 
@@ -104,10 +106,8 @@ test.describe("alumno ficticio", () => {
     for (const { b, i } of conBoton) {
       await abrirApp(page);
       await irAVista(page, "hoy");
-      const tarjeta = page.locator("#v-plan .stepcard").nth(i);
-      const boton = tarjeta.locator(".btn").first();
-      if (!(await boton.isVisible())) await tarjeta.locator(".caret").click();
-      await expect(boton).toHaveText(b.goto!.label || "Abrir el módulo →");
+      if (i > 0) await page.locator("#v-plan").getByRole("button", { name: "Hacer ahora " + b.name, exact: true }).click();
+      const boton = page.locator("#v-plan .stepcard").getByRole("button", { name: b.goto!.label || "Abrir el módulo" });
       await boton.click();
       // Navegación nueva (4.5): el módulo viejo se resuelve con el mapa de rutas del spec.
       const destino = resolverRuta(b.goto!.module)!;

@@ -69,8 +69,19 @@ const description =
     <main class="main" id="main">
       <!-- Vistas fusionadas (rediseno-limpio 4.5, plan N-7): marcado de cada parte sin tocar su lógica. -->
       <section class="view on" id="v-hoy" aria-labelledby="t-hoy">
-        <h1 class="h-page" id="t-hoy"><Icono n="hoy" />Qué toca hoy</h1>
-        <p class="lede">120 sesiones de 45 minutos, cinco días por semana durante seis meses. Cada día trae su lección, sus tarjetas y sus ejercicios aquí dentro.</p>
+        <header class="hoy-cab">
+          <p class="hoy-sem"><Icono n="hoy" /><span id="hoySem"></span><span class="chip" id="hoyTipo"></span></p>
+          <h1 class="h-page" id="t-hoy" tabindex="-1">Qué toca hoy</h1>
+          <p class="lede" id="hoyMeta"></p>
+          <div class="hoy-dias">
+            <button class="btn sec pe" id="diaAnt" type="button"><Icono n="chev-l" /><span class="dia-n"></span></button>
+            <button class="btn sec pe" id="diaSig" type="button"><span class="dia-n"></span><Icono n="chev" /></button>
+          </div>
+          <div class="hoy-fuera" id="hoyFuera" hidden>
+            <p id="hoyFueraTx"></p>
+            <button class="btn sec pe" id="planToday" type="button"><Icono n="hoy" /><span id="planTodayTx"></span></button>
+          </div>
+        </header>
         <div class="dos">
           <Plan />
           <Panel parte="contexto" />

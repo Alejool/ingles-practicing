@@ -46,7 +46,7 @@ test.describe("app", () => {
       expect(await revisar(page, vista), ruta).toEqual([]);
       // Antetítulo del panel o, si no lo tiene, su encabezado.
       const panel = page.locator(sel).locator("xpath=..");
-      await expect(panel.locator(":scope > .eyebrow svg.i, :scope > h1 svg.i, :scope > h2 svg.i").first(), ruta).toBeVisible();
+      await expect(panel.locator(":scope > .eyebrow svg.i, :scope > .hoy-sem svg.i, :scope > h1 svg.i, :scope > h2 svg.i").first(), ruta).toBeVisible();
     }
   });
 
@@ -62,7 +62,7 @@ test.describe("app", () => {
     for (const e of await page.locator("#v-hoy .card > .eyebrow, #v-hoy .card .row > .eyebrow").all()) {
       await expect(e.locator("svg.i")).toHaveCount(1);
     }
-    await expect(conIcono(page, "#todayCard .btn").first()).toBeVisible();
+    await expect(conIcono(page, "#v-plan .stepcard .btn").first()).toBeVisible();
     await expect(conIcono(page, "#planToday")).toHaveCount(1);
     await irAVista(page, "gram");
     await expect(page.locator("#v-gram [role=tab] svg.i")).toHaveCount(2);

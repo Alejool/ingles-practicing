@@ -3,6 +3,7 @@
 import { S, P, save, touchDay, streakLen } from "./state";
 import { pct } from "./dom";
 import { T, days } from "./track";
+import { diaActual, saltados } from "./dia";
 
 export { streakLen };
 
@@ -56,17 +57,19 @@ export function daysDone(): { d: number; t: number } {
   return { d, t: all.length };
 }
 
-/** El día en el que estás: el primero sin hacer, o el último si ya están todos. */
+/** El día que te toca (reglas en `dia.ts`). */
 export function currentDay(): number {
-  const all = days();
-  const next = all.find(x => !isDayDone(x.n));
-  return next ? next.n : all.length;
+  return diaActual(isDayDone, days().length, P().current);
+}
+
+/** Días que dejaste atrás sin hacer. */
+export function skippedDays(): number[] {
+  return saltados(isDayDone, days().length);
 }
 
 /** El día que se está mirando ahora mismo en el módulo del plan. */
 export function openDay(): number {
-  const n = P().current || currentDay();
-  return Math.min(days().length, Math.max(1, n));
+  return Math.min(days().length, Math.max(1, P().current || currentDay()));
 }
 
 export function setOpenDay(n: number): void {
@@ -84,19 +87,22 @@ export function weekProgress(w: number): { d: number; t: number; pct: number } {
 
 export const BOX_DAYS = [0, 0, 1, 3, 7, 21];
 
-export function srsCounts(): { c: number[]; total: number; due: number } {
+/** `due`: ya estudiadas y vencidas. Las que nunca has visto van aparte, en `nuevas`: no se deben. */
+export function srsCounts(): { c: number[]; total: number; due: number; nuevas: number } {
   const c = [0, 0, 0, 0, 0, 0];
   let total = 0;
   let due = 0;
+  let nuevas = 0;
   const now = Date.now();
   T().decks.forEach(dk => dk.cards.forEach((_card, i) => {
     total++;
     const r = P().srs[dk.id + ":" + i];
     const box = r ? r.b : 1;
     c[box] = (c[box] || 0) + 1;
-    if (!r || r.due <= now) due++;
+    if (!r) nuevas++;
+    else if (r.due <= now) due++;
   }));
-  return { c, total, due };
+  return { c, total, due, nuevas };
 }
 
 export function gradeCard(deck: string, i: number, ok: boolean): void {
