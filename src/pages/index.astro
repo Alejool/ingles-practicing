@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Rail from "../components/Rail.astro";
+import TopBar from "../components/TopBar.astro";
 import Icono from "../components/Icono.astro";
 
 import Panel from "../components/views/Panel.astro";
@@ -17,7 +18,7 @@ import Speaking from "../components/views/Speaking.astro";
 import Quiz from "../components/views/Quiz.astro";
 import Mock from "../components/views/Mock.astro";
 import Errors from "../components/views/Errors.astro";
-import Tutor from "../components/views/Tutor.astro";
+import TutorPanel from "../components/TutorPanel.astro";
 import Resources from "../components/views/Resources.astro";
 import Settings from "../components/views/Settings.astro";
 import Account from "../components/views/Account.astro";
@@ -63,6 +64,8 @@ const description =
   </script>
   <div class="app">
     <Rail />
+    <div class="columna">
+    <TopBar />
     <main class="main" id="main">
       <!-- Vistas fusionadas (rediseno-limpio 4.5, plan N-7): marcado de cada parte sin tocar su lógica. -->
       <section class="view on" id="v-hoy" aria-labelledby="t-hoy">
@@ -100,13 +103,15 @@ const description =
       <Quiz />
       <Mock />
       <Errors />
-      <Tutor />
       <Resources />
       <Settings />
       <Account />
       <Perfil />
     </main>
+    </div>
+    <TutorPanel />
   </div>
+  <nav class="barra" id="barra" aria-label="Secciones"></nav>
 </Base>
 
 <script>

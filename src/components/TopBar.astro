@@ -1,0 +1,27 @@
+---
+// Barra superior (rediseno-limpio AC-N9, AC-N12, AC-N13): dónde estás, Tutor, tema y cuenta.
+// La miga la pinta nav.ts; el menú, menu-cuenta.ts.
+import Icono from "./Icono.astro";
+import TemaBoton from "./TemaBoton.astro";
+---
+<header class="sup">
+  <p class="miga" id="miga"></p>
+  <button class="btn-ico con-texto" id="tutorBtn" type="button" aria-label="Tutor" aria-expanded="false" aria-controls="tutorPanel">
+    <Icono n="tutor" /><span class="lbl">Tutor</span>
+  </button>
+  <TemaBoton />
+  <div class="cuenta" id="cuentaMenu">
+    <button class="btn-ico avatar" type="button" aria-label="Menú de la cuenta" aria-haspopup="menu" aria-expanded="false" aria-controls="menuCuenta"><Icono n="account" /></button>
+    <div class="menu-flot" id="menuCuenta" role="menu" aria-label="Cuenta" hidden>
+      <div class="menu-yo" role="none" hidden><strong></strong><span></span></div>
+      <button class="menu-op solo-movil" type="button" role="menuitem" tabindex="-1" data-accion="ruta"><Icono n="diag" />Cambiar de ruta <span class="menu-dato"></span></button>
+      <button class="menu-op solo-movil" type="button" role="menuitem" tabindex="-1" data-ir="res"><Icono n="res" />Recursos</button>
+      <hr class="solo-movil" role="separator" />
+      <button class="menu-op" type="button" role="menuitem" tabindex="-1" data-ir="perfil"><Icono n="profile" />Mi perfil</button>
+      <button class="menu-op" type="button" role="menuitem" tabindex="-1" data-ir="cuenta"><Icono n="account" /><span>Cuenta</span></button>
+      <button class="menu-op" type="button" role="menuitem" tabindex="-1" data-ir="ajustes"><Icono n="settings" />Ajustes</button>
+      <hr role="separator" data-sesion hidden />
+      <button class="menu-op" type="button" role="menuitem" tabindex="-1" data-accion="salir" data-sesion hidden><Icono n="logout" />Cerrar sesión</button>
+    </div>
+  </div>
+</header>

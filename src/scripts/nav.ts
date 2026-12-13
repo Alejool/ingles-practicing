@@ -4,8 +4,9 @@ import { S, save } from "./state";
 import { $, $$, anunciar, el, icono } from "./dom";
 import { CLAVE_TEMA, almacenLocal, leerPropia, montarMenuTema, pintarTema, type Tema } from "./tema";
 import { anotarVisita } from "./pulse";
-import { GRUPOS, grupoDe, hashDe, resolverRuta } from "./rutas";
-import type { Ruta } from "./rutas";
+import { GRUPOS, grupoDe, hashDe, migaDe, resolverRuta } from "./rutas";
+import type { Grupo, Ruta } from "./rutas";
+import { abrirDialogo } from "./dialogo";
 import { callar } from "./voice";
 
 /** Cada vista se vuelve a pintar al entrar en ella: así ve lo que hiciste en otra. */
@@ -70,10 +71,10 @@ export function alCambiarHash(): void {
   go(location.hash, { reemplazar: true });
 }
 
-function enlace(id: string, etiqueta: string, ico: string, clase: string): HTMLElement {
+function enlace(id: string, etiqueta: string, ico: string, clase: string, antes?: () => void): HTMLElement {
   return el("a", {
     class: clase, href: "#" + id, "data-go": id,
-    onclick: (e: MouseEvent) => { e.preventDefault(); go(id, { foco: true }); },
+    onclick: (e: MouseEvent) => { e.preventDefault(); antes?.(); go(id, { foco: true }); },
   }, icono(ico.slice(2)), el("span", { class: "lbl" }, etiqueta), el("span", { class: "tip", "aria-hidden": "true" }, etiqueta));
 }
 
@@ -120,6 +121,33 @@ export function buildNav(): void {
   }));
 }
 
+/** Barra inferior del móvil (AC-N13): Hoy navega; los grupos abren su hoja. Recursos va en el menú de la cuenta. */
+export function montarBarra(): void {
+  $("#barra")?.replaceChildren(...GRUPOS.filter(g => g.items || g.id === "hoy").map(g =>
+    g.items
+      ? el("button", {
+        class: "item", type: "button", "aria-haspopup": "dialog", "data-grp": g.id,
+        onclick: (e: MouseEvent) => abrirHoja(g, e.currentTarget as HTMLElement),
+      }, icono(g.icono.slice(2)), el("span", { class: "lbl" }, g.corto ?? g.etiqueta))
+      : enlace(g.id, g.etiqueta, g.icono, "item")));
+}
+
+/** Hoja con los ítems de un grupo (AC-N14). */
+function abrirHoja(g: Grupo, boton: HTMLElement): void {
+  const d = abrirDialogo({
+    titulo: g.etiqueta, idTitulo: "t-hoja", clase: "dlg-abajo", alCancelar: () => true, volverA: boton,
+  });
+  // El velo es del propio <dialog>: un clic por encima de la hoja la cierra.
+  d.raiz.addEventListener("click", e => { if (e.target === d.raiz && e.clientY < d.raiz.getBoundingClientRect().top) d.cerrar(); });
+  const items = g.items!.filter(i => document.getElementById("v-" + i.id))
+    .map(i => enlace(i.id, i.etiqueta, i.icono, "item top", () => d.cerrar()));
+  d.cuerpo.append(el("div", { class: "navtree" }, ...items));
+  const vista = actual.split("/")[0];
+  const aqui = items.find(a => a.dataset.go === vista);
+  aqui?.setAttribute("aria-current", "page");
+  (aqui ?? items[0]).focus();
+}
+
 /**
  * El foco se queda en la pestaña (APG). Va en una tarea porque algunas partes
  * enfocan su campo al pintarse en otra (mine.ts), y eso dejaría las flechas sin pestaña.
@@ -147,7 +175,7 @@ export function montarPestañas(): void {
   });
 }
 
-/** Estado del lateral: grupos abiertos, grupo con la vista actual e ítem actual. */
+/** Estado de la navegación: grupos abiertos, grupo e ítem de la vista actual, barra inferior y miga. */
 function pintarNav(): void {
   const vista = actual.split("/")[0];
   const g = grupoDe(vista);
@@ -167,6 +195,13 @@ function pintarNav(): void {
     if (a.dataset.go === vista) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
+  $$<HTMLElement>("#barra .item").forEach(b => {
+    if ((b.dataset.grp ?? b.dataset.go) === (g ?? vista)) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  const miga = migaDe(vista);
+  $("#miga")?.replaceChildren(
+    ...(miga.length > 1 ? [el("span", { class: "miga-grupo" }, miga[0] + " / ")] : []), miga[miga.length - 1]);
 }
 
 /** Quién avisa a Ajustes y al botón de tema de que el tema cambió. */
@@ -202,7 +237,7 @@ export function setTheme(t: Tema): void {
   applyTheme();
 }
 
-/** Botón de tema del lateral (AC-60, AC-61). */
+/** Botón de tema de la barra superior (AC-60, AC-61). */
 export function montarTema(): void {
   const caja = $("[data-tema]");
   if (!caja) return;

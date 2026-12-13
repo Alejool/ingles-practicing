@@ -8,7 +8,7 @@
 
 import { S } from "./state";
 import { $, el, toast } from "./dom";
-import { go, alCambiarHash, buildNav, montarLateral, montarPestañas, montarTema, applyTheme, setModuleRenderer, setTutorOpener } from "./nav";
+import { go, alCambiarHash, buildNav, montarBarra, montarLateral, montarPestañas, montarTema, applyTheme, setModuleRenderer, setTutorOpener } from "./nav";
 import { setTrackListener, asegurarRuta, asegurarLecturas, T } from "./track";
 import { setStatsListener, marcarActividad, tickMinuto, currentDay, daysDone, streakLen } from "./progress";
 import { latir } from "./pulse";
@@ -37,6 +37,8 @@ import { renderAccount } from "./views/account";
 import { renderPerfil, comprobarPerfil, abrirInvitacion, olvidarPerfil } from "./views/perfil";
 import { haceFalta, montarOnboarding } from "./views/onboarding";
 import { montarIndicador } from "./views/selector";
+import { montarMenuCuenta } from "./menu-cuenta";
+import { abrirTutor, cerrarTutorModal, montarTutor } from "./tutor-panel";
 
 /** Qué función pinta cada módulo. La usa `go` para refrescar al entrar. */
 const PINTA: Record<string, () => void> = {
@@ -68,10 +70,10 @@ setModuleRenderer(r => {
   const id = r.vista === "hoy" ? "hoy" : r.pestaña === "uoe" ? "uoe" : r.pestaña === "mias" ? "mine" : r.vista;
   // Salir de Vocabulario por el menú también cierra la tanda a pantalla completa.
   if (id !== "vocab") document.body.classList.remove("sesion-activa");
+  cerrarTutorModal();
   PINTA[id]?.();
 });
-// shortcut: hasta el panel del Tutor (4.10–4.11), `#tutor` muestra su sección bajo Hoy.
-setTutorOpener(() => $("#v-tutor")?.classList.add("on"));
+setTutorOpener(abrirTutor);
 setStatsListener(renderPanel);
 /* Importar una copia, fusionar con el servidor o reiniciar pueden cambiar la
    ruta activa sin pasar por `setTrack`: el indicador se repinta con todo lo demás. */
@@ -91,6 +93,9 @@ setTrackListener(() => {
 });
 
 buildNav();
+montarBarra();
+montarMenuCuenta();
+montarTutor();
 montarPestañas();
 montarLateral();
 montarTema();
@@ -146,10 +151,6 @@ async function arrancar(): Promise<void> {
 
   startSync();
   api.refreshSession().then(async s => {
-    if (!api.cuentasActivas()) {
-      const b = document.querySelector('#nav button[data-go="cuenta"] span:last-child');
-      if (b) b.textContent = "Tu cupo";
-    }
     refreshAi();
     renderAccount();
     if (s.user) {
@@ -163,9 +164,9 @@ async function arrancar(): Promise<void> {
 
 arrancar();
 
-/* Contador de cuota siempre a la vista. shortcut: vive en la vista Tutor hasta que 4.11 lo lleve a la cabecera del panel. */
+/* Contador de cuota, en la cabecera del Tutor (AC-N11). */
 const quotaChip = el("button", { class: "chip", type: "button", style: "cursor:pointer", onclick: () => go("cuenta") }, "IA: —");
-$("#v-tutor .lede")?.after(quotaChip);
+$("#tutorCuota")?.append(quotaChip);
 api.onSession(s => {
   const q = s.quota;
   // Publicada sin backend, el contador no tiene nada que contar: mejor decirlo

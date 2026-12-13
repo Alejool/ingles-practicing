@@ -24,6 +24,11 @@ const ORDEN = Object.keys(CONTROLES) as Array<keyof CamposPerfil>;
 
 /** null = sin perfil; undefined = aún no se sabe. */
 let perfil: api.PerfilGuardado | null | undefined;
+let alCambiar: () => void = () => {};
+/** Quién repinta el nombre fuera de esta vista (el menú de la cuenta). */
+export function setPerfilListener(fn: () => void): void { alCambiar = fn; }
+export function nombrePerfil(): string { return perfil?.displayName ?? ""; }
+function fijar(p: typeof perfil): void { perfil = p; alCambiar(); }
 let pidiendo: Promise<api.PerfilGuardado | null> | null = null;
 let invitacionPendiente = false;
 /** Sube con cada cambio de sesión: una respuesta de otra sesión se descarta. */
@@ -37,7 +42,7 @@ function obtener(): Promise<api.PerfilGuardado | null> {
   if (pidiendo) return pidiendo;
   const suya = generacion;
   const peticion = api.leerPerfil()
-    .then(p => { if (suya === generacion) perfil = p; return p; })
+    .then(p => { if (suya === generacion) fijar(p); return p; })
     .finally(() => { if (pidiendo === peticion) pidiendo = null; });
   pidiendo = peticion;
   return peticion;
@@ -183,7 +188,7 @@ export async function comprobarPerfil(): Promise<void> {
  */
 export function olvidarPerfil(): void {
   generacion++;
-  perfil = undefined;
+  fijar(undefined);
   pidiendo = null;
   invitacionPendiente = false;
   ver("perfilAviso", false);
@@ -237,7 +242,7 @@ form()?.addEventListener("submit", async e => {
   boton.textContent = "Guardando…";
   estado.textContent = "Guardando tu perfil…";
   try {
-    perfil = await api.guardarPerfil(r.perfil);
+    fijar(await api.guardarPerfil(r.perfil));
     const hora = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
     estado.textContent = `Guardado a las ${hora}.`;
     ver("perfilVacio", false);

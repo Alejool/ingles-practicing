@@ -237,3 +237,13 @@ ui: `npm run test:ui` 562 pass / 99 skip / 2 fail sueltos en movil-320 (`entrar.
 capturas: `docs/diseno/capturas/v7-iconos-{hoy,gramatica,vocabulario,seguimiento,seguimiento-errores,ajustes}-oscuro-1366.png`, `v7-iconos-hoy-claro-1366.png`, `v7-iconos-hoy-oscuro-390.png`, `v7-iconos-bienvenida-oscuro-1366.png` (alumno ficticio, script de un solo uso fuera del repo). "Seguimiento" es "Tu progreso completo" de Hoy: la vista Mi seguimiento aún no existe.
 done: [4i.1–4i.6]
 issues: la landing mantiene su trazo `.l-icon` (2 px) y los pasos de "Cómo funciona" sus ilustraciones de 48 px; los bloques del plan de `/bienvenida/` sin icono (no recargar). Los botones con `→` en el texto que fija `caracterizacion.spec` ("Abrir el módulo →", "… →") siguen con el glifo. Perfil › "Guardar mi perfil" sin icono (su texto se reescribe al guardar). Lector de pantalla real: No verificado.
+## 2026-12-12 — Fase 4, 4.8 a 4.13: barra superior, menú de la cuenta, Tutor y barra inferior
+- Rojo: `tests/rutas.test.mts` (`migaDe` no existía) y `tests/ui/shell.spec.ts` (nuevo; reúne las pruebas de 4.8, 4.10 y 4.12 en vez de `navegacion.spec` y `movil.spec`).
+- `TopBar.astro`, `TutorPanel.astro`, `menu.ts` (patrón menu button único: lo usan tema y cuenta), `menu-cuenta.ts`, `tutor-panel.ts`; `nav.ts` pinta miga, barra inferior y hojas. Sin `BottomBar.astro`: es un `<nav>` vacío que llena `nav.ts`, como el lateral. El botón de tema pasa del lateral a la barra superior.
+- Hallazgo: Ajustes, Cuenta y Mi perfil no tenían ningún enlace desde que salieron del lateral (solo por dirección). Ahora están en el menú de la cuenta.
+- Fallo suelto "dianas de 44 px" (movil-320): a mitad de la animación de entrada 44 px se miden 43,99997. `dianas44` acepta desde 43,99.
+### CP: 4.8–4.13 — 2026-12-12
+tests: `npm test` 316 pass / 0 fail; `test:plan` ok; `check` 0 errores; `build` ok.
+ui: `test:ui` 603 pass / 117 skip / 0 fail (3 de ellas, capturas de un solo uso).
+open: 4.14 (tabla de contraste del spec y salida animada con `--d-exit`; contraste de la barra inferior y movimiento reducido ya probados), 4.15, 4.16 (crítica de diseño, revisión de accesibilidad y `break-ui`). Lector de pantalla real: No verificado.
+issues: `src/components/views/Tutor.astro` queda sin uso (no se borra sin permiso del dueño).

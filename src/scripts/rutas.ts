@@ -5,7 +5,7 @@
 
 export type Item = { readonly id: string; readonly etiqueta: string; readonly icono: string };
 /** Sin `items` es una entrada directa: su id es el de la vista. */
-export type Grupo = Item & { readonly items?: readonly Item[] };
+export type Grupo = Item & { readonly items?: readonly Item[]; /** Nombre en la barra inferior del móvil. */ readonly corto?: string };
 export type Ruta = { vista: string; pestaña?: string; tutor?: boolean };
 
 export const GRUPOS: readonly Grupo[] = [
@@ -17,13 +17,13 @@ export const GRUPOS: readonly Grupo[] = [
     { id: "writing", etiqueta: "Writing", icono: "i-writing" },
     { id: "speak", etiqueta: "Speaking", icono: "i-speak" },
   ] },
-  { id: "practica", etiqueta: "Práctica y exámenes", icono: "i-practice", items: [
+  { id: "practica", etiqueta: "Práctica y exámenes", corto: "Práctica", icono: "i-practice", items: [
     { id: "diag", etiqueta: "Diagnóstico", icono: "i-diag" },
     { id: "quiz", etiqueta: "Prueba rápida", icono: "i-quiz" },
     { id: "mock", etiqueta: "Simulacro", icono: "i-mock" },
     { id: "examenes", etiqueta: "Qué examen", icono: "i-exam" },
   ] },
-  { id: "progreso", etiqueta: "Mi progreso", icono: "i-progress", items: [
+  { id: "progreso", etiqueta: "Mi progreso", corto: "Progreso", icono: "i-progress", items: [
     { id: "seguimiento", etiqueta: "Mi seguimiento", icono: "i-progress" },
     { id: "errors", etiqueta: "Errores", icono: "i-errors" },
   ] },
@@ -31,7 +31,7 @@ export const GRUPOS: readonly Grupo[] = [
 ];
 
 /** Vistas del menú del avatar: tienen ruta pero no grupo. */
-const FUERA = ["ajustes", "cuenta", "perfil"];
+const FUERA: Readonly<Record<string, string>> = { ajustes: "Ajustes", cuenta: "Cuenta", perfil: "Mi perfil" };
 
 /** Pestañas de las vistas fusionadas; la primera es la de por defecto y no va en la ruta. */
 export const PESTAÑAS: Readonly<Record<string, readonly string[]>> = {
@@ -47,7 +47,7 @@ const ALIAS: Readonly<Record<string, Ruta>> = {
   tutor: { vista: "hoy", tutor: true },
 };
 
-const VISTAS = new Set([...GRUPOS.flatMap(g => g.items ? g.items.map(i => i.id) : [g.id]), ...FUERA]);
+const VISTAS = new Set([...GRUPOS.flatMap(g => g.items ? g.items.map(i => i.id) : [g.id]), ...Object.keys(FUERA)]);
 
 /** `#hash` → ruta. Lo desconocido lleva a Hoy; `auth=…` no es ruta (lo consume `api.ts`). */
 export function resolverRuta(hash: string): Ruta | null {
@@ -69,4 +69,14 @@ export function hashDe(r: Ruta): string {
 export function grupoDe(vista: string): string | null {
   const g = GRUPOS.find(g => g.items ? g.items.some(i => i.id === vista) : g.id === vista);
   return g ? g.id : null;
+}
+
+/** Dónde está `vista` para la barra superior: [grupo, vista], o [vista] si no cuelga de un grupo. */
+export function migaDe(vista: string): string[] {
+  for (const g of GRUPOS) {
+    if (g.id === vista) return [g.etiqueta];
+    const i = g.items?.find(x => x.id === vista);
+    if (i) return [g.etiqueta, i.etiqueta];
+  }
+  return [FUERA[vista] ?? ""];
 }

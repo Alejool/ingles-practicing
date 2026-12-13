@@ -42,7 +42,7 @@ test.describe("app", () => {
     for (const [ruta, sel] of VISTAS) {
       await irAVista(page, ruta);
       const r = resolverRuta(ruta)!;
-      const vista = `#v-${r.tutor ? "tutor" : r.vista}`;
+      const vista = r.tutor ? "#tutorCaja" : `#v-${r.vista}`;
       expect(await revisar(page, vista), ruta).toEqual([]);
       // Antetítulo del panel o, si no lo tiene, su encabezado.
       const panel = page.locator(sel).locator("xpath=..");

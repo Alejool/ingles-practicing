@@ -1,0 +1,27 @@
+---
+// Panel del Tutor (rediseno-limpio AC-N11). En escritorio vive en el <aside>; por debajo de
+// 960 px tutor-panel.ts pasa la misma caja al <dialog> modal. La conversación es de views/tutor.ts.
+import Icono from "./Icono.astro";
+---
+<aside class="tutor" id="tutorPanel" aria-labelledby="t-tutor" hidden>
+  <div class="tutor-caja" id="tutorCaja">
+    <div class="tutor-cab">
+      <h2 id="t-tutor"><Icono n="tutor" />Tutor</h2>
+      <span id="tutorCuota"></span>
+      <button class="btn-ico" id="tutorCerrar" type="button" aria-label="Cerrar tutor"><Icono n="x" /></button>
+    </div>
+    <p class="small">Escribe en inglés: te devuelvo tus errores corregidos, una versión más natural y una pregunta para seguir.</p>
+    <div class="row" id="tutorModes"></div>
+    <div class="chatlog" id="chatlog"></div>
+    <div class="tutor-pie">
+      <label class="sr-only" for="chatIn">Tu mensaje en inglés</label>
+      <textarea id="chatIn" placeholder="Write in English…"></textarea>
+      <div class="row">
+        <button class="btn" id="chatSend" type="button"><Icono n="send" />Enviar</button>
+        <button class="btn ghost" id="chatStop" type="button"><Icono n="stop" />Parar</button>
+      </div>
+      <p class="tiny ai-note"></p>
+    </div>
+  </div>
+</aside>
+<dialog class="tutor-dlg" id="tutorDlg" aria-labelledby="t-tutor"></dialog>

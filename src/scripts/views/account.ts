@@ -87,6 +87,16 @@ function signInCard(): HTMLElement {
     el("p", { class: "tiny", style: "margin-top:12px" }, "Solo se guarda tu correo y tu progreso. No hay perfil, ni analítica, ni nada que compartir con terceros."));
 }
 
+/** La usan esta vista y el menú de la cuenta. */
+export async function cerrarSesion(): Promise<void> {
+  await flush();
+  await api.logout();
+  olvidarPerfil();
+  resetSyncVersion();
+  renderAccount();
+  toast("Sesión cerrada");
+}
+
 function accountCard(email: string): HTMLElement {
   const st = syncStatus();
   const label =
@@ -112,14 +122,7 @@ function accountCard(email: string): HTMLElement {
         },
       }, "Sincronizar ahora"),
       el("button", {
-        class: "btn ghost", type: "button", onclick: async () => {
-          await flush();
-          await api.logout();
-          olvidarPerfil();
-          resetSyncVersion();
-          renderAccount();
-          toast("Sesión cerrada");
-        },
+        class: "btn ghost", type: "button", onclick: cerrarSesion,
       }, "Cerrar sesión")),
     el("p", { class: "tiny", style: "margin-top:10px" }, "Al cerrar sesión el progreso se queda en este dispositivo; no se borra nada."));
 }

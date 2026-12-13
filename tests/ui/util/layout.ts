@@ -15,7 +15,8 @@ export async function dianas44(page: Page, selector: string): Promise<void> {
     nodos
       .map((n) => ({ n, r: n.getBoundingClientRect() }))
       .filter(({ r }) => r.width > 0 && r.height > 0)
-      .filter(({ r }) => r.width < 44 || r.height < 44)
+      // A mitad de una animación de entrada 44 px se miden como 43,99997.
+      .filter(({ r }) => r.width < 43.99 || r.height < 43.99)
       .map(({ n, r }) => `${n.tagName.toLowerCase()} "${(n.textContent ?? "").trim().slice(0, 40)}" ${Math.round(r.width)}×${Math.round(r.height)}`),
   );
   expect(pequenas, `dianas menores de 44×44 en "${selector}"`).toEqual([]);

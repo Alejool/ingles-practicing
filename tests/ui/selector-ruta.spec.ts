@@ -36,7 +36,16 @@ async function entrar(page: Page, hash: string): Promise<void> {
 const historial = (page: Page, ruta: string) => page.evaluate(
   (r) => (JSON.parse(localStorage.getItem("ruta-b1b2-v1") ?? "{}").tracks?.[r]?.quiz?.history ?? []).length, ruta);
 
-test("con teclado: abrir, cancelar con Escape, confirmar y anunciar", async ({ page }) => {
+/** En el móvil no hay lateral: la ruta se cambia desde el menú de la cuenta (D-N4). */
+async function abrirSelector(page: Page): Promise<void> {
+  const ind = page.locator("#rutaBtn");
+  if (await ind.isVisible()) return ind.click();
+  await page.getByRole("button", { name: /^Menú de la cuenta/ }).click();
+  await page.getByRole("menuitem", { name: /^Cambiar de ruta/ }).click();
+}
+
+test("con teclado: abrir, cancelar con Escape, confirmar y anunciar", async ({ page }, info) => {
+  test.skip(info.project.name !== "escritorio", "el indicador es del lateral; el móvil, en shell.spec");
   await entrar(page, "#plan");
   const ind = page.locator("#rutaBtn");
   await expect(ind).toHaveAccessibleName("Ruta actual: B1 → B2. Cambiar de ruta");
@@ -84,7 +93,7 @@ test("cambiar de ruta con el resultado de una prueba en pantalla no la apunta en
   }
   await expect(vista.getByText("Resultado")).toBeVisible();
 
-  await page.locator("#rutaBtn").click();
+  await abrirSelector(page);
   await page.locator('.ruta-op[data-ruta="a2b1"]').click();
   await page.locator("#rutaOk").click();
   await expect(page.locator("#anuncio")).toHaveText("Ruta: A2 → B1");

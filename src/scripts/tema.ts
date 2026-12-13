@@ -1,11 +1,13 @@
 /**
  * Tema de la app y de las páginas públicas (specs/rediseno-limpio AC-57 a AC-63,
  * decisión del dueño 2026-12-09): cuatro elecciones, dónde se leen, qué papel
- * pintan y el menú del botón. No importa nada: la landing lo usa sin poder
+ * pintan y el menú del botón. Solo importa menu.ts: la landing lo usa sin poder
  * tocar el progreso (tests/landing-aislada.test.mts) y `node:test` lo carga tal cual.
  * El script de `<head>` de Base.astro repite `leerEleccion` y `papel` en línea
  * para pintar antes del primer fotograma.
  */
+
+import { montarMenu } from "./menu.ts";
 
 export type Tema = "dark" | "light" | "auto" | "sepia";
 export type Papel = Exclude<Tema, "auto">;
@@ -87,61 +89,24 @@ function pintarBarra(): void {
   document.head.append(meta);
 }
 
-/**
- * Menú del botón de tema (AC-60), sobre el marcado de TemaBoton.astro:
- * `menuitemradio` con flechas, Inicio/Fin, Escape, Tab y clic fuera.
- */
+/** Menú del botón de tema (AC-60), sobre el marcado de TemaBoton.astro. */
 export function montarMenuTema(
   caja: HTMLElement,
   elegir: (t: Tema) => void,
   actual: () => Tema,
   avisar: (mensaje: string) => void,
 ): { pintar: () => void } {
-  const boton = caja.querySelector<HTMLButtonElement>(".tema-btn")!;
-  const menu = caja.querySelector<HTMLElement>('[role="menu"]')!;
-  const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
-
+  const items = Array.from(caja.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
   const pintar = () => items.forEach(b => b.setAttribute("aria-checked", String(b.dataset.temaValor === actual())));
-  const fuera = (e: Event) => { if (!caja.contains(e.target as Node)) cerrar(false); };
-  function cerrar(devolverFoco: boolean): void {
-    if (menu.hidden) return;
-    menu.hidden = true;
-    boton.setAttribute("aria-expanded", "false");
-    document.removeEventListener("pointerdown", fuera, true);
-    if (devolverFoco) boton.focus();
-  }
-  function abrir(): void {
-    pintar();
-    menu.hidden = false;
-    boton.setAttribute("aria-expanded", "true");
-    document.addEventListener("pointerdown", fuera, true);
-    (items.find(b => b.getAttribute("aria-checked") === "true") ?? items[0]).focus();
-  }
-
-  boton.addEventListener("click", () => (menu.hidden ? abrir() : cerrar(true)));
-  boton.addEventListener("keydown", e => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); abrir(); }
-  });
-  items.forEach(b => b.addEventListener("click", () => {
-    const t = b.dataset.temaValor;
-    if (!esTema(t)) return;
-    elegir(t);
-    pintar();
-    cerrar(true);
-    avisar("Tema: " + nombreTema(t));
-  }));
-  menu.addEventListener("keydown", e => {
-    const i = items.indexOf(document.activeElement as HTMLButtonElement);
-    const n = items.length;
-    const j = e.key === "ArrowDown" ? (i + 1) % n
-      : e.key === "ArrowUp" ? (i - 1 + n) % n
-      : e.key === "Home" ? 0
-      : e.key === "End" ? n - 1 : -1;
-    if (e.key === "Escape") { e.preventDefault(); cerrar(true); return; }
-    if (e.key === "Tab") { cerrar(false); return; }
-    if (j < 0) return;
-    e.preventDefault();
-    items[j].focus();
+  montarMenu(caja, {
+    alAbrir: pintar,
+    elegir: b => {
+      const t = b.dataset.temaValor;
+      if (!esTema(t)) return;
+      elegir(t);
+      pintar();
+      avisar("Tema: " + nombreTema(t));
+    },
   });
   pintar();
   return { pintar };

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
-import { GRUPOS, grupoDe, hashDe, resolverRuta } from "../src/scripts/rutas.ts";
+import { GRUPOS, grupoDe, hashDe, migaDe, resolverRuta } from "../src/scripts/rutas.ts";
 
 /**
  * Mapa de rutas y árbol del lateral (rediseno-limpio 4.1; spec "Navegación",
@@ -109,4 +109,12 @@ test("el pulso acepta en los dos servidores cada vista que el cliente anota", ()
     const aceptadas = new Set([...bloque.matchAll(/["']([a-z]+)["']/g)].map((m) => m[1]));
     assert.deepEqual(vistas.filter((v) => !aceptadas.has(v)), [], archivo);
   }
+});
+
+test("migaDe da el grupo y la vista, o solo la vista si es entrada directa o del menú de la cuenta", () => {
+  assert.deepEqual(migaDe("vocab"), ["Destrezas", "Vocabulario"]);
+  assert.deepEqual(migaDe("hoy"), ["Hoy"]);
+  assert.deepEqual(migaDe("perfil"), ["Mi perfil"]);
+  assert.deepEqual(migaDe("ajustes"), ["Ajustes"]);
+  assert.deepEqual(migaDe("cuenta"), ["Cuenta"]);
 });

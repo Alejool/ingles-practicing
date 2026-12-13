@@ -9,7 +9,8 @@ import { resolverRuta } from "../../../src/scripts/rutas.ts";
  * desde la navegación nueva (rediseno-limpio 4.5) Panel y Plan son Hoy, y Use of
  * English y Mis palabras son pestañas de Gramática y Vocabulario: cada parte
  * fusionada se comprueba por el título de su panel, con el mismo texto de antes.
- * Ajustes, Cuenta, Mi perfil y Tutor no están en el lateral: se abren por la ruta.
+ * Ajustes, Cuenta, Mi perfil y Tutor no están en el lateral: se abren por la ruta,
+ * igual que todas en el móvil, donde no hay lateral (shell.spec prueba la barra inferior).
  */
 export const VISTAS: ReadonlyArray<readonly [string, string, string]> = [
   ["hoy", "#v-hoy h1", "Qué toca hoy"],
@@ -25,7 +26,7 @@ export const VISTAS: ReadonlyArray<readonly [string, string, string]> = [
   ["quiz", "#v-quiz h1", "Cinco minutos para saber por dónde vas"],
   ["mock", "#v-mock h1", "Examen cronometrado"],
   ["errors", "#v-errors h1", "Tu lista negra personal"],
-  ["tutor", "#v-tutor h1", "Conversación con corrección"],
+  ["tutor", "#tutorCaja h2", "Tutor"],
   ["res", "#v-res h1", "Con qué material trabajar"],
   ["ajustes", "#v-ajustes h1", "Configuración de la app"],
   ["cuenta", "#v-cuenta h1", "Entrar y sincronizar"],
@@ -41,7 +42,7 @@ export async function abrirApp(page: Page): Promise<void> {
 export async function irAVista(page: Page, ruta: string): Promise<void> {
   const r = resolverRuta(ruta)!;
   const enlace = page.locator(`#nav a[data-go="${r.vista}"]`);
-  if (!r.tutor && (await enlace.count())) {
+  if (!r.tutor && (await enlace.count()) && (await page.locator("#rail").isVisible())) {
     if (!(await enlace.isVisible())) {
       const lista = await enlace.evaluate((a) => a.closest("ul")!.id);
       await page.locator(`#nav .grp-btn[aria-controls="${lista}"]`).click();
@@ -52,5 +53,6 @@ export async function irAVista(page: Page, ruta: string): Promise<void> {
   } else {
     await page.evaluate((h) => { location.hash = h; }, ruta);
   }
-  await expect(page.locator(`#v-${r.tutor ? "tutor" : r.vista}`)).toHaveClass(/\bon\b/);
+  if (r.tutor) await expect(page.locator("#tutorCaja")).toBeVisible();
+  else await expect(page.locator(`#v-${r.vista}`)).toHaveClass(/\bon\b/);
 }
