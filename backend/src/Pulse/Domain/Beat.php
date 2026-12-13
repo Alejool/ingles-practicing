@@ -17,6 +17,7 @@ final class Beat
     private const MODULES = [
         'panel', 'examenes', 'diag', 'plan', 'gram', 'vocab', 'mine', 'uoe', 'writing',
         'input', 'speak', 'quiz', 'mock', 'errors', 'tutor', 'res', 'ajustes', 'cuenta',
+        'hoy', 'seguimiento', 'perfil',
     ];
 
     private const MAX_SEEN = 20;

@@ -24,6 +24,7 @@ const PISTAS = ["a2b1", "b1b2"];
 const MODULOS = new Set([
   "panel", "examenes", "diag", "plan", "gram", "vocab", "mine", "uoe", "writing",
   "input", "speak", "quiz", "mock", "errors", "tutor", "res", "ajustes", "cuenta",
+  "hoy", "seguimiento", "perfil",
 ]);
 
 function entero(v: unknown, min: number, max: number): number {

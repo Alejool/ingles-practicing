@@ -97,3 +97,16 @@ test("cada vista del lateral tiene su <section id=\"v-…\"> (salvo seguimiento 
   for (const v of vistas) if (v !== "seguimiento") assert.ok(secciones.has(v), `falta <section class="view" id="v-${v}">`);
   for (const v of ["ajustes", "cuenta", "perfil"]) assert.ok(secciones.has(v), v);
 });
+
+test("el pulso acepta en los dos servidores cada vista que el cliente anota", () => {
+  const vistas = [...GRUPOS.flatMap((g) => (g.items ? g.items.map((i) => i.id) : [g.id])), "ajustes", "cuenta", "perfil"];
+  const listas: Array<[string, RegExp]> = [
+    ["../netlify/functions/pulse.mts", /const MODULOS = new Set\(\[([^\]]*)\]/],
+    ["../backend/src/Pulse/Domain/Beat.php", /const MODULES = \[([^\]]*)\]/],
+  ];
+  for (const [archivo, re] of listas) {
+    const bloque = readFileSync(new URL(archivo, import.meta.url), "utf8").match(re)![1];
+    const aceptadas = new Set([...bloque.matchAll(/["']([a-z]+)["']/g)].map((m) => m[1]));
+    assert.deepEqual(vistas.filter((v) => !aceptadas.has(v)), [], archivo);
+  }
+});

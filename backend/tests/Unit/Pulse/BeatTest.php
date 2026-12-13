@@ -58,6 +58,7 @@ final class BeatTest extends TestCase
     public function test_seen_keeps_known_modules_up_to_twenty(): void
     {
         $this->assertSame('panel,plan', self::beat('{"seen":["panel","hack",3,"plan",null]}')->seen);
+        $this->assertSame('hoy,seguimiento,perfil', self::beat('{"seen":["hoy","seguimiento","perfil"]}')->seen);
         $this->assertSame('', self::beat('{"seen":"panel"}')->seen);
         $many = json_encode(['seen' => array_fill(0, 30, 'quiz')]);
         $this->assertSame(20, count(explode(',', self::beat($many)->seen)));
