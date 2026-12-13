@@ -32,6 +32,19 @@ export function el(tag: string, attrs: Record<string, any> = {}, ...kids: any[])
   return n;
 }
 
+/** Icono del sprite único (`Iconos.astro`): decorativo, el texto va al lado (AC-65). */
+export function icono(nombre: string, clase = "i"): SVGSVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const s = document.createElementNS(ns, "svg");
+  s.setAttribute("class", clase);
+  s.setAttribute("aria-hidden", "true");
+  s.setAttribute("focusable", "false");
+  const u = document.createElementNS(ns, "use");
+  u.setAttribute("href", "#i-" + nombre);
+  s.append(u);
+  return s;
+}
+
 export function esc(s: unknown): string {
   return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 }

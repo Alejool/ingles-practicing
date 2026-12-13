@@ -1,11 +1,11 @@
 import { S, save, touchDay } from "../state";
-import { $, el, toast } from "../dom";
+import { $, el, icono, toast } from "../dom";
 import { ask } from "../ai";
 import { renderPanel } from "./panel";
 
 export function renderErrors(){
   const list=$("#errList"); list.innerHTML="";
-  if(!S.errors.length){ list.append(el("p",{class:"tiny"},"Aún no hay errores registrados. Añade el primero arriba.")); return; }
+  if(!S.errors.length){ list.append(el("div",{class:"vacio"},icono("errors","i i-xl"),el("p",{class:"small"},"Aún no hay errores registrados. Añade el primero arriba."))); return; }
   [...S.errors].reverse().forEach(e=>{
     list.append(el("div",{class:"card"},
       el("div",{class:"row",style:"justify-content:space-between"},
@@ -26,5 +26,5 @@ $("#errAdd").onclick=()=>{
 $("#errFix").onclick=(ev: any)=>{
   const v=$<HTMLTextAreaElement>("#errIn").value.trim();
   if(!v){ toast("Escribe la frase primero"); return; }
-  ask("error", { category: $<HTMLSelectElement>("#errCat").value, text: v }, $("#errFb"), ev.target);
+  ask("error", { category: $<HTMLSelectElement>("#errCat").value, text: v }, $("#errFb"), ev.currentTarget);
 };

@@ -6,7 +6,7 @@
  */
 
 import { P } from "../state";
-import { $, el, pct } from "../dom";
+import { $, el, icono, pct } from "../dom";
 import {
   levelLabelData, daysDone, srsCounts, streakLen, mastery, SKILLS,
   currentDay, isDayDone, setOpenDay, challengeState, streakStrip, streakBest,
@@ -38,17 +38,17 @@ export function renderPanel(): void {
   const tiles = $("#tiles");
   if (!tiles) return;
   tiles.innerHTML = "";
-  const data: Array<[string, string, string]> = [
-    [lv.v, lv.l, lv.s],
-    ["Día " + currentDay(), "Vas por aquí", "Semana " + (hoy?.week ?? 1) + " · bloque " + (hoy?.block ?? "A")],
-    [pd.d + "/" + pd.t, "Días hechos", pct(pd.d, pd.t) + "% del plan"],
-    [String(streakLen()), "Días seguidos", "Mejor racha: " + streakBest()],
-    [String(sc.due), "Tarjetas para hoy", "de " + sc.total + " en los mazos"],
-    [String(pendientes().length), "Palabras difíciles", palabras().length + " en tu cuaderno"],
-    [P().mock.best !== null ? P().mock.best + "%" : "—", "Mejor simulacro", P().mock.history.length ? P().mock.history.length + " de " + T().mocks.length + " hechos" : "Sin intentos"],
+  const data: Array<[string, string, string, string]> = [
+    [lv.v, lv.l, lv.s, "diag"],
+    ["Día " + currentDay(), "Vas por aquí", "Semana " + (hoy?.week ?? 1) + " · bloque " + (hoy?.block ?? "A"), "hoy"],
+    [pd.d + "/" + pd.t, "Días hechos", pct(pd.d, pd.t) + "% del plan", "check"],
+    [String(streakLen()), "Días seguidos", "Mejor racha: " + streakBest(), "flame"],
+    [String(sc.due), "Tarjetas para hoy", "de " + sc.total + " en los mazos", "vocab"],
+    [String(pendientes().length), "Palabras difíciles", palabras().length + " en tu cuaderno", "bookmark"],
+    [P().mock.best !== null ? P().mock.best + "%" : "—", "Mejor simulacro", P().mock.history.length ? P().mock.history.length + " de " + T().mocks.length + " hechos" : "Sin intentos", "mock"],
   ];
-  data.forEach(([v, l, s]) => tiles.append(el("div", { class: "tile" },
-    el("span", { class: "l" }, l), el("span", { class: "v" }, v), el("span", { class: "tiny" }, s))));
+  data.forEach(([v, l, s, ico]) => tiles.append(el("div", { class: "tile" },
+    el("span", { class: "l" }, icono(ico), l), el("span", { class: "v" }, v), el("span", { class: "tiny" }, s))));
 
   /* La sesión de hoy, en el panel, para poder empezar sin buscar nada. */
   const today = $("#todayCard");
@@ -56,7 +56,7 @@ export function renderPanel(): void {
     today.innerHTML = "";
     today.append(
       el("div", { class: "row", style: "justify-content:space-between;gap:10px" },
-        el("span", { class: "eyebrow" }, "La sesión de hoy · " + T().name),
+        el("span", { class: "eyebrow" }, icono("hoy"), "La sesión de hoy · " + T().name),
         el("span", { class: "chip warn" }, FOCUS_LABEL[hoy.focus])),
       el("h3", { style: "margin:8px 0 4px;font-size:23px" }, "Día " + hoy.n + " · " + hoy.t),
       el("p", { class: "small" }, hoy.goal),
@@ -67,8 +67,8 @@ export function renderPanel(): void {
           el("span", { class: "small", style: "flex:0 0 110px;font-weight:500" }, b.name),
           el("span", { class: "tiny", style: "flex:1" }, b.what)))),
       el("div", { class: "row", style: "margin-top:14px" },
-        el("button", { class: "btn", type: "button", onclick: () => { setOpenDay(hoy.n); go("plan"); } }, "Empezar el día " + hoy.n),
-        el("button", { class: "btn ghost", type: "button", onclick: () => go("vocab") }, sc.due + " tarjetas pendientes")));
+        el("button", { class: "btn", type: "button", onclick: () => { setOpenDay(hoy.n); go("plan"); } }, icono("play"), "Empezar el día " + hoy.n),
+        el("button", { class: "btn ghost", type: "button", onclick: () => go("vocab") }, icono("vocab"), sc.due + " tarjetas pendientes")));
   }
 
   /* Reto del día: se cumple solo con lo que vayas haciendo. */
@@ -81,7 +81,7 @@ export function renderPanel(): void {
     rc.setAttribute("style", st.done ? "border-color:var(--ok)" : "");
     rc.append(el("div", { class: "reto" },
       el("div", { class: "row", style: "justify-content:space-between" },
-        el("span", { class: "eyebrow" }, "Reto de hoy"),
+        el("span", { class: "eyebrow" }, icono("trophy"), "Reto de hoy"),
         el("span", { class: "chip" + (st.done ? " ok" : " warn") }, st.done ? "Conseguido" : st.have + " / " + st.goal)),
       el("h3", { style: "margin:2px 0 0;font-size:20px" }, c.t),
       el("p", { class: "small" }, c.d),
@@ -90,7 +90,7 @@ export function renderPanel(): void {
         st.done
           ? el("span", { class: "tiny" }, "Hecho. Mañana toca otro.")
           : c.goto
-            ? el("button", { class: "btn ghost small", type: "button", onclick: () => irA(c.goto!) }, c.goto.label || "Ir")
+            ? el("button", { class: "btn ghost small", type: "button", onclick: () => irA(c.goto!) }, icono("arrow"), c.goto.label || "Ir")
             : el("button", { class: "btn ghost small", type: "button", onclick: () => { setOpenDay(hoy.n); go("plan"); } }, "Abrir el plan"))));
     rc.setAttribute("data-done", st.done ? "1" : "0");
   }
@@ -108,7 +108,7 @@ export function renderPanel(): void {
     });
     racha.append(
       el("div", { class: "row", style: "justify-content:space-between" },
-        el("span", { class: "eyebrow" }, "Línea diaria de estudio"),
+        el("span", { class: "eyebrow" }, icono("flame"), "Línea diaria de estudio"),
         el("span", { class: "chip" + (streakLen() >= 3 ? " ok" : "") }, streakLen() + " seguidos")),
       el("h3", { style: "margin:2px 0 0;font-size:20px" }, "Las últimas cinco semanas"),
       el("p", { class: "small" }, hechos + " de 35 días con actividad. Un día cuenta en cuanto respondes algo, no hace falta terminarlo."),
@@ -124,7 +124,7 @@ export function renderPanel(): void {
     resumenHoy().forEach(([nombre, v]) => fila.append(
       el("div", { class: "m" }, el("b", {}, String(v)), el("span", {}, nombre))));
     hc.append(
-      el("span", { class: "eyebrow" }, "Hoy"),
+      el("span", { class: "eyebrow" }, icono("check"), "Hoy"),
       el("h3", { style: "margin-top:4px" }, "Lo que llevas hecho"),
       el("p", { class: "tiny", style: "margin-top:2px" }, "Se pone a cero cada noche. Los minutos solo cuentan mientras trabajas de verdad en la app."),
       fila,
@@ -162,9 +162,9 @@ export function renderPanel(): void {
     steps.slice(0, 4).forEach(([txt, dest]) => {
       nx.append(el("div", { class: "row", style: "justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px" },
         el("span", { class: "small", style: "flex:1" }, txt),
-        el("button", { class: "btn ghost small", type: "button", onclick: () => go(dest) }, "Ir")));
+        el("button", { class: "btn ghost small", type: "button", onclick: () => go(dest) }, icono("arrow"), "Ir")));
     });
-    if (!steps.length) nx.append(el("p", { class: "small" }, "Todo al día. Abre el plan y haz la sesión de hoy."));
+    if (!steps.length) nx.append(el("div", { class: "vacio" }, icono("check", "i i-xl"), el("p", { class: "small" }, "Todo al día. Abre el plan y haz la sesión de hoy.")));
   }
 
   /* Insignias. Las nuevas se marcan hasta que se miran. */

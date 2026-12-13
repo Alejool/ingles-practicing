@@ -21,7 +21,7 @@
  */
 
 import { P, save } from "../state";
-import { $, el } from "../dom";
+import { $, el, icono } from "../dom";
 import { T } from "../track";
 import { BOX_DAYS, dueCards, gradeCard } from "../progress";
 import { takeIntent } from "../intent";
@@ -192,14 +192,14 @@ function pintarElegir(host: HTMLElement): void {
 
   host.append(
     el("div", { class: "card" },
-      el("span", { class: "eyebrow" }, "1 · Qué familia"),
+      el("span", { class: "eyebrow" }, icono("filter"), "1 · Qué familia"),
       cats),
     el("div", { class: "card", style: "margin-top:12px" },
-      el("span", { class: "eyebrow" }, "2 · Qué mazo"),
+      el("span", { class: "eyebrow" }, icono("vocab"), "2 · Qué mazo"),
       mazos,
       el("div", { class: "cajitas" }, ...cajitas(d))),
     el("div", { class: "card", style: "margin-top:12px" },
-      el("span", { class: "eyebrow" }, "3 · Cómo lo estudias"),
+      el("span", { class: "eyebrow" }, icono("book"), "3 · Cómo lo estudias"),
       el("p", { class: "tiny", style: "margin:4px 0 10px" },
         due.length
           ? "Tandas de " + TANDA + " tarjetas. Hoy tocan " + due.length + " en «" + d.name + "»."
@@ -271,7 +271,7 @@ function pintarSesion(host: HTMLElement): void {
   const c = d.cards[turno.i] as Card;
 
   const cab = el("div", { class: "ses-cab" },
-    el("button", { class: "btn ghost small", type: "button", onclick: salir }, "‹ Salir"),
+    el("button", { class: "btn ghost small", type: "button", onclick: salir }, icono("x"), "Salir"),
     el("div", { class: "ses-barra" }, el("i", { style: "width:" + Math.round(s.pos / s.turnos.length * 100) + "%" })),
     el("span", { class: "mono tiny" }, (s.pos + 1) + " / " + s.turnos.length));
 
@@ -317,8 +317,8 @@ function resolver(d: Deck, turno: Turno, c: Card, ok: boolean, pie: HTMLElement,
       c[3] ? el("div", { class: "tiny", style: "margin-top:6px;font-style:italic" }, "“" + c[3] + "”") : null,
       !ok ? el("div", { class: "tiny", style: "margin-top:6px" }, "Va a tu cuaderno de difíciles.") : null),
     el("div", { class: "row", style: "margin-top:10px" },
-      hayVoz() ? el("button", { class: "btn ghost", type: "button", onclick: () => hablar(c[0], { rate: 0.9 }) }, "♪ Oírla") : null,
-      el("button", { class: "btn crece", type: "button", onclick: siguiente }, "Siguiente →")));
+      hayVoz() ? el("button", { class: "btn ghost", type: "button", onclick: () => hablar(c[0], { rate: 0.9 }) }, icono("speaker"), "Oírla") : null,
+      el("button", { class: "btn crece", type: "button", onclick: siguiente }, "Siguiente", icono("chev"))));
   (pie.querySelector(".crece") as HTMLElement | null)?.focus();
 }
 
@@ -340,7 +340,7 @@ function pregunta(d: Deck, turno: Turno, c: Card, cuerpo: HTMLElement, pie: HTML
       el("div", { class: "ses-term" }, alReves ? es : term),
       !alReves && ipa ? el("div", { class: "ipa" }, ipa) : null,
       !alReves && hayVoz()
-        ? el("button", { class: "btn ghost small", style: "margin-top:10px", type: "button", onclick: () => hablar(term, { rate: 0.9 }) }, "♪ Oírla")
+        ? el("button", { class: "btn ghost small", style: "margin-top:10px", type: "button", onclick: () => hablar(term, { rate: 0.9 }) }, icono("speaker"), "Oírla")
         : null,
     ].filter((n): n is HTMLElement => n !== null));
     const caja = el("div", { class: "opciones" });
@@ -405,7 +405,7 @@ function pregunta(d: Deck, turno: Turno, c: Card, cuerpo: HTMLElement, pie: HTML
   cuerpo.append(
     etiqueta(deOido ? "Escucha y escríbela" : "¿Cómo se escribe?"),
     deOido
-      ? el("button", { class: "btn ghost", style: "margin-top:6px", type: "button", onclick: () => hablar(term, { rate: 0.8 }) }, "♪ Repetir")
+      ? el("button", { class: "btn ghost", style: "margin-top:6px", type: "button", onclick: () => hablar(term, { rate: 0.8 }) }, icono("speaker"), "Repetir")
       : el("div", { class: "ses-term chico" }, es),
     el("div", { style: "margin-top:14px" }, inp),
     zonaPista);
@@ -484,7 +484,7 @@ function pintarResumen(host: HTMLElement): void {
           el("div", { class: "small", style: "margin-top:4px" }, s.alCuaderno.join(", ")))
       : null,
     el("div", { class: "row", style: "justify-content:center;margin-top:16px" },
-      el("button", { class: "btn", type: "button", onclick: () => empezar(s.modo) }, "Otra tanda"),
+      el("button", { class: "btn", type: "button", onclick: () => empezar(s.modo) }, icono("rotate"), "Otra tanda"),
       el("button", { class: "btn ghost", type: "button", onclick: () => { sesion = null; renderVocab(); } }, "Cambiar mazo o modo")),
     s.alCuaderno.length
       ? el("div", { class: "row", style: "justify-content:center;margin-top:8px" },

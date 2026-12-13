@@ -7,7 +7,7 @@
  */
 
 import { P, save } from "../state";
-import { $, el, toast } from "../dom";
+import { $, el, icono, toast } from "../dom";
 import { T, days, asegurarLecturas, hayLecturas } from "../track";
 import { bump, tally, currentDay } from "../progress";
 import { takeIntent } from "../intent";
@@ -151,7 +151,7 @@ export function renderInput(): void {
           el("p", { class: "small", style: "margin-top:6px" },
             "Necesitan descargarse una vez; después funcionan sin conexión. Vuelve a entrar cuando tengas red."),
           el("div", { class: "row", style: "margin-top:12px" },
-            el("button", { class: "btn", type: "button", onclick: () => renderInput() }, "Reintentar"))));
+            el("button", { class: "btn", type: "button", onclick: () => renderInput() }, icono("rotate"), "Reintentar"))));
       });
     return;
   }
@@ -266,12 +266,12 @@ function generador(): HTMLElement {
   const estado = el("div", { style: "margin-top:12px" });
   const nivel = T().id === "a2b1" ? "B1" : "B2";
 
-  const btn = el("button", { class: "btn", type: "button", "data-ai": "1" }, "Generar un texto nuevo");
+  const btn = el("button", { class: "btn", type: "button", "data-ai": "1" }, icono("sparkle"), "Generar un texto nuevo");
   btn.addEventListener("click", async () => {
     if (generando) return;
     generando = true;
     btn.setAttribute("disabled", "");
-    btn.textContent = "Escribiendo…";
+    btn.replaceChildren(icono("sparkle"), "Escribiendo…");
     estado.innerHTML = "";
     estado.append(el("p", { class: "small" }, "Pidiendo el texto y sus preguntas. Suele tardar unos veinte segundos."));
 
@@ -308,7 +308,7 @@ function generador(): HTMLElement {
     } finally {
       generando = false;
       btn.removeAttribute("disabled");
-      btn.textContent = "Generar un texto nuevo";
+      btn.replaceChildren(icono("sparkle"), "Generar un texto nuevo");
       refreshAi();
     }
   });
@@ -533,14 +533,14 @@ function estrategia(): HTMLElement {
 
 /** Oír el texto entero: leer con el audio detrás fija mucho más el ritmo. */
 function escucharBtn(texto: string): HTMLElement {
-  const btn = el("button", { class: "btn ghost small", type: "button" }, "Escucharlo");
+  const btn = el("button", { class: "btn ghost small", type: "button" }, icono("speaker"), "Escucharlo");
   btn.addEventListener("click", () => {
-    if (hablando()) { callar(); btn.textContent = "Escucharlo"; return; }
-    btn.textContent = "Parar";
+    if (hablando()) { callar(); btn.replaceChildren(icono("speaker"), "Escucharlo"); return; }
+    btn.replaceChildren(icono("stop"), "Parar");
     hablar(texto, {
       rate: 0.95,
-      onFin: () => { btn.textContent = "Escucharlo"; },
-      onError: m => { toast(m); btn.textContent = "Escucharlo"; },
+      onFin: () => { btn.replaceChildren(icono("speaker"), "Escucharlo"); },
+      onError: m => { toast(m); btn.replaceChildren(icono("speaker"), "Escucharlo"); },
     });
   });
   return btn;

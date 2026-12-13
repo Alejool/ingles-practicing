@@ -8,7 +8,7 @@
  */
 
 import { P, save } from "../state";
-import { $, el, esc, norm, pct, toast } from "../dom";
+import { $, el, esc, icono, norm, pct, toast } from "../dom";
 import { T, days, unit, deckName } from "../track";
 import { FOCUS_LABEL } from "../../data/schedule";
 import { isGap } from "../../data/types";
@@ -333,14 +333,14 @@ function reto(day: Day): HTMLElement {
   const p = Math.min(100, Math.round((st.have / st.goal) * 100));
   return el("div", { class: "card", style: "margin-top:12px" + (st.done ? ";border-color:var(--ok)" : "") },
     el("div", { class: "row", style: "justify-content:space-between" },
-      el("span", { class: "eyebrow" }, "Reto de hoy"),
+      el("span", { class: "eyebrow" }, icono("trophy"), "Reto de hoy"),
       el("span", { class: "chip" + (st.done ? " ok" : " warn") }, st.done ? "Conseguido" : st.have + " / " + st.goal)),
     el("h3", { style: "margin:6px 0 4px;font-size:20px" }, c.t),
     el("p", { class: "small" }, c.d),
     el("div", { class: "bar", style: "margin-top:10px" }, el("i", { style: "width:" + p + "%" + (st.done ? ";background:var(--ok)" : "") })),
     c.goto && !st.done
       ? el("div", { class: "row", style: "margin-top:12px" },
-          el("button", { class: "btn ghost small", type: "button", onclick: () => irA(c.goto!) }, c.goto.label || "Ir"))
+          el("button", { class: "btn ghost small", type: "button", onclick: () => irA(c.goto!) }, icono("arrow"), c.goto.label || "Ir"))
       : null);
 }
 
@@ -357,8 +357,8 @@ function cabecera(day: Day, total: number, refrescar: () => void): HTMLElement {
         el("span", { class: "chip" }, "Semana " + day.week),
         el("span", { class: "chip warn" }, FOCUS_LABEL[day.focus])),
       el("div", { class: "row" },
-        el("button", { class: "btn ghost small", type: "button", disabled: day.n <= 1 ? "" : null, onclick: () => { setOpenDay(day.n - 1); render(); } }, "‹ Anterior"),
-        el("button", { class: "btn ghost small", type: "button", disabled: day.n >= total ? "" : null, onclick: () => { setOpenDay(day.n + 1); render(); } }, "Siguiente ›"))),
+        el("button", { class: "btn ghost small", type: "button", disabled: day.n <= 1 ? "" : null, onclick: () => { setOpenDay(day.n - 1); render(); } }, icono("chev-l"), "Anterior"),
+        el("button", { class: "btn ghost small", type: "button", disabled: day.n >= total ? "" : null, onclick: () => { setOpenDay(day.n + 1); render(); } }, "Siguiente", icono("chev")))),
     el("h2", { class: "h-sec", style: "margin:12px 0 6px;font-size:26px" }, day.t),
     el("p", { class: "small" }, day.goal),
     el("div", { class: "row", style: "margin-top:12px;gap:10px" },
@@ -377,14 +377,14 @@ function cabecera(day: Day, total: number, refrescar: () => void): HTMLElement {
           renderPanel();
           toast(done ? "Día desmarcado" : "Día " + day.n + " completado");
         },
-      }, done ? "✓ Hecho · desmarcar" : "Dar el día por terminado")));
+      }, icono("check"), done ? "Hecho · desmarcar" : "Dar el día por terminado")));
 }
 
 function calendario(): HTMLElement {
   const all = days();
   const hoy = openDay();
   const wrap = el("div", { class: "card", style: "margin-top:12px" },
-    el("span", { class: "eyebrow" }, "Las 24 semanas"),
+    el("span", { class: "eyebrow" }, icono("hoy"), "Las 24 semanas"),
     el("p", { class: "tiny", style: "margin:4px 0 10px" }, "Pulsa cualquier día para abrirlo. Verde: hecho. Amarillo: donde estás."));
   const grid = el("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px" });
   for (let w = 1; w <= 24; w++) {

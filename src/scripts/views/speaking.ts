@@ -7,7 +7,7 @@
  * escribe la transcripción a mano y todo lo demás funciona igual.
  */
 
-import { $, el, toast, fmt } from "../dom";
+import { $, el, icono, toast, fmt } from "../dom";
 import { touchDay } from "../state";
 import { T } from "../track";
 import { ask, aiNote } from "../ai";
@@ -122,7 +122,7 @@ function grabadora(s: { id: string; name: string; lvl: string; time: number }): 
 
   ta.addEventListener("input", () => { marcarActividad(); medidas(); });
 
-  const btnGrabar = el("button", { class: "btn", type: "button" }, soporta ? "Empezar a hablar" : "Empezar el cronómetro");
+  const btnGrabar = el("button", { class: "btn", type: "button" }, icono("speak"), soporta ? "Empezar a hablar" : "Empezar el cronómetro");
 
   function arrancarCrono(): void {
     pararCrono();
@@ -151,7 +151,7 @@ function grabadora(s: { id: string; name: string; lvl: string; time: number }): 
     if (mic) { mic.parar(); mic = null; }
     hablando = false;
     provisional.textContent = "";
-    btnGrabar.textContent = soporta ? "Empezar a hablar" : "Empezar el cronómetro";
+    btnGrabar.replaceChildren(icono("speak"), soporta ? "Empezar a hablar" : "Empezar el cronómetro");
     btnGrabar.classList.remove("ghost");
     estado.textContent = duracion ? "Grabado: " + fmt(duracion) : (soporta ? "Listo para grabar" : "Modo manual");
     if (ta.value.trim()) { touchDay(); tally("speaking"); }
@@ -162,7 +162,7 @@ function grabadora(s: { id: string; name: string; lvl: string; time: number }): 
   btnGrabar.addEventListener("click", () => {
     if (hablando) { parar(); return; }
     hablando = true;
-    btnGrabar.textContent = "Parar";
+    btnGrabar.replaceChildren(icono("stop"), "Parar");
     btnGrabar.classList.add("ghost");
     arrancarCrono();
 
@@ -185,7 +185,7 @@ function grabadora(s: { id: string; name: string; lvl: string; time: number }): 
     if (!mic) { estado.textContent = "Este navegador no admite dictado."; parar(); }
   });
 
-  const btnEvaluar = el("button", { class: "btn", type: "button", "data-ai": "1" }, "Evaluar con IA");
+  const btnEvaluar = el("button", { class: "btn", type: "button", "data-ai": "1" }, icono("sparkle"), "Evaluar con IA");
   btnEvaluar.addEventListener("click", () => {
     if (!ta.value.trim()) { toast("Habla primero, o escribe tu transcripción"); return; }
     if (hablando) parar();

@@ -7,7 +7,7 @@
  */
 
 import { P, save } from "../state";
-import { $, el, esc, norm, pct, fmt, toast } from "../dom";
+import { $, el, esc, icono, norm, pct, fmt, toast } from "../dom";
 import { T, asegurarLecturas, hayLecturas } from "../track";
 import { bump, tally } from "../progress";
 import { anadir } from "../mine";
@@ -397,7 +397,7 @@ function resultado(): HTMLElement {
         preguntas = armar(); respuestas = preguntas.map(() => null); i = 0;
         empezado = Date.now(); arrancarReloj(); renderQuiz();
       },
-    }, "Otra prueba"),
+    }, icono("rotate"), "Otra prueba"),
     el("button", { class: "btn ghost", type: "button", onclick: () => { preguntas = []; renderQuiz(); } }, "Cambiar la mezcla")));
   return box;
 }

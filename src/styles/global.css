@@ -112,6 +112,15 @@ button{font:inherit;color:inherit}
 @media(min-width:960px){.rail{position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden}}
 svg.i{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 svg.i-sm{width:16px;height:16px}
+/* Iconos en contenido (AC-66, AC-68): 16 px junto a texto pequeño, 18 en botones y pestañas, 40 en vacíos. */
+.btn svg.i,.tab svg.i{pointer-events:none}
+.btn.small svg.i,.btn.pe svg.i,.chip svg.i,.eyebrow > svg.i,.tile .l > svg.i{width:16px;height:16px}
+.eyebrow > svg.i,.tile .l > svg.i,.h-page > svg.i,.h-sec > svg.i,.fb > svg.i,.fb > div > svg.i{vertical-align:-.2em;margin-right:.45em}
+.h-page > svg.i,.h-sec > svg.i{width:.75em;height:.75em;color:var(--ink-3)}
+.fb.err svg.i{color:var(--bad)}
+.tab{display:inline-flex;align-items:center;gap:var(--s2)}
+svg.i-xl{width:40px;height:40px;stroke-width:1.4;color:var(--ink-3)}
+.l-gains dt .l-icon{vertical-align:-.2em;margin-right:var(--s2)}
 .navtree{display:flex;flex-direction:column;margin-top:var(--s6)}
 .grp + .grp{margin-top:var(--s6)}
 .grp-btn,.navtree .item{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:40px;padding:var(--s2) var(--s3);border:1px solid transparent;border-radius:var(--r-md);background:none;text-align:left;cursor:pointer;text-decoration:none;font:var(--t-body) var(--f-body);position:relative;

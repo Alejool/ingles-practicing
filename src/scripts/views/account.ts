@@ -1,6 +1,6 @@
 /** Módulo 15 · Cuenta: enlace mágico, cuota y sincronización del progreso. */
 
-import { $, el, toast } from "../dom";
+import { $, el, icono, toast } from "../dom";
 import * as api from "../api";
 import { pullAndMerge, flush, onSyncStatus, syncStatus, resetSyncVersion } from "../sync";
 import { usesOwnKey } from "../ai";
@@ -67,14 +67,14 @@ function signInCard(): HTMLElement {
           `Te mandé un enlace a ${email}. Ábrelo desde este mismo dispositivo y entras directo; caduca en ${res.minutes} minutos y solo funciona una vez. Si no aparece, mira en spam.`));
       }
     } catch (e: any) {
-      out.append(el("div", { class: "fb err" }, e?.message || "No se pudo enviar el correo."));
+      out.append(el("div", { class: "fb err" }, icono("alert"), e?.message || "No se pudo enviar el correo."));
     } finally {
       btn.disabled = false;
       btn.textContent = old;
     }
   }
 
-  const btn = el("button", { class: "btn", type: "button", onclick: () => request(btn) }, "Enviarme el enlace");
+  const btn = el("button", { class: "btn", type: "button", onclick: () => request(btn) }, icono("mail"), "Enviarme el enlace");
   input.addEventListener("keydown", (e: KeyboardEvent) => { if (e.key === "Enter") request(btn); });
 
   return el("div", { class: "card" },

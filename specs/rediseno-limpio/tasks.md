@@ -154,6 +154,20 @@ Sustituye la parte de **tema** de 4.8–4.9 (interruptor único "Tema oscuro" y 
   - Archivos: `src/components/TemaBoton.astro`, `src/components/Rail.astro`, `src/layouts/Base.astro`, `src/pages/bienvenida.astro`, `src/pages/entrar.astro`, `src/scripts/nav.ts`, `src/scripts/views/settings.ts`, `src/scripts/landing/main.ts`, `src/scripts/landing/acceso.ts`, `src/styles/global.css`.
 - [x] 4t.6 [C] Punto de control: `npm test`, `npm run test:plan`, `npm run check`, `npm run build`, `npm run test:ui`; capturas `docs/diseno/capturas/v6-tema-*.png` (Hoy en los cuatro temas a 1366, menú abierto en escritorio y a 390, `/bienvenida/` en sepia); anotar en `progress.md`.
 
+### 4i — Iconos en botones, secciones y avisos (decisión del dueño 2026-12-09, AC-64 a AC-68)
+
+- [x] 4i.1 Spec: nota de cabecera y sección "Iconos (2026-12-09)" (AC-64 a AC-68).
+  - Archivos: `specs/rediseno-limpio/spec.md`, `specs/rediseno-limpio/tasks.md`.
+- [x] 4i.2 Test (falla primero): `tests/iconos.test.mts` — `icono()` con un documento mínimo devuelve `svg.i` con `aria-hidden="true"`, `focusable="false"` y `use` a `#i-<nombre>`; todo nombre pedido en `src/` a `icono()`/`Icono.astro` existe en `Iconos.astro`; `bienvenida.astro` y `entrar.astro` sin sprite propio. (AC-64, AC-65)
+  - Archivos: `tests/iconos.test.mts`.
+- [x] 4i.3 Implementar `Iconos.astro`, `Icono.astro` e `icono()`; `Rail.astro`, `/bienvenida/` y `/entrar/` montan el sprite único; `nav.ts` y `landing/comun.ts` usan el ayudante.
+  - Archivos: `src/components/Iconos.astro`, `src/components/Icono.astro`, `src/scripts/dom.ts`, `src/components/Rail.astro`, `src/pages/bienvenida.astro`, `src/pages/entrar.astro`, `src/scripts/nav.ts`, `src/scripts/landing/comun.ts`.
+- [x] 4i.4 Test (falla primero): `tests/ui/iconos.spec.ts` — en cada vista de `VISTAS`, `/bienvenida/` y `/entrar/`: todo `svg.i` y `svg.l-icon` con `aria-hidden="true"` y `focusable="false"`, todo `use[href^="#i-"]` resuelve a un símbolo, todo botón visible con nombre accesible; antetítulo o `h1` de cada vista con icono; pestañas con icono; fichas de Hoy con icono; botones clave con icono. (AC-66, AC-67)
+  - Archivos: `tests/ui/iconos.spec.ts`.
+- [x] 4i.5 Implementar los iconos en vistas, botones, avisos y estados vacíos; reglas de tamaño en `global.css`.
+  - Archivos: `src/components/views/*.astro`, `src/pages/index.astro`, `src/scripts/views/*.ts`, `src/scripts/pasos.ts`, `src/styles/global.css`.
+- [x] 4i.6 [C] Punto de control: `npm test`, `npm run test:plan`, `npm run check`, `npm run build`, `npm run test:ui`; capturas `docs/diseno/capturas/v7-iconos-*.png`; anotar en `progress.md`.
+
 - [ ] 4.8 Test (falla primero): `tests/ui/navegacion.spec.ts` (barra superior) — miga; orden Tutor, tema, avatar; **tema** *(sustituido por 4t, 2026-12-09: el botón de tema ya existe en el lateral; si la barra superior llega, se mueve allí sin cambiar su comportamiento)*: nombre fijo "Tema oscuro", `aria-pressed` según `temaEfectivo()`, pulsar guarda `S.theme` (`"light"`/`"dark"`) en `localStorage` sin recargar y anuncia por la región viva; Ajustes ya no tiene selector de tema (D-N1); **avatar**: inicial (nombre de perfil → correo → icono), `aria-haspopup="menu"`, menú con Mi perfil, Cuenta, Ajustes, separador, Cerrar sesión; flechas con vuelta, Inicio/Fin, Enter/Espacio, Escape devuelve el foco, Tab y clic fuera cierran. (AC-N9, AC-N10, AC-N12, AC-N18)
   - Archivos: `tests/ui/navegacion.spec.ts`.
 - [ ] 4.9 Implementar barra superior, tema y menú del avatar ("Cerrar sesión" llama a lo mismo que la vista Cuenta; Mi perfil apunta a `#perfil` cuando exista la vista de `cuenta-y-perfil`, sin tocar sus archivos). Quitar el uso de `cycleTheme()` de la interfaz. *(2026-12-09: `temaCard` se queda en Ajustes con cuatro opciones, AC-63.)*

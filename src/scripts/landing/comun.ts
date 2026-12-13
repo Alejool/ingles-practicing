@@ -3,7 +3,7 @@
  * los iconos y el cierre de cada actividad con su invitación a entrar (AC-6).
  */
 
-import { el } from "../dom.ts";
+import { el, icono as iconoComun } from "../dom.ts";
 import type { Muestra } from "./muestra-datos.ts";
 
 export type Actividad = "diag" | "tarjetas" | "escucha" | "uoe";
@@ -26,15 +26,9 @@ export type Montar = (t: Tarjeta, m: Muestra) => (() => void) | void;
 export const GANAS =
   "Con cuenta guardas el progreso, tienes el plan de 24 semanas, tu seguimiento personal y un agente que adapta el estudio a tus errores.";
 
+/** Iconos de la landing: el ayudante común con el trazo `.l-icon` (AC-65). */
 export function icono(nombre: "mail" | "alert" | "check" | "x", clase = "l-icon"): SVGSVGElement {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("class", clase);
-  svg.setAttribute("aria-hidden", "true");
-  const use = document.createElementNS(ns, "use");
-  use.setAttribute("href", "#i-" + nombre);
-  svg.append(use);
-  return svg;
+  return iconoComun(nombre, clase);
 }
 
 /** Cierre de cada actividad: entrar (secundario), repetir y probar otra, sin bloquear nada. */

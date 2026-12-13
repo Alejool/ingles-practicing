@@ -1,7 +1,7 @@
 /** Módulo 16 · Ajustes: modelo, clave propia opcional, instalación, copia y offline. */
 
 import { S, save, replaceState } from "../state";
-import { $, el, toast } from "../dom";
+import { $, el, icono, toast } from "../dom";
 import { AI_DEF, AI_MODELS, aiCfg, aiCopy, streamAi, refreshAi, usesOwnKey } from "../ai";
 import { applyTheme, go, onTheme, setTheme, temaElegido, temaEfectivo } from "../nav";
 import { OPCIONES_TEMA } from "../tema";
@@ -141,7 +141,7 @@ function ownKeyCard(): HTMLElement {
             test.append(el("div", { class: "fb" },
               (usesOwnKey() ? "Tu clave funciona. " : "El servidor compartido responde. ") + "Respuesta del modelo: " + r.trim()));
           } catch (e: any) {
-            test.append(el("div", { class: "fb err" }, aiCopy(e)));
+            test.append(el("div", { class: "fb err" }, icono("alert"), aiCopy(e)));
           } finally { b.disabled = false; b.textContent = old; renderAjustes(); }
         },
       }, "Probar conexión"),
@@ -214,8 +214,8 @@ function backupCard(): HTMLElement {
           document.body.append(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         },
-      }, "Exportar progreso"),
-      el("button", { class: "btn ghost", type: "button", onclick: () => fileIn.click() }, "Importar copia"),
+      }, icono("download"), "Exportar progreso"),
+      el("button", { class: "btn ghost", type: "button", onclick: () => fileIn.click() }, icono("upload"), "Importar copia"),
       fileIn),
     el("p", { class: "tiny", style: "margin-top:8px" }, "La exportación no incluye la API key, a propósito."));
 }
@@ -251,17 +251,17 @@ function offlineCard(): HTMLElement {
 
 /** Pide al service worker que se guarde también el contenido que aún no has abierto. */
 function descargarTodoBtn(): HTMLElement {
-  const btn = el("button", { class: "btn small", type: "button" }, "Descargar todo para sin conexión") as HTMLButtonElement;
+  const btn = el("button", { class: "btn small", type: "button" }, icono("download"), "Descargar todo para sin conexión") as HTMLButtonElement;
   btn.addEventListener("click", () => {
     const sw = navigator.serviceWorker?.controller;
     if (!sw) { toast("Instala la app o recarga: el modo offline aún no está activo"); return; }
     btn.disabled = true;
-    btn.textContent = "Descargando…";
+    btn.replaceChildren(icono("download"), "Descargando…");
     const alTerminar = (ev: MessageEvent) => {
       if (ev.data?.type !== "WARMED") return;
       navigator.serviceWorker.removeEventListener("message", alTerminar);
       btn.disabled = false;
-      btn.textContent = "Descargado ✓";
+      btn.replaceChildren(icono("check"), "Descargado");
       toast(ev.data.n ? "Listo: " + ev.data.n + " archivos guardados" : "Ya lo tenías todo guardado");
     };
     navigator.serviceWorker.addEventListener("message", alTerminar);
@@ -271,7 +271,7 @@ function descargarTodoBtn(): HTMLElement {
       if (!btn.disabled) return;
       navigator.serviceWorker.removeEventListener("message", alTerminar);
       btn.disabled = false;
-      btn.textContent = "Descargar todo para sin conexión";
+      btn.replaceChildren(icono("download"), "Descargar todo para sin conexión");
       toast("La descarga está tardando; sigue en segundo plano");
     }, 30000);
   });
@@ -335,7 +335,7 @@ function pendientesCard(): HTMLElement {
   pendientes().then(lista => {
     cuerpo.innerHTML = "";
     if (!lista.length) {
-      cuerpo.append(el("p", { class: "small", style: "margin-top:8px" }, "No hay nada esperando."));
+      cuerpo.append(el("div", { class: "vacio", style: "margin-top:8px" }, icono("vacio", "i i-xl"), el("p", { class: "small" }, "No hay nada esperando.")));
       return;
     }
     lista.forEach(p => {

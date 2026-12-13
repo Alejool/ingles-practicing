@@ -12,7 +12,7 @@
  */
 
 import { S, save, touchDay, P } from "../state";
-import { $, el, esc, toast } from "../dom";
+import { $, el, esc, icono, toast } from "../dom";
 import { T } from "../track";
 import { levelLabelData, setOpenDay } from "../progress";
 import { renderPanel } from "./panel";
@@ -73,7 +73,7 @@ function portada(out: HTMLElement): void {
           paso = primeraSinResponder();
           renderDiag();
         },
-      }, hechas && !P().diag.done ? "Seguir donde lo dejé" : "Empezar la prueba"),
+      }, icono("play"), hechas && !P().diag.done ? "Seguir donde lo dejé" : "Empezar la prueba"),
       hechas && !P().diag.done
         ? el("button", {
             class: "btn ghost", type: "button",

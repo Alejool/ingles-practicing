@@ -1,5 +1,8 @@
+---
+import Icono from "../Icono.astro";
+---
 <section class="view" id="v-perfil">
-  <span class="eyebrow">Módulo 18 · Mi perfil</span>
+  <span class="eyebrow"><Icono n="profile" />Módulo 18 · Mi perfil</span>
   <h1 class="h-page" id="perfilT" tabindex="-1">Mi perfil</h1>
   <p class="lede">Lo que nos cuentas de ti sirve para ordenar tu plan: tu objetivo y tu fecha de examen dicen qué priorizar, y tus minutos y días, cuánto cabe en cada semana. Solo lo ves tú y puedes cambiarlo cuando quieras.</p>
 
@@ -14,7 +17,7 @@
   <p class="pf-estado" id="perfilCargando" role="status" hidden>Cargando tu perfil…</p>
   <div class="pf-estado pf-error" id="perfilError" role="alert" hidden>
     <span id="perfilErrorTx">No se pudo cargar tu perfil.</span>
-    <button class="btn ghost" type="button" id="perfilReintentar">Reintentar</button>
+    <button class="btn ghost" type="button" id="perfilReintentar"><Icono n="rotate" />Reintentar</button>
   </div>
   <p class="pf-estado" id="perfilSinSesion" hidden>Entra con tu cuenta para ver y guardar tu perfil. Tu progreso de estudio sigue en este dispositivo.</p>
 

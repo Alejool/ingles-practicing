@@ -1,0 +1,6 @@
+---
+/** Icono del sprite único (rediseno-limpio AC-65): decorativo, el texto va al lado. */
+interface Props { n: string; clase?: string }
+const { n, clase = "i" } = Astro.props;
+---
+<svg class={clase} aria-hidden="true" focusable="false"><use href={"#i-" + n}/></svg>

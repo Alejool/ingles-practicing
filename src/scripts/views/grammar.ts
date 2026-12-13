@@ -12,7 +12,7 @@
  */
 
 import { save, P } from "../state";
-import { $, el, esc } from "../dom";
+import { $, el, esc, icono } from "../dom";
 import { T } from "../track";
 import { bump } from "../progress";
 import { takeIntent } from "../intent";
@@ -170,12 +170,12 @@ function resumen(out: HTMLElement): void {
     el("p", { class: "small" }, u.t),
     falladas.length
       ? el("div", { class: "fb err", style: "margin-top:12px;text-align:left" },
-          el("div", { style: "font-weight:600" }, "Repasa estas " + falladas.length),
+          el("div", { style: "font-weight:600" }, icono("alert"), "Repasa estas " + falladas.length),
           el("div", { class: "small", style: "margin-top:4px" }, "Ejercicios " + falladas.map(i => i + 1).join(", ")))
       : el("p", { class: "small", style: "margin-top:10px" }, "Sin fallos. A por la siguiente."),
     el("div", { class: "row", style: "justify-content:center;margin-top:16px" },
       falladas.length
-        ? el("button", { class: "btn", type: "button", onclick: () => { paso = falladas[0] + 1; renderGram(); } }, "Volver a los fallos")
+        ? el("button", { class: "btn", type: "button", onclick: () => { paso = falladas[0] + 1; renderGram(); } }, icono("rotate"), "Volver a los fallos")
         : null,
       el("button", {
         class: "btn" + (falladas.length ? " ghost" : ""), type: "button",

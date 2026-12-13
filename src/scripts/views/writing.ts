@@ -1,5 +1,5 @@
 import { save, P } from "../state";
-import { $, el, toast, words, rangeOf } from "../dom";
+import { $, el, icono, toast, words, rangeOf } from "../dom";
 import { T } from "../track";
 
 import { ask, aiNote } from "../ai";
@@ -39,7 +39,7 @@ export function renderWriting(){
     if(!ta.value.trim()){ toast("Escribe algo primero"); return; }
     tally("corrections");
     ask("writing", { task:w.name, level:w.lvl, words:w.words, brief:w.prompt, answer:ta.value }, fb, btnFix);
-  }},"Corregir con IA");
+  }},icono("sparkle"),"Corregir con IA");
   const btnModel=el("button",{class:"btn ghost",type:"button",onclick:()=>{
     const box=$("#wrModel"); box.classList.toggle("hidden");
     btnModel.textContent = box.classList.contains("hidden")? "Ver respuesta modelo":"Ocultar modelo";

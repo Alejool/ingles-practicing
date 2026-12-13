@@ -1,10 +1,13 @@
+---
+import Icono from "../Icono.astro";
+---
 <!-- Hoy, región principal (rediseno-limpio 4.5; aún con la piel vieja). La pinta plan.ts. -->
 <section id="v-plan" class="hoy-principal" aria-labelledby="t-ses">
   <h2 class="h-sec" id="t-ses">La sesión de hoy</h2>
   <div class="row" style="margin:12px 0 6px">
     <span class="chip" id="planPct">0 de 120 días</span>
     <span class="chip a" id="planHoy">Vas por el día 1</span>
-    <button class="btn ghost small" id="planToday" type="button">Ir al día de hoy</button>
+    <button class="btn ghost small" id="planToday" type="button"><Icono n="hoy" />Ir al día de hoy</button>
   </div>
   <div id="planOut" style="margin-top:12px"></div>
 </section>

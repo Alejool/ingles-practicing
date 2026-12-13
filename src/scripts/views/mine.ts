@@ -6,7 +6,7 @@
  */
 
 import { P, save } from "./../state";
-import { $, el, toast } from "../dom";
+import { $, el, icono, toast } from "../dom";
 import {
   palabras, anadir, quitar, pendientes, calificar, porCaja, masFalladas,
   modoDe, huecoDe, acierta, casi, CAJAS,
@@ -154,7 +154,7 @@ function practica(): HTMLElement {
         ? el("button", {
             class: "btn ghost small", type: "button",
             onclick: () => hablar(w.ex || w.en, { rate: 0.85 }),
-          }, "♪ Oírla")
+          }, icono("speaker"), "Oírla")
         : null,
       el("button", {
         class: "btn ghost small", type: "button",
@@ -208,7 +208,7 @@ function lista(): HTMLElement {
         : null));
 
   if (!todas.length) {
-    box.append(el("p", { class: "small", style: "margin-top:8px" }, "Aún no hay nada aquí."));
+    box.append(el("div", { class: "vacio", style: "margin-top:8px" }, icono("vacio", "i i-xl"), el("p", { class: "small" }, "Aún no hay nada aquí.")));
     return box;
   }
 

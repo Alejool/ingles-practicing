@@ -23,7 +23,7 @@
  * botón de seguir no se va nunca de la pantalla.
  */
 
-import { el } from "./dom";
+import { el, icono } from "./dom";
 import { S } from "./state";
 import { metaDe } from "./track";
 
@@ -82,7 +82,7 @@ export function crearPasos(host: HTMLElement, opciones: {
   const pie = el("div", { class: "ses-pie" });
 
   const cab = el("div", { class: "ses-cab" },
-    el("button", { class: "btn ghost small", type: "button", onclick: opciones.alSalir }, opciones.salir || "‹ Salir"),
+    el("button", { class: "btn ghost small", type: "button", onclick: opciones.alSalir }, icono("x"), opciones.salir || "Salir"),
     el("div", { class: "ses-barra" }, barra),
     contador);
   if (opciones.extraCab) cab.append(opciones.extraCab);
@@ -117,10 +117,11 @@ export function navPasos(opts: {
   extra?: HTMLElement | null;
 }): HTMLElement {
   const fila = el("div", { class: "row" });
-  if (opts.atras) fila.append(el("button", { class: "btn ghost", type: "button", onclick: opts.atras }, opts.textoAtras || "‹ Atrás"));
+  if (opts.atras) fila.append(el("button", { class: "btn ghost", type: "button", onclick: opts.atras }, icono("chev-l"), (opts.textoAtras || "Atrás").replace(/^‹\s*/, "")));
   if (opts.extra) fila.append(opts.extra);
   if (opts.siguiente) {
-    fila.append(el("button", { class: "btn crece", type: "button", onclick: opts.siguiente }, opts.textoSiguiente || "Siguiente ›"));
+    fila.append(el("button", { class: "btn crece", type: "button", onclick: opts.siguiente },
+      (opts.textoSiguiente || "Siguiente").replace(/\s*›$/, ""), icono("chev")));
   }
   return fila;
 }

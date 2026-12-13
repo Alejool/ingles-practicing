@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Rail from "../components/Rail.astro";
+import Icono from "../components/Icono.astro";
 
 import Panel from "../components/views/Panel.astro";
 import Exams from "../components/views/Exams.astro";
@@ -65,7 +66,7 @@ const description =
     <main class="main" id="main">
       <!-- Vistas fusionadas (rediseno-limpio 4.5, plan N-7): marcado de cada parte sin tocar su lógica. -->
       <section class="view on" id="v-hoy" aria-labelledby="t-hoy">
-        <h1 class="h-page" id="t-hoy">Qué toca hoy</h1>
+        <h1 class="h-page" id="t-hoy"><Icono n="hoy" />Qué toca hoy</h1>
         <p class="lede">120 sesiones de 45 minutos, cinco días por semana durante seis meses. Cada día trae su lección, sus tarjetas y sus ejercicios aquí dentro.</p>
         <div class="dos">
           <Plan />
@@ -78,8 +79,8 @@ const description =
       <section class="view" id="v-gram" aria-labelledby="t-gram">
         <h1 class="h-page" id="t-gram">Gramática</h1>
         <div class="tabs" role="tablist" aria-label="Gramática">
-          <button class="tab" type="button" role="tab" id="tab-gram-unidades" aria-controls="p-gram-unidades" aria-selected="true" data-ruta="gram">Unidades</button>
-          <button class="tab" type="button" role="tab" id="tab-gram-uoe" aria-controls="v-uoe" aria-selected="false" tabindex="-1" data-ruta="gram/uoe">Use of English</button>
+          <button class="tab" type="button" role="tab" id="tab-gram-unidades" aria-controls="p-gram-unidades" aria-selected="true" data-ruta="gram"><Icono n="gram" />Unidades</button>
+          <button class="tab" type="button" role="tab" id="tab-gram-uoe" aria-controls="v-uoe" aria-selected="false" tabindex="-1" data-ruta="gram/uoe"><Icono n="uoe" />Use of English</button>
         </div>
         <Grammar />
         <Uoe />
@@ -87,8 +88,8 @@ const description =
       <section class="view" id="v-vocab" aria-labelledby="t-vocab">
         <h1 class="h-page" id="t-vocab">Vocabulario</h1>
         <div class="tabs" role="tablist" aria-label="Vocabulario">
-          <button class="tab" type="button" role="tab" id="tab-vocab-tarjetas" aria-controls="p-vocab-tarjetas" aria-selected="true" data-ruta="vocab">Tarjetas</button>
-          <button class="tab" type="button" role="tab" id="tab-vocab-mias" aria-controls="v-mine" aria-selected="false" tabindex="-1" data-ruta="vocab/mias">Mis palabras</button>
+          <button class="tab" type="button" role="tab" id="tab-vocab-tarjetas" aria-controls="p-vocab-tarjetas" aria-selected="true" data-ruta="vocab"><Icono n="vocab" />Tarjetas</button>
+          <button class="tab" type="button" role="tab" id="tab-vocab-mias" aria-controls="v-mine" aria-selected="false" tabindex="-1" data-ruta="vocab/mias"><Icono n="bookmark" />Mis palabras</button>
         </div>
         <Vocab />
         <Mine />

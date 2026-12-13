@@ -1,11 +1,11 @@
 import { S, save } from "../state";
-import { $, el } from "../dom";
+import { $, el, icono } from "../dom";
 
 $("#examDateBtn").onclick=()=>{
   const v=$<HTMLInputElement>("#examDate").value.trim();
   const d=new Date(v+"T12:00:00");
   const out=$("#examPlanOut"); out.innerHTML="";
-  if(isNaN(d.getTime())){ out.append(el("div",{class:"fb err"},"No pude leer esa fecha. Usa el formato AAAA-MM-DD, por ejemplo 2027-03-14.")); return; }
+  if(isNaN(d.getTime())){ out.append(el("div",{class:"fb err"},icono("alert"),"No pude leer esa fecha. Usa el formato AAAA-MM-DD, por ejemplo 2027-03-14.")); return; }
   S.examDate=v; save();
   const days=Math.round((d.getTime()-Date.now())/86400000);
   const weeks=Math.floor(days/7);

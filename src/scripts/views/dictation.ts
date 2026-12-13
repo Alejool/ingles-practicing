@@ -11,7 +11,7 @@
  */
 
 import { save } from "../state";
-import { el, toast } from "../dom";
+import { el, icono, toast } from "../dom";
 import { T, hayLecturas } from "../track";
 import { bump, tally } from "../progress";
 import { anadir } from "../mine";
@@ -163,16 +163,16 @@ function ejercicio(): HTMLElement {
   }
   pintarContador();
 
-  const btnOir = el("button", { class: "btn", type: "button" }, "Escuchar");
+  const btnOir = el("button", { class: "btn", type: "button" }, icono("speaker"), "Escuchar");
   btnOir.addEventListener("click", () => {
     escuchas++;
     pintarContador();
-    btnOir.textContent = "Sonando…";
+    btnOir.replaceChildren(icono("speaker"), "Sonando…");
     (btnOir as HTMLButtonElement).disabled = true;
     hablar(texto, {
       rate: velocidad,
-      onFin: () => { btnOir.textContent = "Escuchar otra vez"; (btnOir as HTMLButtonElement).disabled = false; },
-      onError: m => { toast(m); btnOir.textContent = "Escuchar"; (btnOir as HTMLButtonElement).disabled = false; },
+      onFin: () => { btnOir.replaceChildren(icono("speaker"), "Escuchar otra vez"); (btnOir as HTMLButtonElement).disabled = false; },
+      onError: m => { toast(m); btnOir.replaceChildren(icono("speaker"), "Escuchar"); (btnOir as HTMLButtonElement).disabled = false; },
     });
   });
 

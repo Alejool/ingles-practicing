@@ -1,5 +1,8 @@
+---
+import Icono from "../Icono.astro";
+---
 <section class="view" id="v-errors">
-  <span class="eyebrow">Módulo 13 · Cuaderno de errores</span>
+  <span class="eyebrow"><Icono n="errors" />Módulo 13 · Cuaderno de errores</span>
   <h1 class="h-page">Tu lista negra personal</h1>
   <p class="lede">Un error que no escribes se repite. Anota la frase que dijiste mal, pide la corrección explicada y revisa la lista los domingos. Los errores de los otros módulos entran aquí solos.</p>
   <div class="card" style="margin-top:20px">
@@ -14,8 +17,8 @@
         <option value="pronunciación">Pronunciación</option>
         <option value="registro">Registro / formalidad</option>
       </select>
-      <button class="btn" id="errAdd" type="button">Guardar</button>
-      <button class="btn ghost" id="errFix" type="button">Corregir y explicar</button>
+      <button class="btn" id="errAdd" type="button"><Icono n="save" />Guardar</button>
+      <button class="btn ghost" id="errFix" type="button"><Icono n="sparkle" />Corregir y explicar</button>
     </div>
     <div id="errFb" style="margin-top:12px"></div>
   </div>

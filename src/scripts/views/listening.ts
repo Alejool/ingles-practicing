@@ -11,7 +11,7 @@
  */
 
 import { P, save } from "../state";
-import { el, toast } from "../dom";
+import { el, icono, toast } from "../dom";
 import { T, days } from "../track";
 import { bump, tally, currentDay } from "../progress";
 import { renderPanel } from "./panel";
@@ -115,8 +115,8 @@ function ficha(a: ListeningTrack): HTMLElement {
       .map(([n, nombre, que]) => el("li", { class: n === pase ? "activo" : n < pase ? "hecho" : "" },
         el("b", {}, "Pase " + n + " · " + nombre), el("span", { class: "tiny" }, que))));
 
-  const play = el("button", { class: "btn", type: "button" }, "▶ Escuchar");
-  const cambiar = (sonando: boolean) => { play.textContent = sonando ? "■ Parar" : "▶ Escuchar"; };
+  const play = el("button", { class: "btn", type: "button" }, icono("play"), "Escuchar");
+  const cambiar = (sonando: boolean) => { play.replaceChildren(icono(sonando ? "stop" : "play"), sonando ? "Parar" : "Escuchar"); };
   play.addEventListener("click", () => {
     if (hablando()) { pararEscucha(); cambiar(false); marcarLinea(-1); return; }
     cambiar(true);

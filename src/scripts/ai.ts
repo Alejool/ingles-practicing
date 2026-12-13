@@ -12,7 +12,7 @@ import { buildMessages, PayloadError } from "../../shared/prompts";
 import type { AiKind } from "../../shared/prompts";
 import * as api from "./api";
 import { S, save, touchDay } from "./state";
-import { $$, el, toast } from "./dom";
+import { $$, el, icono, toast } from "./dom";
 import { go } from "./nav";
 import { encolar, setLanzador, setAviso, arrancarCola } from "./queue";
 
@@ -281,11 +281,11 @@ export async function ask(kind: AiKind, payload: any, out: HTMLElement, btn?: HT
   out.innerHTML = "";
   const ctl = new AbortController();
   enVuelo.add(ctl);
-  const old = btn ? btn.textContent : "";
+  const old = btn ? [...btn.childNodes] : [];
   if (btn) { btn.disabled = true; btn.textContent = "Corrigiendo…"; }
 
   const pane = el("div", { class: "fb" }, el("span", { class: "dots" }, "Pensando"));
-  const stop = el("button", { class: "btn ghost small", style: "margin-top:10px", type: "button", onclick: () => ctl.abort() }, "Parar");
+  const stop = el("button", { class: "btn ghost small", style: "margin-top:10px", type: "button", onclick: () => ctl.abort() }, icono("stop"), "Parar");
   out.append(pane, stop);
 
   try {
@@ -324,7 +324,7 @@ export async function ask(kind: AiKind, payload: any, out: HTMLElement, btn?: HT
     }
   } finally {
     enVuelo.delete(ctl);
-    if (btn) { btn.disabled = false; btn.textContent = old; }
+    if (btn) { btn.disabled = false; btn.replaceChildren(...old); }
     stop.remove();
     refreshAi();
   }

@@ -1,7 +1,7 @@
 /** Módulos, navegación por hash y tema (AC-57 a AC-63). */
 
 import { S, save } from "./state";
-import { $, $$, anunciar, el } from "./dom";
+import { $, $$, anunciar, el, icono } from "./dom";
 import { CLAVE_TEMA, almacenLocal, leerPropia, montarMenuTema, pintarTema, type Tema } from "./tema";
 import { anotarVisita } from "./pulse";
 import { GRUPOS, grupoDe, hashDe, resolverRuta } from "./rutas";
@@ -70,22 +70,11 @@ export function alCambiarHash(): void {
   go(location.hash, { reemplazar: true });
 }
 
-function icono(id: string, clase = "i"): SVGSVGElement {
-  const ns = "http://www.w3.org/2000/svg";
-  const s = document.createElementNS(ns, "svg");
-  s.setAttribute("class", clase);
-  s.setAttribute("aria-hidden", "true");
-  const u = document.createElementNS(ns, "use");
-  u.setAttribute("href", "#" + id);
-  s.append(u);
-  return s;
-}
-
 function enlace(id: string, etiqueta: string, ico: string, clase: string): HTMLElement {
   return el("a", {
     class: clase, href: "#" + id, "data-go": id,
     onclick: (e: MouseEvent) => { e.preventDefault(); go(id, { foco: true }); },
-  }, icono(ico), el("span", { class: "lbl" }, etiqueta), el("span", { class: "tip", "aria-hidden": "true" }, etiqueta));
+  }, icono(ico.slice(2)), el("span", { class: "lbl" }, etiqueta), el("span", { class: "tip", "aria-hidden": "true" }, etiqueta));
 }
 
 /** Preferencia del lateral contraído: del aparato, fuera del progreso (D-N3, AC-22). */
@@ -124,9 +113,9 @@ export function buildNav(): void {
     const boton = el("button", {
       class: "grp-btn", type: "button", "aria-expanded": "false", "aria-controls": lista.id, "data-grp": g.id,
       onclick: () => { if (abiertos.has(g.id)) abiertos.delete(g.id); else abiertos.add(g.id); pintarNav(); },
-    }, icono(g.icono),
+    }, icono(g.icono.slice(2)),
       el("span", { class: "lbl" }, g.etiqueta),
-      el("span", { class: "mark", "aria-hidden": "true" }), icono("i-chev", "i i-sm chev"));
+      el("span", { class: "mark", "aria-hidden": "true" }), icono("chev", "i i-sm chev"));
     return el("div", { class: "grp" }, boton, lista);
   }));
 }

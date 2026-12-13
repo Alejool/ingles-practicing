@@ -13,7 +13,7 @@
  */
 
 import { save, touchDay, P } from "../state";
-import { $, el, esc, norm, pct, fmt } from "../dom";
+import { $, el, esc, icono, norm, pct, fmt } from "../dom";
 import { T } from "../track";
 import { renderPanel } from "./panel";
 import { crearPasos, navPasos, pantallaCompleta } from "../pasos";
@@ -117,7 +117,7 @@ export function renderMockBlank(): void {
     ].map(x => el("li", { class: "small", style: "margin-bottom:5px" }, x))),
     selectorSimulacros(),
     el("div", { class: "row", style: "margin-top:14px" },
-      el("button", { class: "btn", type: "button", onclick: empezar }, "Empezar el simulacro " + (mockIdx() + 1))),
+      el("button", { class: "btn", type: "button", onclick: empezar }, icono("play"), "Empezar el simulacro " + (mockIdx() + 1))),
     P().mock.history.length ? el("div", { style: "margin-top:14px" },
       el("span", { class: "eyebrow" }, "Historial"),
       el("div", { class: "tblwrap", style: "margin-top:8px" }, el("table", {},
