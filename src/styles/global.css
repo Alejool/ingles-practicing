@@ -698,13 +698,38 @@ body.onboarding{overflow:hidden}
 @media(max-width:959px){.en-sesion > .ruta-sesion{display:block}}
 
 /* Las cinco cajas del Leitner, en pequeño: son un dato, no el protagonista. */
-.cajitas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.cajitas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
 .cajita{border:1px solid var(--line);border-radius:var(--r-md);padding:8px 4px;text-align:center;background:var(--surface-2)}
-.cajita.hoy{background:var(--accent-soft);border-color:var(--accent)}
 .cajita-v{display:block;font:var(--t-h3) var(--f-body);font-variant-numeric:tabular-nums}
 .cajita-l{display:block;font-size:10.5px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
 .cajita-d{display:block;font-size:10px;color:var(--ink-3)}
 @media(max-width:520px){.cajitas{grid-template-columns:repeat(3,1fr)}}
+
+/* Elegir qué estudiar: lo que toca arriba y los mazos debajo, en rejilla. */
+.voc-hoy{display:grid;gap:var(--s6);align-items:start}
+.voc-que{display:grid;gap:var(--s2);justify-items:start}
+.voc-que h3{margin:0;font:var(--t-h2) var(--f-body);font-stretch:87.5%}
+.voc-que .btn{margin-top:var(--s3)}
+.voc-mazos .fila{width:100%}
+@container (min-width:700px){.voc-hoy{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.voc-filtros{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s8)}
+.voc-grupo{margin-top:var(--s6)}
+.voc-mazos{display:grid;gap:var(--s3);margin-top:var(--s3);grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.fila-hacer{grid-column:2;grid-row:1/span 2;display:flex;align-items:center;gap:var(--s1);font:var(--t-small) var(--f-body);font-weight:600;color:var(--ink-2);white-space:nowrap}
+.fila-hacer.ya{color:var(--accent)}
+.fila-hacer svg{width:16px;height:16px}
+.fila > .bar{grid-column:1/-1;height:4px;margin-top:var(--s2)}
+.mine-resp{margin-top:var(--s4)}
+.mine-resp[hidden]{display:none}
+.mine-resp input{flex:1 1 240px}
+.cuaderno{margin:var(--s2) 0 0;padding:0;list-style:none}
+.cuaderno li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--s1) var(--s4);align-items:center;padding:var(--s2) 0;border-top:1px solid var(--line)}
+.cuad-tx{display:grid}
+.cuad-acc{gap:0}
+@container (max-width:640px){.cuaderno li{grid-template-columns:minmax(0,1fr) auto}.cuad-acc{grid-column:1/-1;margin-left:calc(-1*var(--s3))}}
+.ses-es{margin-top:var(--s3);font:var(--t-h3) var(--f-body)}
+.ses-cuerpo:focus,.ses-fin .h-sec:focus{outline:none}
+.ses-fin{max-width:620px;margin:0 auto}
 
 /* La tanda: cabecera fina, pregunta al centro, acciones abajo. */
 .sesion{display:flex;flex-direction:column;gap:14px;min-height:min(560px,72vh);max-width:620px;margin:0 auto;overflow:hidden}

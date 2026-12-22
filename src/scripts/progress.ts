@@ -4,6 +4,7 @@ import { S, P, save, touchDay, streakLen } from "./state";
 import { pct } from "./dom";
 import { T, days } from "./track";
 import { diaActual, saltados } from "./dia";
+import { calificada } from "./mazos";
 
 export { streakLen };
 
@@ -85,8 +86,6 @@ export function weekProgress(w: number): { d: number; t: number; pct: number } {
 
 /* ─────────────── vocabulario ─────────────── */
 
-export const BOX_DAYS = [0, 0, 1, 3, 7, 21];
-
 /** `due`: ya estudiadas y vencidas. Las que nunca has visto van aparte, en `nuevas`: no se deben. */
 export function srsCounts(): { c: number[]; total: number; due: number; nuevas: number } {
   const c = [0, 0, 0, 0, 0, 0];
@@ -105,27 +104,26 @@ export function srsCounts(): { c: number[]; total: number; due: number; nuevas: 
   return { c, total, due, nuevas };
 }
 
-export function gradeCard(deck: string, i: number, ok: boolean): void {
+export function gradeCard(deck: string, i: number, ok: boolean, conPista = false): void {
   const k = deck + ":" + i;
-  const r = P().srs[k] || { b: 1, due: 0 };
-  r.b = ok ? Math.min(5, r.b + 1) : 1;
-  r.due = Date.now() + BOX_DAYS[r.b] * 86400000;
-  r.seen = (r.seen || 0) + 1;
-  P().srs[k] = r;
+  P().srs[k] = { ...P().srs[k], ...calificada(P().srs[k], ok, conPista, Date.now()) };
   bump("vocab", ok);
 }
 
-/** Índices de las tarjetas de un mazo que tocan hoy. */
+/** Tarjetas de un mazo ya estudiadas que toca repasar. */
 export function dueCards(id: string): number[] {
-  const deck = T().decks.find(d => d.id === id);
-  if (!deck) return [];
   const now = Date.now();
-  const out: number[] = [];
-  deck.cards.forEach((_c, i) => {
-    const r = P().srs[id + ":" + i];
-    if (!r || r.due <= now) out.push(i);
-  });
-  return out;
+  return cartas(id, r => !!r && r.due <= now);
+}
+
+/** Tarjetas de un mazo que nunca se han preguntado, en el orden del mazo. */
+export function newCards(id: string): number[] {
+  return cartas(id, r => !r);
+}
+
+function cartas(id: string, vale: (r?: { due: number }) => boolean): number[] {
+  const deck = T().decks.find(d => d.id === id);
+  return deck ? deck.cards.map((_c, i) => i).filter(i => vale(P().srs[id + ":" + i])) : [];
 }
 
 /* ─────────────── nivel ─────────────── */

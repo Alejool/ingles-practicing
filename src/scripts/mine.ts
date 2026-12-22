@@ -117,7 +117,7 @@ export function huecoDe(w: MyWord): string | null {
 }
 
 /** Compara lo escrito con la respuesta. Tolera el artículo «to» del infinitivo. */
-export function acierta(w: MyWord, escrito: string): boolean {
+export function acierta(w: Pick<MyWord, "en">, escrito: string): boolean {
   const suyo = norm(escrito).replace(/^to\s+/, "");
   const bueno = norm(w.en).replace(/^to\s+/, "");
   if (!suyo) return false;
@@ -127,7 +127,7 @@ export function acierta(w: MyWord, escrito: string): boolean {
 }
 
 /** Cuánto se parece lo escrito a lo correcto, para decir «casi». */
-export function casi(w: MyWord, escrito: string): boolean {
+export function casi(w: Pick<MyWord, "en">, escrito: string): boolean {
   const a = norm(escrito).replace(/^to\s+/, "");
   const b = norm(w.en).replace(/^to\s+/, "").split("/")[0].trim();
   if (!a || !b || a === b) return false;
