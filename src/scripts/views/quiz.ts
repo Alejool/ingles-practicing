@@ -332,7 +332,8 @@ function pantallaPregunta(): HTMLElement {
       inp.disabled = true;
       resolver(ok, inp.value);
     };
-    inp.addEventListener("keydown", (e: KeyboardEvent) => { if (e.key === "Enter") comprobar(); });
+    // El foco salta al botón siguiente: sin cancelar, este mismo Enter lo pulsaría y no se vería la corrección.
+    inp.addEventListener("keydown", (e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); comprobar(); } });
     box.append(el("div", { class: "row", style: "margin-top:14px;align-items:stretch" },
       el("span", { style: "flex:1;min-width:200px" }, inp),
       el("button", { class: "btn", type: "button", onclick: comprobar }, "Corregir")));
