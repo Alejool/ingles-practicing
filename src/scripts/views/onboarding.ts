@@ -2,7 +2,7 @@
  * La primera vez.
  *
  * Dieciocho módulos de golpe asustan. Esto es lo que ve quien abre la app por
- * primera vez: elige ruta, contesta diez preguntas y sale colocado en el día
+ * primera vez: contesta diez preguntas, ve su nivel y sale colocado en el día
  * que le toca, no en el uno. Tres pantallas y fuera; se puede saltar entera.
  *
  * Vive en una capa por encima de la app, no como un módulo más, porque su
@@ -12,8 +12,8 @@
 import { S, save, P } from "../state";
 import { $, $$, el, esc } from "../dom";
 import { T, TRACK_META, metaDe, asegurarRuta } from "../track";
+import { nivelRecomendado } from "../../data/tracks.ts";
 import { setOpenDay } from "../progress";
-import { avisos } from "../selector-ruta";
 import { cambiarDeRuta } from "./selector";
 import type { DiagItem, TrackId } from "../../data/types";
 
@@ -60,8 +60,6 @@ export function montarOnboarding(alAcabar: () => void): void {
 
   const respuestas: Record<string, number> = {};
   let preguntas: DiagItem[] = [];
-  /** La tarjeta pulsada. No pasa a `S.track` hasta que su contenido está cargado. */
-  let elegida: TrackId = S.track;
 
   /** Título del paso: es el nombre de la capa y donde cae el foco al cambiar de paso. */
   function titulo(texto: string, enfocar = true): HTMLElement {
@@ -104,41 +102,20 @@ export function montarOnboarding(alAcabar: () => void): void {
     return el("button", {
       class: "btn ghost small", type: "button",
       onclick: () => (antes ? antes(fin) : fin()),
-    }, "Saltar y explorar por mi cuenta");
+    }, "Ahora no");
   }
 
-  /* ── 1 · qué ruta ── */
+  /* ── 1 · bienvenida: sin elegir nada, la prueba decide el nivel ── */
   function bienvenida(): void {
-    const { estado, error } = mensajes();
     caja.innerHTML = "";
     caja.append(
       el("span", { class: "eyebrow" }, "Paso 1 de 3"),
-      titulo("¿Por dónde empiezas?"),
+      titulo("¡Hola! Veamos tu nivel"),
       el("p", { class: "lede" },
-        "Elige la ruta que se parezca más a cómo estás hoy. No te preocupes por acertar: las diez preguntas del " +
-        "paso siguiente lo confirman, y puedes cambiarla cuando quieras desde el lateral."));
-
-    const opciones = el("div", { class: "grid g2", style: "margin-top:18px" });
-    const marcar = () => $$("button", opciones).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ruta === elegida)));
-    TRACK_META.forEach(t => {
-      opciones.append(el("button", {
-        class: "card onb-op", type: "button", "data-ruta": t.id,
-        onclick: () => { elegida = t.id; error.textContent = ""; marcar(); },
-      },
-        el("span", { class: "eyebrow" }, t.exam),
-        el("span", { class: "onb-nombre" }, t.name),
-        el("span", { class: "small" }, t.who),
-        el("span", { class: "chip a onb-marca" }, "Elegida")));
-    });
-    marcar();
-    caja.append(opciones, estado, error);
-
-    caja.append(el("div", { class: "row", style: "margin-top:20px" },
-      el("button", {
-        class: "btn", type: "button",
-        onclick: () => aplicar(elegida, estado, error, test),
-      }, "Siguiente: diez preguntas"),
-      saltar(seguir => aplicar(elegida, estado, error, seguir))));
+        "Son diez preguntas cortas. Tranquilo, no es un examen."),
+      el("div", { class: "row", style: "margin-top:20px" },
+        el("button", { class: "btn", type: "button", onclick: () => test() }, "Empezar"),
+        saltar()));
   }
 
   /* ── 2 · diez preguntas ── */
@@ -164,10 +141,8 @@ export function montarOnboarding(alAcabar: () => void): void {
     caja.innerHTML = "";
     caja.append(
       el("span", { class: "eyebrow" }, "Paso 2 de 3"),
-      titulo("Diez preguntas y te coloco", entrando),
-      el("p", { class: "lede" },
-        "Sin diccionario y sin pensarlo mucho. Si no la sabes, elige la que te suene: fallar aquí es información, " +
-        "no un problema."),
+      titulo("Responde sin pensarlo mucho", entrando),
+      el("p", { class: "lede" }, "Si no la sabes, elige la que te suene."),
       el("div", { class: "row", style: "margin:14px 0 4px;gap:10px" },
         el("span", { class: "bar", style: "flex:1" },
           el("i", { style: "width:" + Math.round((hechas / preguntas.length) * 100) + "%" })),
@@ -179,7 +154,7 @@ export function montarOnboarding(alAcabar: () => void): void {
         el("div", { class: "margin" }, el("span", { class: "qn" }, String(idx + 1).padStart(2, "0"))),
         el("div", { class: "body" },
           el("div", { class: "row", style: "gap:6px;margin-bottom:7px" },
-            el("span", { class: "chip" }, it.area), el("span", { class: "chip a" }, it.lvl)),
+            el("span", { class: "chip" }, it.area)),
           el("div", { class: "qtext", html: esc(it.q).replace(/___/g, '<span class="hl">______</span>') }),
           el("div", { class: "opts" }, it.opts.map((o, i) => el("button", {
             class: "opt", type: "button",
@@ -195,7 +170,7 @@ export function montarOnboarding(alAcabar: () => void): void {
         class: "btn", type: "button",
         disabled: hechas < preguntas.length ? "" : null,
         onclick: () => { resultado(); },
-      }, hechas < preguntas.length ? "Faltan " + (preguntas.length - hechas) : "Ver dónde empiezo"),
+      }, hechas < preguntas.length ? "Faltan " + (preguntas.length - hechas) : "Ver mi nivel"),
       saltar()));
   }
 
@@ -209,67 +184,54 @@ export function montarOnboarding(alAcabar: () => void): void {
     const semana = pct < 50 ? 1 : pct < 65 ? 4 : pct < 78 ? 9 : 13;
     const dia = (semana - 1) * 5 + 1;
 
-    const otra: TrackId | null =
-      S.track === "a2b1" && pct >= 90 ? "b1b2"
-        : S.track === "b1b2" && pct < 30 ? "a2b1"
-          : null;
+    const nivel = nivelRecomendado(S.track, pct);
+    const cambia = nivel !== S.track;
+    const { estado, error } = mensajes();
+    const empezar = (id: TrackId, d: number) => aplicar(id, estado, error, () => {
+      // El resultado se guarda como diagnóstico hecho solo en el nivel donde se contestó.
+      if (!cambia || id !== nivel) {
+        const p = P();
+        p.diag = { answers: { ...respuestas }, done: false, score: { right: aciertos, pct } };
+        p.stats.diag = { ok: aciertos, n: preguntas.length };
+      }
+      setOpenDay(d);
+      save();
+      terminar(alAcabar, capa);
+    });
+    const diaDe = (id: TrackId) => (id === S.track && !cambia ? dia : 1);
 
     caja.innerHTML = "";
     caja.append(
-      el("span", { class: "eyebrow" }, "Paso 3 de 3"),
-      titulo(aciertos + " de " + preguntas.length + " · empiezas en la semana " + semana),
+      el("span", { class: "eyebrow" }, "Paso 3 de 3 · " + aciertos + " de " + preguntas.length + " aciertos"),
+      titulo("Tu nivel es " + metaDe(nivel).name.toLowerCase()),
       el("p", { class: "lede" },
-        pct < 50 ? "Vamos desde el principio, sin saltarnos nada. Es lo que más rápido se nota."
-          : pct < 65 ? "Tienes base, pero con agujeros. Te salto las primeras semanas y empezamos por lo que flojea."
-            : pct < 78 ? "Base sólida. Te coloco donde empieza lo que de verdad te separa del siguiente nivel."
-              : "Vas bien. Empiezas directamente en la parte de precisión y formato de examen."),
+        cambia
+          ? (nivel === "b1b2" ? "¡Buen resultado! Lo básico ya lo tienes." : "Empezamos con calma desde la base.")
+          : pct < 50 ? "Empezamos desde el principio, paso a paso."
+            : pct < 78 ? "Tienes buena base. Saltamos lo que ya sabes."
+              : "¡Vas muy bien! Vamos directo a lo difícil."),
       el("div", { class: "row", style: "margin-top:12px" },
-        el("span", { class: "chip a" }, T().name),
-        el("span", { class: "chip" }, "Día " + dia + " de 120"),
-        el("span", { class: "chip" }, "45 min al día, 5 días por semana")));
-
-    if (otra) {
-      const { estado, error } = mensajes();
-      const [progreso] = avisos(metaDe(S.track), metaDe(otra), [], false);
-      caja.append(el("div", { class: "explain", style: "margin-top:14px" },
-        el("span", { class: "tag" }, "Una cosa"),
-        el("p", {}, otra === "b1b2"
-          ? "Con este resultado la ruta A2 → B1 se te va a quedar corta enseguida."
-          : "Con este resultado conviene afianzar la base antes de meterse en B2."),
-        el("p", { class: "small", style: "margin-top:6px" },
-          progreso.texto + " Si la pruebas, contestas otras diez preguntas de esa ruta."),
-        estado, error,
-        el("button", {
-          class: "btn small", style: "margin-top:10px", type: "button",
-          onclick: () => aplicar(otra, estado, error, () => {
-            elegida = otra;
-            Object.keys(respuestas).forEach(k => delete respuestas[k]);
-            test();
-          }),
-        }, "Probar la ruta " + metaDe(otra).name)));
-    }
+        el("span", { class: "chip a" }, metaDe(nivel).name),
+        el("span", { class: "chip" }, "Día " + diaDe(nivel))));
 
     caja.append(el("div", { class: "row", style: "margin-top:20px" },
-      el("button", {
-        class: "btn", type: "button",
-        onclick: () => {
-          // El resultado se guarda como diagnóstico hecho, con su nota real.
-          const p = P();
-          p.diag = { answers: { ...respuestas }, done: false, score: { right: aciertos, pct } };
-          p.stats.diag = { ok: aciertos, n: preguntas.length };
-          setOpenDay(dia);
-          save();
-          terminar(alAcabar, capa);
-        },
-      }, "Empezar por el día " + dia),
-      el("button", {
-        class: "btn ghost", type: "button",
-        onclick: () => { setOpenDay(1); save(); terminar(alAcabar, capa); },
-      }, "Prefiero empezar por el día 1")));
+      el("button", { class: "btn", type: "button", onclick: () => empezar(nivel, diaDe(nivel)) },
+        "Empezar en " + metaDe(nivel).name.toLowerCase()),
+      el("button", { class: "btn ghost", type: "button", onclick: () => empezar(nivel, 1) },
+        "Desde el día 1")));
 
-    caja.append(el("p", { class: "tiny", style: "margin-top:14px" },
-      "Esto es una estimación con diez preguntas. En el módulo 02 tienes el diagnóstico completo cuando quieras " +
-      "afinarlo."));
+    // Cambiar de nivel: todas las opciones, la recomendada marcada.
+    const opciones = el("div", { class: "grid g2", style: "margin-top:10px" });
+    TRACK_META.forEach(t => opciones.append(el("button", {
+      class: "card onb-op", type: "button", "data-ruta": t.id, "aria-pressed": String(t.id === nivel),
+      onclick: () => empezar(t.id, diaDe(t.id)),
+    },
+      el("span", { class: "onb-nombre" }, t.name),
+      el("span", { class: "chip a onb-marca" }, "Para ti"))));
+    caja.append(
+      el("h2", { class: "eyebrow", style: "margin-top:22px" }, "¿Quieres otro nivel?"),
+      opciones, estado, error);
+
   }
 
   bienvenida();

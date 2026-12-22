@@ -23,13 +23,13 @@ export interface TrackMeta {
 export const TRACK_META: TrackMeta[] = [
   {
     id: "a2b1",
-    name: "A2 → B1",
+    name: "Básico",
     who: "Te defiendes con frases sueltas pero se te caen los tiempos verbales y las preguntas.",
     exam: "Cambridge A2 Key y B1 Preliminary",
   },
   {
     id: "b1b2",
-    name: "B1 → B2",
+    name: "Intermedio",
     who: "Te comunicas sin problema pero te falta precisión, léxico y estructuras complejas.",
     exam: "Cambridge B2 First, IELTS 5.5–6.5, TOEFL 72–94",
   },
@@ -83,4 +83,14 @@ export function precargarOtras(actual: TrackId): void {
   TRACK_META.forEach(t => {
     if (t.id !== actual && !cache[t.id]) cargarTrack(t.id).catch(() => { /* ya se reintentará al cambiar */ });
   });
+}
+
+/**
+ * El nivel que toca según la nota de las diez preguntas hechas en `actual`.
+ * Mismos umbrales que el diagnóstico largo.
+ */
+export function nivelRecomendado(actual: TrackId, pct: number): TrackId {
+  if (actual === "a2b1" && pct >= 90) return "b1b2";
+  if (actual === "b1b2" && pct < 30) return "a2b1";
+  return actual;
 }

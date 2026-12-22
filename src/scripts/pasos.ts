@@ -138,5 +138,5 @@ export function pantallaCompleta(activa: boolean, vista?: string): void {
   if (!v) return;
   v.classList.toggle("en-sesion", activa);
   v.querySelector(":scope > .ruta-sesion")?.remove();
-  if (activa) v.prepend(el("p", { class: "ruta-sesion" }, "Ruta: " + metaDe(S.track).name));
+  if (activa) v.prepend(el("p", { class: "ruta-sesion" }, "Nivel: " + metaDe(S.track).name));
 }

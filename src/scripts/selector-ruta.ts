@@ -46,7 +46,7 @@ export function marcaConstruccion(meta: MetaRuta): string | null {
 
 /** Nombre accesible del indicador: qué es, qué valor tiene y qué hace al pulsarlo. */
 export function etiquetaIndicador(meta: MetaRuta): string {
-  return `Ruta actual: ${meta.name}. Cambiar de ruta`;
+  return `Nivel actual: ${meta.name}. Cambiar de nivel`;
 }
 
 /* ─────────────── máquina de estados ─────────────── */

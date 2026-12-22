@@ -289,7 +289,7 @@ export type TrackId = "a2b1" | "b1b2";
 
 export interface Track {
   id: TrackId;
-  /** "A2 → B1" */
+  /** Nombre de nivel que ve el alumno: "Básico", "Intermedio". */
   name: string;
   /** Una línea: para quién es. */
   who: string;

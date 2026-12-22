@@ -240,20 +240,20 @@ function otraRuta(pct: number): HTMLElement | null {
   if (esA2 && pct >= 88) {
     return el("div", { class: "explain", style: "margin-top:12px;border-left-color:var(--ok);background:var(--ok-soft)" },
       el("span", { class: "tag" }, "Se te queda corta"),
-      el("span", {}, "Con este resultado la ruta A2 → B1 te va a aburrir. "),
+      el("span", {}, "Con este resultado el nivel básico te va a aburrir. "),
       el("button", {
         class: "btn small", style: "margin-left:8px", type: "button",
         onclick: () => pedirCambioDeRuta("b1b2"),
-      }, "Cambiar a B1 → B2"));
+      }, "Pasar a intermedio"));
   }
   if (!esA2 && pct < 40) {
     return el("div", { class: "explain", style: "margin-top:12px;border-left-color:var(--warn);background:var(--warn-soft)" },
       el("span", { class: "tag" }, "Vas a sufrir de más"),
-      el("span", {}, "Con menos del 40% en B1 → B2 conviene afianzar la base antes. "),
+      el("span", {}, "Con menos del 40% en intermedio conviene afianzar la base antes. "),
       el("button", {
         class: "btn small", style: "margin-left:8px", type: "button",
         onclick: () => pedirCambioDeRuta("a2b1"),
-      }, "Cambiar a A2 → B1"));
+      }, "Pasar a básico"));
   }
   return null;
 }

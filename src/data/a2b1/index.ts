@@ -30,7 +30,7 @@ import { LISTENING } from "./listening.ts";
 
 export const TRACK: Track = {
   id: "a2b1",
-  name: "A2 → B1",
+  name: "Básico",
   who: "Te defiendes con frases sueltas pero se te caen los tiempos verbales y las preguntas.",
   exam: "Cambridge A2 Key y B1 Preliminary",
   diag: DIAG,

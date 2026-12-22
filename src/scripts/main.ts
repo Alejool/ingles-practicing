@@ -88,7 +88,7 @@ setMergeListener(repintarTodo);
 setTrackListener(() => {
   montarIndicador();
   renderAll();
-  toast("Ruta: " + T().name);
+  toast("Nivel: " + T().name);
   setTimeout(() => { asegurarLecturas().catch(() => { /* se pedirán al abrir Reading */ }); }, 1200);
 });
 

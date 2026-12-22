@@ -67,8 +67,8 @@ test("marcaConstruccion solo existe en una ruta incompleta", () => {
 });
 
 test("etiquetaIndicador lleva la función y el valor, no solo el nombre", () => {
-  assert.equal(etiquetaIndicador(B1B2), "Ruta actual: B1 → B2. Cambiar de ruta");
-  assert.equal(etiquetaIndicador(A2B1), "Ruta actual: A2 → B1. Cambiar de ruta");
+  assert.equal(etiquetaIndicador(B1B2), "Nivel actual: B1 → B2. Cambiar de nivel");
+  assert.equal(etiquetaIndicador(A2B1), "Nivel actual: A2 → B1. Cambiar de nivel");
 });
 
 /* ─────────────── máquina de estados ─────────────── */

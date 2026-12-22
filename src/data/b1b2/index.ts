@@ -30,7 +30,7 @@ import { LISTENING } from "./listening.ts";
 
 export const TRACK: Track = {
   id: "b1b2",
-  name: "B1 → B2",
+  name: "Intermedio",
   who: "Te comunicas sin problema pero te falta precisión, léxico y estructuras complejas.",
   exam: "Cambridge B2 First, IELTS 5.5–6.5, TOEFL 72–94",
   diag: DIAG,
