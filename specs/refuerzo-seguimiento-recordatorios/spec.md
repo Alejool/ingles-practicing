@@ -43,6 +43,13 @@ Esta feature hace que la app le hable al estudiante en el momento: una línea de
 - [ ] AC-19: Al abrir la app sin haber estudiado hoy, se muestra el mismo recordatorio dentro de la app aunque las notificaciones estén apagadas o no soportadas.
 - [ ] AC-20: Tocar una notificación abre la app en lo que toca hoy.
 
+### Motivación (añadido 2026-12-22, pedido del dueño: "alertas que motiven")
+- [ ] AC-23: Hoy muestra la racha de días seguidos con un mensaje corto que cambia según el caso: racha en riesgo (no ha estudiado hoy y ayer sí), racha recién rota (con una salida concreta: "un paso de 5 minutos la reinicia"), o racha viva.
+- [ ] AC-24: Al cumplir un hito (racha de 3, 7, 14, 30, 60 y 100 días; primera semana del plan completa; primer mazo sin tarjetas vencidas) aparece un aviso una sola vez por hito, que se puede cerrar y no bloquea.
+- [ ] AC-25: Quien vuelve tras 3 o más días sin estudiar ve un mensaje de regreso sin culpa con una sola acción: el paso más corto que toca hoy.
+- [ ] AC-26: Los textos de motivación son fijos, concretos (dicen un número o una acción) y no se repite la misma frase dos días seguidos.
+- [ ] AC-27: Los hitos ya celebrados se guardan en el progreso del alumno sin cambiar la forma de los datos existentes y viajan con la sincronización.
+
 ### Transversal
 - [ ] AC-21: Todo funciona sin conexión y sin cuenta.
 - [ ] AC-22: Todo lo nuevo se ve correcto en tema claro y oscuro, a 320 px de ancho y con teclado.
@@ -58,12 +65,15 @@ Esta feature hace que la app le hable al estudiante en el momento: una línea de
 - Arreglar el resto de hallazgos de la auditoría de accesibilidad (van aparte), salvo los que AC-5 exige.
 
 ## Open Questions
-- [NEEDS CLARIFICATION: "más contenidos" — ¿qué material quieres añadir (lecturas, tarjetas, audios, otra destreza) y para qué ruta?]
-- [NEEDS CLARIFICATION: en iPhone las notificaciones solo existen con la app instalada en la pantalla de inicio, y ningún navegador garantiza un aviso puntual con la app cerrada varios días sin servidor. ¿Aceptas ese límite, sabiendo que AC-19 lo cubre al abrir la app?]
-- [NEEDS CLARIFICATION: ¿el resumen semanal debe sincronizarse entre dispositivos con la cuenta, o basta con que se calcule en cada dispositivo a partir del progreso ya sincronizado?]
+Respondidas por el dueño el 2026-12-22:
+- "Más contenidos": fuera de esta feature (Non-Goals).
+- Recordatorios locales, sin servidor: se acepta el límite de iPhone (solo con la app instalada) y que no hay aviso garantizado con la app cerrada varios días; AC-19 lo cubre al abrir.
+- Resumen semanal: se calcula en cada dispositivo a partir del progreso ya sincronizado; no se sincroniza aparte.
+- IA: refuerzo y motivación con texto fijo; la IA solo aparece cuando el alumno la pide (feature `tutor-contextual`).
 
 ## Dependencies
-- Paleta nueva de la rama `redesign/ui` (fichas de color) ya aplicada.
+- Rediseño de `redesign/ui` (fichas, iconos, Hoy de un solo paso) ya aplicado.
 - Explicaciones por ítem que ya existen en `src/data/`.
 - API de notificaciones del navegador y service worker ya registrado.
-- Una suite de tests, que hoy no existe: montarla es la primera tarea.
+- Suites existentes: `npm test` (node:test) y `npm run test:ui` (Playwright, Edge local).
+- Solapamiento con `rediseno-limpio` (vista "Mi seguimiento", cierre de tanda de Vocabulario `.ses-fin`): el plan reutiliza lo que ya exista en vez de duplicarlo.
